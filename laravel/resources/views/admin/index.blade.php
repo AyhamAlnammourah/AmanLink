@@ -9,6 +9,7 @@
 <div class="workspace-header"><div><span class="eyebrow">AMANLINK CONTROL ROOM</span><h1>A clear view of your platform.</h1><p>Manage accounts, scan credits, and service credentials.</p></div><span class="workspace-badge"><x-icon name="lock" /> Administrator access</span></div>
 <div class="admin-stats">@foreach(['users' => 'Accounts', 'scans' => 'Saved scans', 'today' => 'Completed today', 'threats' => 'Potential threats'] as $key => $label)<article><span>{{ $label }}</span><strong>{{ number_format($stats[$key]) }}</strong></article>@endforeach</div>
 <p role="status" class="privacy-notice">{{ __('diagnostics.'.$engineDiagnostic['state']) }}</p>
+<p><a class="btn btn--ghost" href="{{ route('content.admin') }}">{{ __('product.content_title') }}</a></p>
 <x-threat-dashboard :intelligence="$intelligence" />
 <section class="result-section admin-section"><div class="section-heading"><div><h2>Service credentials</h2><p>Stored keys are encrypted. Leave the key blank to keep its saved value. Changes apply to new requests.</p></div><span class="tag">Engine {{ $engineStatus ? 'online' : 'unavailable' }}</span></div>
 <div class="admin-provider-grid">

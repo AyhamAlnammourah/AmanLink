@@ -45,6 +45,15 @@ final class ProductPassTest extends TestCase {
   $css=file_get_contents(public_path('css/app.css'));foreach(['--content:','--type-title:','--s8:','font-display:swap','prefers-reduced-motion',':focus-visible'] as $token)$this->assertStringContainsString($token,$css);
   $this->assertStringNotContainsString('Georgia',$css);
  }
+ public function test_team_publication_requires_admin_and_permission_and_hides_unpublished():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);$u=\App\Models\User::create(['name'=>'QA','email'=>'admin-content@example.test']);config(['amanlink.admin_email'=>$u->email]);$this->verifiedExportSession($u);$this->actingAs($u);
+  $v=['name_ar'=>'عضو اختباري','name_en'=>'Synthetic member','role_ar'=>'التطوير','role_en'=>'Development','sort_order'=>0,'published'=>1];
+  $this->post('/admin/content/team',$v)->assertSessionHasErrors('publication_consent');$this->assertSame(0,\App\Models\TeamMember::count());
+  $this->post('/admin/content/team',$v+['publication_consent'=>1])->assertRedirect();$this->assertCount(1,app(\App\Services\Web\PublicContent::class)->team());
+  $member=\App\Models\TeamMember::first();$v['published']=0;$this->put('/admin/content/team/'.$member->id,$v)->assertRedirect();$this->assertCount(0,app(\App\Services\Web\PublicContent::class)->team());
+  $this->put('/admin/content/identity',['controller_ar'=>'جهة اختبارية','controller_en'=>'Synthetic operator','contact_email'=>'contact@example.test'])->assertRedirect();$this->get('/contact?lang=en')->assertSee('contact@example.test');
+  $this->assertSame(1,\App\Models\TeamMember::count());
+ }
 }
 
 

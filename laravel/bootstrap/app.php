@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,\App\Http\Middleware\MobileApi::class);
-        $middleware->web(append: [\App\Http\Middleware\PreventSensitiveCaching::class, \App\Http\Middleware\ApplyWebLanguage::class]);
+        $middleware->web(append: [\App\Http\Middleware\PreventSensitiveCaching::class, \App\Http\Middleware\ApplyWebLanguage::class, \App\Http\Middleware\ApplyPublicContent::class]);
         // cloudflared connects locally and forwards the original HTTPS scheme.
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->redirectGuestsTo('/');

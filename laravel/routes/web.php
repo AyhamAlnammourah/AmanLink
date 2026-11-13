@@ -181,3 +181,11 @@ Route::middleware('auth')->prefix('cases')->group(function () {
     Route::delete('/{case}', [\App\Http\Controllers\CaseController::class, 'destroy'])->whereNumber('case')->name('cases.destroy');
 });
 
+
+Route::middleware(['auth','admin','data.reauth','throttle:admin'])->prefix('admin/content')->group(function(){
+ Route::get('/',[\App\Http\Controllers\PublicContentController::class,'index'])->name('content.admin');
+ Route::put('/identity',[\App\Http\Controllers\PublicContentController::class,'identity'])->name('content.identity');
+ Route::post('/team',[\App\Http\Controllers\PublicContentController::class,'member'])->name('content.team.store');
+ Route::put('/team/{member}',[\App\Http\Controllers\PublicContentController::class,'member'])->whereNumber('member')->name('content.team.update');
+ Route::delete('/team/{member}',[\App\Http\Controllers\PublicContentController::class,'destroy'])->whereNumber('member')->name('content.team.delete');
+});
