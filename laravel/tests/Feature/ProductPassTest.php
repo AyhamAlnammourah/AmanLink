@@ -40,6 +40,11 @@ final class ProductPassTest extends TestCase {
   $this->get('/')->assertOk()->assertSee('footer-columns',false)->assertSee('nav-dropdown',false);
   $this->post('/language',['locale'=>'ar'])->assertRedirect();$this->get('/')->assertSee('dir="rtl"',false)->assertSee('افحص الآن');
  }
+ public function test_design_tokens_and_home_hierarchy_are_consistent():void {
+  $html=$this->get('/')->assertOk()->getContent();$this->assertLessThan(strpos($html,'id="tools"'),strpos($html,'id="how-it-works"'));
+  $css=file_get_contents(public_path('css/app.css'));foreach(['--content:','--type-title:','--s8:','font-display:swap','prefers-reduced-motion',':focus-visible'] as $token)$this->assertStringContainsString($token,$css);
+  $this->assertStringNotContainsString('Georgia',$css);
+ }
 }
 
 

@@ -7,6 +7,7 @@
         <div class="result-banner__content"><h1 class="result-banner__title">{{ $presentation['title'] }}</h1>
         <p class="result-banner__summary" data-result-summary>{{ $presentation['summary'] }}</p></div>
     </div>
+    @if(!empty($presentation['reasons']))<section class="result-section result-reasons"><h2>{{ __('product.why') }}</h2><ul>@foreach($presentation['reasons'] as $reason)<li>{{ $reason }}</li>@endforeach</ul></section>@endif
     <section class="result-section experience-action" data-recommended-action><h2>{{ __('experience.recommended') }}</h2><p>{{ $presentation['action'] }}</p></section>
     <x-fraud-advice :advice="$presentation['fraud_advice']" />
     <div class="result-actions"><button type="button" class="btn btn--ghost" data-read-result>{{ __('experience.read') }}</button><button type="button" class="btn btn--ghost" data-speech-stop>{{ __('experience.stop_reading') }}</button></div>

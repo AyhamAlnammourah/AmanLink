@@ -36,6 +36,8 @@ final class ScanPresentation
                 foreach ($code['details']['contact_urls'] ?? [] as $url) if (!empty($url['full_url'])) $view['qr_previews'][] = $url['full_url'];
             }
         }
+        $view['reasons']=[];
+        foreach($safe['evidence']??$safe['details']['evidence']??[] as $item){$reason=$item['explanation'][app()->getLocale()]??null;if(is_string($reason)&&$reason!=='')$view['reasons'][]=$reason;if(count($view['reasons'])>=3)break;}
         if (!$expert) return $view; // No raw or export payload embedded in normal HTML.
         if ($type === 'domain') $view['tone'] = 'inconclusive'; // Registration data alone is not a safety verdict.
         $findings = $safe['evidence'] ?? $safe['details']['evidence'] ?? $safe['indicators'] ?? [];
