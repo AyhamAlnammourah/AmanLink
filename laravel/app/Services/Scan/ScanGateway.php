@@ -54,8 +54,9 @@ class ScanGateway
                 throw new ScanFailure($key, 502);
             }
             return $response;
-        } catch (ConnectionException) {
-            throw new ScanFailure('scan_service.offline');
+         } catch (ConnectionException $error) {
+            $previous=$error->getPrevious();$context=$previous && method_exists($previous,'getHandlerContext')?$previous->getHandlerContext():[];
+            throw new ScanFailure(($context['errno']??null)===28?'scan_service.timeout':'scan_service.offline');
         } catch (ScanFailure $error) {
             throw $error;
         } catch (\Throwable) {

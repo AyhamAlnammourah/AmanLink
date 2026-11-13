@@ -19,6 +19,14 @@ final class ProductPassTest extends TestCase {
   \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory);\Illuminate\Support\Facades\Http::fake(['*'=>\Illuminate\Support\Facades\Http::response(['providers'=>['gemini_api_key'=>true]])]);
   $d=app(\App\Services\EngineDiagnostics::class)->inspect();$this->assertTrue($d['connected']);$this->assertStringNotContainsString('synthetic-test-credential',json_encode($d));
  }
+ public function test_universal_errors_keep_json_and_do_not_echo_input():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);
+  $u=\App\Models\User::create(['name'=>'QA','email'=>'errors@example.test']);
+  \Illuminate\Support\Facades\Http::fake(['*'=>\Illuminate\Support\Facades\Http::response([],403)]);
+  $r=$this->actingAs($u)->postJson('/scan/auto/detect',['text'=>'https://example.com/private-fixture']);
+  $r->assertStatus(503)->assertJsonPath('code','rejected');$this->assertArrayHasKey('reference',$r->json());$this->assertStringNotContainsString('private-fixture',$r->getContent());
+  $this->post('/scan/auto/detect',['text'=>'https://example.com'])->assertStatus(503)->assertSee(__('scan_service.rejected'));
+ }
 }
 
 

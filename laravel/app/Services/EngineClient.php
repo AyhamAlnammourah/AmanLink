@@ -11,7 +11,7 @@ class EngineClient
     {
         $options=app(EngineEndpoint::class)->options();
         $secret=(string)config('services.engine_secret');
-        if($secret==='' || $secret==='changeme-amanlink-secret')throw new \RuntimeException('A non-placeholder engine credential is required');
+        if($secret==='' || $secret==='changeme-amanlink-secret')throw new \App\Services\Scan\ScanFailure('scan_service.not_configured');
         $overrides = [];
         foreach (ServiceCredential::all() as $credential) {
             $setting = config("amanlink.providers.{$credential->provider}.setting");
