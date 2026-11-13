@@ -54,6 +54,11 @@ final class ProductPassTest extends TestCase {
   $this->put('/admin/content/identity',['controller_ar'=>'جهة اختبارية','controller_en'=>'Synthetic operator','contact_email'=>'contact@example.test'])->assertRedirect();$this->get('/contact?lang=en')->assertSee('contact@example.test');
   $this->assertSame(1,\App\Models\TeamMember::count());
  }
+ public function test_call_rejects_contradictory_requests_before_engine_dispatch():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);
+  \Illuminate\Support\Facades\Http::preventStrayRequests();$this->post('/call',['sector'=>'bank','asks'=>['none','otp'],'pressure'=>'urgent'])->assertSessionHasErrors('asks');
+  $this->get('/call')->assertOk()->assertSee('data-call-step',false)->assertSee('js/call.js');
+ }
 }
 
 

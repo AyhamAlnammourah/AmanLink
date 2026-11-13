@@ -1,13 +1,14 @@
 @extends('layouts.app')
-@section('title', __('fraud.call'))
+@section('title',__('fraud.call'))
 @section('content')
-<div lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale()==='ar'?'rtl':'ltr' }}"><h1>{{ __('fraud.call') }}</h1><p>{{ __('fraud.intro') }}</p>
-<p><a href="{{ route('call.index',['lang'=>'ar']) }}" lang="ar">العربية</a> · <a href="{{ route('call.index',['lang'=>'en']) }}" lang="en">English</a></p>
-<form method="POST" action="{{ route('call.analyze') }}" class="result-section">@csrf<input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-<label>{{ __('fraud.sector') }}<select name="sector" required>@foreach(['unknown','bank','government','telecom','delivery','payment','other'] as $option)<option value="{{ $option }}">{{ __('fraud.'.$option) }}</option>@endforeach</select></label>
-<fieldset><legend>{{ __('fraud.asks') }}</legend>@foreach(['otp','cvv','password','card_data','remote_access','transfer','fee','none','unknown'] as $option)<label class="consent-label"><input type="checkbox" name="asks[]" value="{{ $option }}">{{ __('fraud.'.$option) }}</label>@endforeach</fieldset>
-<label>{{ __('fraud.pressure') }}<select name="pressure" required>@foreach(['unknown','none','urgent','threat','secrecy'] as $option)<option value="{{ $option }}">{{ __('fraud.'.$option) }}</option>@endforeach</select></label>
-<label class="consent-label"><input type="checkbox" name="money_lost" value="1">{{ __('fraud.money') }}</label>
-<label>{{ __('fraud.bank_lookup') }}<select name="bank_id"><option value="">{{ __('fraud.choose_bank') }}</option>@foreach($banks as $bank)<option value="{{ $bank->id }}">{{ app()->getLocale()==='ar'?$bank->name_ar:$bank->name_en }}</option>@endforeach</select></label>
-<p>{{ __('fraud.lookup_limits') }}</p><button class="btn btn--primary">{{ __('fraud.submit') }}</button></form><p>{{ __('fraud.web_privacy') }}</p></div>
+<div class="call-workspace"><header class="page-heading"><div><span class="eyebrow">{{ __('product.help') }}</span><h1>{{ __('fraud.call') }}</h1><p>{{ __('product.call_hint') }}</p></div></header>
+<form method="POST" action="{{ route('call.analyze') }}" class="call-wizard" data-call-wizard data-step-label="{{ __('product.call_step') }}" data-of-label="{{ __('product.of') }}" data-contradictory="{{ __('product.contradictory') }}">@csrf<input type="hidden" name="lang" value="{{ app()->getLocale() }}">
+<div class="call-progress" data-call-progress hidden><span data-step-counter></span><progress max="4" value="1" aria-label="{{ __('product.call_step') }}"></progress></div>
+<section class="call-step" data-call-step><h2 tabindex="-1">{{ __('fraud.sector') }}</h2><div class="call-options">@foreach(['unknown','bank','government','telecom','delivery','payment','other'] as $option)<label><input type="radio" name="sector" value="{{ $option }}" required>{{ __('fraud.'.$option) }}</label>@endforeach</div></section>
+<section class="call-step" data-call-step><h2 tabindex="-1">{{ __('fraud.asks') }}</h2><fieldset class="call-options"><legend>{{ __('fraud.asks') }}</legend>@foreach(['otp','cvv','password','card_data','remote_access','transfer','fee','none','unknown'] as $option)<label><input type="checkbox" name="asks[]" value="{{ $option }}">{{ __('fraud.'.$option) }}</label>@endforeach</fieldset></section>
+<section class="call-step" data-call-step><h2 tabindex="-1">{{ __('fraud.pressure') }}</h2><div class="call-options">@foreach(['unknown','none','urgent','threat','secrecy'] as $option)<label><input type="radio" name="pressure" value="{{ $option }}" required>{{ __('fraud.'.$option) }}</label>@endforeach</div></section>
+<section class="call-step" data-call-step><h2 tabindex="-1">{{ __('product.call_review') }}</h2><label class="consent-label"><input type="checkbox" name="money_lost" value="1">{{ __('fraud.money') }}</label><label for="call-bank">{{ __('fraud.bank_lookup') }}</label><select id="call-bank" name="bank_id"><option value="">{{ __('fraud.choose_bank') }}</option>@foreach($banks as $bank)<option value="{{ $bank->id }}">{{ app()->getLocale()==='ar'?$bank->name_ar:$bank->name_en }}</option>@endforeach</select><p class="field-hint">{{ __('fraud.lookup_limits') }}</p></section>
+<p role="status" data-call-status></p><div class="result-actions" data-call-controls hidden><button type="button" class="btn btn--ghost" data-call-back>{{ __('product.back') }}</button><button type="button" class="btn btn--primary" data-call-next>{{ __('product.next') }}</button></div><button type="submit" class="btn btn--primary btn--block" data-call-submit>{{ __('fraud.submit') }}</button>
+</form><p class="field-hint">{{ __('fraud.web_privacy') }}</p></div>
+@push('scripts')<script src="{{ asset('js/call.js') }}?v={{ filemtime(public_path('js/call.js')) }}" defer></script>@endpush
 @endsection

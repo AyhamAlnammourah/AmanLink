@@ -1,0 +1,8 @@
+document.querySelectorAll('[data-call-wizard]').forEach(form=>{
+ const steps=[...form.querySelectorAll('[data-call-step]')],next=form.querySelector('[data-call-next]'),back=form.querySelector('[data-call-back]'),submit=form.querySelector('[data-call-submit]'),status=form.querySelector('[data-call-status]');let index=0;
+ function show(focus=false){steps.forEach((s,i)=>{s.hidden=i!==index;s.querySelectorAll('[required]').forEach(c=>c.disabled=i!==index);});back.hidden=index===0;next.hidden=index===steps.length-1;submit.hidden=index!==steps.length-1;form.querySelector('[data-step-counter]').textContent=`${form.dataset.stepLabel} ${index+1} ${form.dataset.ofLabel} ${steps.length}`;form.querySelector('progress').value=index+1;if(focus)steps[index].querySelector('h2').focus();}
+ form.querySelector('[data-call-controls]').hidden=false;form.querySelector('[data-call-progress]').hidden=false;
+ next.addEventListener('click',()=>{if(!form.reportValidity())return;if(index===1&&!form.querySelector('input[name="asks[]"]:checked')){status.textContent=form.dataset.contradictory;return;}status.textContent='';index++;show(true);});back.addEventListener('click',()=>{index--;show(true);});
+ const asks=[...form.querySelectorAll('input[name="asks[]"]')];asks.forEach(box=>box.addEventListener('change',()=>{if(!box.checked)return;for(const other of asks)if(other!==box&&(['none','unknown'].includes(box.value)||['none','unknown'].includes(other.value)))other.checked=false;}));
+ form.addEventListener('submit',()=>{steps.forEach(s=>s.querySelectorAll('[disabled]').forEach(c=>c.disabled=false));});show();
+});
