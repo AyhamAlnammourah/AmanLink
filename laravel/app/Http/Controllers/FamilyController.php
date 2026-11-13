@@ -26,7 +26,7 @@ class FamilyController extends Controller
         $this->verified($request);
         $values = $request->validate(['email' => 'required|email|max:255', 'consent' => 'accepted']);
         $email = strtolower(trim($values['email']));
-        if ($email === strtolower($request->user()->email)) throw ValidationException::withMessages(['email' => 'Choose another person as your guardian.']);
+        if ($email === strtolower($request->user()->email)) throw ValidationException::withMessages(['email' => __('family.self')]);
         DB::transaction(function () use ($request, $email) {
             \App\Models\User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $existing = FamilyLink::where('user_id', $request->user()->id)->where('guardian_email', $email)->first();
@@ -34,11 +34,11 @@ class FamilyController extends Controller
             $count = FamilyLink::where('user_id', $request->user()->id)->where(function ($q) {
                 $q->where('status', 'active')->orWhere(fn ($pending) => $pending->where('status', 'pending')->where('expires_at', '>', now()));
             })->count();
-            if ($count >= 10) throw ValidationException::withMessages(['email' => 'You can have up to 10 active or pending guardians.']);
+            if ($count >= 10) throw ValidationException::withMessages(['email' => __('family.limit')]);
             FamilyLink::updateOrCreate(['user_id' => $request->user()->id, 'guardian_email' => $email],
                 ['guardian_id' => null, 'status' => 'pending', 'expires_at' => now()->addDays(7)]);
         });
-        return back()->with('success', 'Invitation saved for 7 days. Ask your guardian to sign in with this Google email and open Family Circle to accept. No email was sent.');
+        return back()->with('success', __('family.invited'));
     }
 
     public function accept(Request $request, int $link)
@@ -51,7 +51,7 @@ class FamilyController extends Controller
             abort_unless($item->status === 'pending' && $item->expires_at->isFuture(), 409);
             $item->update(['guardian_id' => $request->user()->id, 'status' => 'active']);
         });
-        return back()->with('success', 'Family connection accepted. Future red results will create a private safety alert for you.');
+        return back()->with('success', __('family.accepted'));
     }
 
     public function revoke(Request $request, int $link)
@@ -62,7 +62,7 @@ class FamilyController extends Controller
             abort_unless($item->user_id === $request->user()->id || $invitee, 404);
             $item->update(['status' => 'revoked']);
         });
-        return back()->with('success', 'Connection removed. No further alerts will be shared through it.');
+        return back()->with('success', __('family.removed'));
     }
 
     public function alerts(Request $request)
@@ -77,7 +77,7 @@ class FamilyController extends Controller
     {
         $this->verified($request);
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
-        return back()->with('success', 'Alerts marked as read.');
+        return back()->with('success', __('family.read_saved'));
     }
 
     private function verified(Request $request): void
