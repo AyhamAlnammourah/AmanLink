@@ -25,7 +25,7 @@ class ScanController extends Controller
 
     public function showLink() { return view('scan.link'); }
     public function showFile() { return view('scan.file'); }
-    public function showSms() { return view('scan.sms'); }
+    public function showSms() { return redirect()->route('message.index'); }
     public function showQr() { return view('scan.qr'); }
     public function showDomain() { return view('scan.domain'); }
     public function showEmail() { return view('scan.email'); }

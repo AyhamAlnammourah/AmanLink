@@ -32,6 +32,10 @@ final class ProductPassTest extends TestCase {
   $this->post('/report',['category'=>'message','target'=>'private synthetic sentence','description'=>'private longer synthetic conversation','consent'=>'1'])->assertRedirect();
   $r=\App\Models\CommunityReport::firstOrFail();$this->assertSame('',$r->target);$this->assertSame('',$r->description);$this->assertSame('pending',$r->status);
  }
+ public function test_legacy_sms_entry_redirects_to_unified_message_flow():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);$u=\App\Models\User::create(['name'=>'QA','email'=>'merge@example.test']);
+  $this->actingAs($u)->get('/scan/sms')->assertRedirect('/message');$this->get('/message')->assertOk();
+ }
 }
 
 
