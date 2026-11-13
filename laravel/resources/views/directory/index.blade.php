@@ -1,25 +1,12 @@
 @extends('layouts.app')
-@section('title', __('directory.title'))
+@section('title',__('directory.title'))
 @section('content')
-<div lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale()==='ar'?'rtl':'ltr' }}">
-<h1>{{ __('directory.title') }}</h1><p class="privacy-notice">{{ __('directory.disclaimer') }}</p>
-<p><a href="{{ route('directory.index',[...$filters,'lang'=>'ar']) }}" lang="ar">العربية</a> · <a href="{{ route('directory.index',[...$filters,'lang'=>'en']) }}" lang="en">English</a></p>
-<form method="GET" class="history-filters"><input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-<label>{{ __('directory.search') }}<input name="q" maxlength="100" value="{{ $filters['q'] ?? '' }}"></label>
-<label>{{ __('directory.type') }}<select name="type"><option value="">{{ __('directory.all') }}</option>@foreach(\App\Services\Directory\DirectoryRecords::TYPES as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? '')===$type)>{{ __('directory.'.$type) }}</option>@endforeach</select></label>
-<label>{{ __('directory.country') }}<select name="country"><option value="">{{ __('directory.all') }}</option>@foreach($countries as $country)<option @selected(($filters['country'] ?? '')===$country)>{{ $country }}</option>@endforeach</select></label><button class="btn btn--primary">{{ __('directory.filter') }}</button></form>
-@forelse($entities as $entity)
-<article class="result-section"><h2>{{ app()->getLocale()==='ar'?$entity->name_ar:$entity->name_en }}</h2><p>{{ __('directory.'.$entity->type) }} · {{ $entity->country }} · {{ __('directory.'.$entity->scope) }}</p>
-<p>{{ __('directory.last') }}: <time datetime="{{ $entity->verified_at->toIso8601String() }}">{{ $entity->verified_at->timezone('Asia/Amman')->format('Y-m-d H:i') }}</time> · Asia/Amman</p>
-<a href="{{ $entity->source_url }}" rel="noreferrer">{{ __('directory.source') }}</a>
-@foreach(['domains','phones','channels','notes'] as $group)
-@if($entity->$group->isNotEmpty())<h3>{{ __('directory.'.$group) }}</h3><ul>@foreach($entity->$group as $row)
-<li><bdi>{{ match($group){'domains'=>$row->domain,'phones'=>$row->number.' — '.$row->purpose,'channels'=>$row->value,default=>app()->getLocale()==='ar'?$row->note_ar:$row->note_en} }}</bdi> · <a href="{{ $row->source_url }}" rel="noreferrer">{{ __('directory.source') }}</a> · {{ __('directory.last') }}: {{ $row->verified_at->timezone('Asia/Amman')->format('Y-m-d') }}</li>
-@endforeach</ul>@endif @endforeach
-<details><summary>{{ __('directory.report') }}</summary><p>{{ __('directory.no_personal') }}</p><form method="POST" action="{{ route('directory.report',$entity->id) }}">@csrf
-<label>{{ __('directory.reason') }}<select name="reason" required>@foreach(['wrong_domain','wrong_phone','wrong_channel','outdated','source_unavailable','other'] as $reason)<option value="{{ $reason }}">{{ __('directory.'.$reason) }}</option>@endforeach</select></label><button class="btn btn--ghost">{{ __('directory.report') }}</button></form></details>
-</article>
-@empty<p>{{ __('directory.empty') }}</p>@endforelse
-{{ $entities->links() }}
-</div>
+<header class="page-heading"><div><span class="eyebrow">{{ __('product.help') }}</span><h1>{{ __('directory.title') }}</h1><p>{{ __('directory.disclaimer') }}</p></div></header>
+<form method="GET" class="directory-search"><input type="hidden" name="lang" value="{{ app()->getLocale() }}"><input type="hidden" name="type" value="{{ $filters['type']??'' }}"><div><label for="directory-search">{{ __('directory.search') }}</label><input id="directory-search" name="q" maxlength="100" value="{{ $filters['q']??'' }}"></div><div><label for="directory-country">{{ __('directory.country') }}</label><select id="directory-country" name="country"><option value="">{{ __('directory.all') }}</option>@foreach($countries as $country)<option @selected(($filters['country']??'')===$country)>{{ $country }}</option>@endforeach</select></div><button class="btn btn--primary">{{ __('directory.filter') }}</button></form>
+<nav class="filter-chips" aria-label="{{ __('directory.type') }}"><a class="{{ empty($filters['type'])?'is-active':'' }}" href="{{ route('directory.index',[...$filters,'type'=>null]) }}">{{ __('directory.all') }}</a>@foreach(\App\Services\Directory\DirectoryRecords::TYPES as $type)<a class="{{ ($filters['type']??'')===$type?'is-active':'' }}" href="{{ route('directory.index',[...$filters,'type'=>$type]) }}" @if(($filters['type']??'')===$type) aria-current="true" @endif>{{ __('directory.'.$type) }}</a>@endforeach</nav>
+<div class="directory-list">@forelse($entities as $entity)<article class="directory-row"><header><div><span class="eyebrow">{{ __('directory.'.$entity->type) }} · <bdi>{{ $entity->country }}</bdi></span><h2>{{ app()->getLocale()==='ar'?$entity->name_ar:$entity->name_en }}</h2></div><span class="verified-badge"><x-icon name="check" />{{ __('directory.verified_status') }}</span></header><p class="field-hint">{{ __('directory.last') }} <time datetime="{{ $entity->verified_at->toIso8601String() }}">{{ $entity->verified_at->timezone('Asia/Amman')->format('Y-m-d') }}</time></p>
+@foreach($entity->domains as $row)<p class="directory-domain"><x-icon name="globe" /><bdi>{{ $row->domain }}</bdi><a href="{{ $row->source_url }}" rel="noreferrer">{{ __('directory.source') }}</a></p>@endforeach
+<details><summary>{{ __('product.details') }}</summary><a href="{{ $entity->source_url }}" rel="noreferrer">{{ __('directory.source') }}</a>@foreach(['phones','channels','notes'] as $group)@if($entity->$group->isNotEmpty())<h3>{{ __('directory.'.$group) }}</h3><ul>@foreach($entity->$group as $row)<li><bdi>{{ match($group){'phones'=>$row->number.' — '.$row->purpose,'channels'=>$row->value,default=>app()->getLocale()==='ar'?$row->note_ar:$row->note_en} }}</bdi> · <a href="{{ $row->source_url }}" rel="noreferrer">{{ __('directory.source') }}</a> · {{ $row->verified_at->timezone('Asia/Amman')->format('Y-m-d') }}</li>@endforeach</ul>@endif @endforeach</details>
+<details class="directory-report"><summary>{{ __('directory.report') }}</summary><p class="field-hint">{{ __('directory.no_personal') }}</p><form method="POST" action="{{ route('directory.report',$entity->id) }}">@csrf<label for="directory-reason-{{ $entity->id }}">{{ __('directory.reason') }}</label><select id="directory-reason-{{ $entity->id }}" name="reason" required>@foreach(['wrong_domain','wrong_phone','wrong_channel','outdated','source_unavailable','other'] as $reason)<option value="{{ $reason }}">{{ __('directory.'.$reason) }}</option>@endforeach</select><button class="btn btn--ghost">{{ __('directory.report') }}</button></form></details></article>
+@empty<section class="directory-empty"><x-icon name="search" /><h2>{{ __('directory.empty') }}</h2><p>{{ __('directory.disclaimer') }}</p><a href="{{ route('directory.index',['lang'=>app()->getLocale()]) }}">{{ __('directory.all') }}</a></section>@endforelse</div>{{ $entities->links() }}
 @endsection

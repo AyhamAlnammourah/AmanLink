@@ -3,7 +3,7 @@ return [
  'health'=>'Maintenance evidence (not renewed verification)','health_ok'=>'Health check completed',
  'title'=>'Official contacts directory','admin'=>'Manage official directory','search'=>'Search names','type'=>'Type','country'=>'Country','all'=>'All','filter'=>'Search / filter',
  'disclaimer'=>'This small directory contains manually reviewed public company information, not an endorsement or a guarantee. A matching domain is only partial reassurance; phone numbers can be spoofed. Absence from this directory does not indicate fraud.',
- 'empty'=>'No verified entries match. Drafts and TODO-VERIFY placeholders are never published.',
+ 'empty'=>'No verified entries match this search.',
  'last'=>'Last verified','source'=>'Public source','report'=>'Report an error','reason'=>'What needs review?','report_saved'=>'Your categorical report was queued for administrator review. No contact details were collected.',
  'invalid'=>'Check required fields, approved public sources, and confirmation boxes. Use corporate information only; no personal data.',
  'saved'=>'Draft saved; edited information requires verification again.','verified'=>'Sources reviewed and record published.','checked'=>'Checked: :checked; flagged for review: :review.',
@@ -22,3 +22,4 @@ return [
  'wrong_domain'=>'Domain appears incorrect','wrong_phone'=>'Phone appears incorrect','wrong_channel'=>'Reporting channel appears incorrect','outdated'=>'Information appears outdated','source_unavailable'=>'Source unavailable',
  'no_personal'=>'Do not submit personal contact details, message contents or screenshots. Choose a category only.',
 ];
+
