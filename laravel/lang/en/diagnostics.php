@@ -1,0 +1,2 @@
+<?php
+return ['not_configured'=>'Engine connection is not configured. Ask the administrator to configure the private connection.','refused'=>'The engine refused the connection. Check matching server credentials.','bad_response'=>'The engine returned an unexpected response.','connected'=>'Engine connection verified. Provider key presence does not verify provider access.','offline'=>'The engine is unreachable. Start both services and retry.','unavailable'=>'Engine connection could not be verified.'];

@@ -4,10 +4,11 @@
 <p class="privacy-notice">{{ __('security.admin_step_up') }} <a href="{{ route('account.data') }}">{{ __('rights.reauth') }}</a></p>
 <p><a class="btn btn--ghost" href="{{ route('legal.inbox') }}">{{ __('legal.inbox') }}</a></p>
 <p><a class="btn btn--ghost" href="{{ route('directory.admin') }}">{{ __('directory.admin') }}</a></p>
-<p><a class="btn btn--ghost" href="{{ route('reports.moderation') }}">Review community reports →</a></p>
-<p><a class="btn btn--ghost" href="{{ route('evaluation.index') }}">Open Evaluation Lab · مختبر التقييم →</a></p>
+<p><a class="btn btn--ghost" href="{{ route('reports.moderation') }}">Review community reports â†’</a></p>
+<p><a class="btn btn--ghost" href="{{ route('evaluation.index') }}">Open Evaluation Lab Â· Ù…Ø®ØªØ¨Ø± Ø§Ù„ØªÙ‚ÙŠÙŠÙ… â†’</a></p>
 <div class="workspace-header"><div><span class="eyebrow">AMANLINK CONTROL ROOM</span><h1>A clear view of your platform.</h1><p>Manage accounts, scan credits, and service credentials.</p></div><span class="workspace-badge"><x-icon name="lock" /> Administrator access</span></div>
 <div class="admin-stats">@foreach(['users' => 'Accounts', 'scans' => 'Saved scans', 'today' => 'Completed today', 'threats' => 'Potential threats'] as $key => $label)<article><span>{{ $label }}</span><strong>{{ number_format($stats[$key]) }}</strong></article>@endforeach</div>
+<p role="status" class="privacy-notice">{{ __('diagnostics.'.$engineDiagnostic['state']) }}</p>
 <x-threat-dashboard :intelligence="$intelligence" />
 <section class="result-section admin-section"><div class="section-heading"><div><h2>Service credentials</h2><p>Stored keys are encrypted. Leave the key blank to keep its saved value. Changes apply to new requests.</p></div><span class="tag">Engine {{ $engineStatus ? 'online' : 'unavailable' }}</span></div>
 <div class="admin-provider-grid">
@@ -30,5 +31,5 @@
     <label>Scans / day<input type="number" name="daily_scan_limit" min="0" max="10000" value="{{ $account->daily_scan_limit }}" required></label>
     <label class="provider-switch"><input type="checkbox" name="is_suspended" value="1" @checked($account->is_suspended) @disabled($account->isAdmin())> Suspend</label><button type="submit" class="btn btn--ghost btn--sm">Update</button>
 </form>@endforeach</div><div class="pagination">{{ $users->links() }}</div></section>
-<section class="result-section"><h2>Recent administration events</h2><div class="admin-audit">@forelse($events as $event)<div><strong>{{ str_replace(['.', '_'], ' ', $event->action) }}</strong><span>Target: {{ $event->target }} · {{ \Carbon\Carbon::parse($event->created_at, 'UTC')->timezone(config('amanlink.quota_timezone'))->format('Y-m-d H:i:s') }} · {{ __('timezone.label') }}</span></div>@empty<p class="field-hint">Settings changes will appear here. Secret values are never recorded.</p>@endforelse</div></section>
+<section class="result-section"><h2>Recent administration events</h2><div class="admin-audit">@forelse($events as $event)<div><strong>{{ str_replace(['.', '_'], ' ', $event->action) }}</strong><span>Target: {{ $event->target }} Â· {{ \Carbon\Carbon::parse($event->created_at, 'UTC')->timezone(config('amanlink.quota_timezone'))->format('Y-m-d H:i:s') }} Â· {{ __('timezone.label') }}</span></div>@empty<p class="field-hint">Settings changes will appear here. Secret values are never recorded.</p>@endforelse</div></section>
 @endsection

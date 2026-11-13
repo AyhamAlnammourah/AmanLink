@@ -10,4 +10,15 @@ final class ProductPassTest extends TestCase {
   $this->assertStringContainsString('PHP_INI_SCAN_DIR',$launcher);
   $this->assertStringContainsString('SkipAccountCleanup',$launcher);
  }
+ public function test_engine_diagnostics_distinguish_missing_refused_and_connected_without_credentials():void {
+  config(['services.engine_secret'=>'']);$this->assertSame('not_configured',app(\App\Services\EngineDiagnostics::class)->inspect()['state']);
+  config(['services.engine_secret'=>'synthetic-test-credential']);
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);
+  \Illuminate\Support\Facades\Http::fake(['*'=>\Illuminate\Support\Facades\Http::response([],403)]);
+  $this->assertSame('refused',app(\App\Services\EngineDiagnostics::class)->inspect()['state']);
+  \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory);\Illuminate\Support\Facades\Http::fake(['*'=>\Illuminate\Support\Facades\Http::response(['providers'=>['gemini_api_key'=>true]])]);
+  $d=app(\App\Services\EngineDiagnostics::class)->inspect();$this->assertTrue($d['connected']);$this->assertStringNotContainsString('synthetic-test-credential',json_encode($d));
+ }
 }
+
+

@@ -13,12 +13,10 @@ class AdminController extends Controller
 {
     public function index(EngineClient $engine)
     {
-        $engineStatus = null;
-        try {
-            $response = $engine->request()->timeout(3)->get($engine->url('internal/status'));
-            if ($response->successful()) $engineStatus = $response->json();
-        } catch (\Throwable $error) { /* Display unavailable status without exception details. */ }
+        $diagnostic=app(\App\Services\EngineDiagnostics::class)->inspect();
+        $engineStatus=$diagnostic['connected']?$diagnostic:null;
         return view('admin.index', [
+            'engineDiagnostic'=>$diagnostic,
             'intelligence' => $this->cachedIntelligence(),
             'users' => User::orderByDesc('id')->paginate(15),
             'credentials' => ServiceCredential::all()->keyBy('provider'), 'engineStatus' => $engineStatus,
