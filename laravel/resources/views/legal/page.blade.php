@@ -5,19 +5,17 @@
 <article class="legal-page">
  <nav class="legal-languages" aria-label="Language / اللغة"><a href="{{ route('legal.page',['page'=>$page,'lang'=>'ar']) }}" lang="ar" dir="rtl" @if(app()->getLocale()==='ar') aria-current="true" @endif>العربية</a><a href="{{ route('legal.page',['page'=>$page,'lang'=>'en']) }}" lang="en" dir="ltr" @if(app()->getLocale()==='en') aria-current="true" @endif>English</a></nav>
  <header><h1>{{ __('legal.pages.'.$page.'.title') }}</h1><p class="legal-intro">{{ __('legal.pages.'.$page.'.intro') }}</p></header>
- <aside class="legal-review" role="note">{{ __('legal.review') }}</aside>
+
  @if(in_array($page,['privacy','terms']))<p>{{ __('legal.version') }}: <bdi>{{ config('legal.version') }}</bdi> · {{ __('legal.date') }}: <time datetime="{{ config('legal.published_on') }}">{{ config('legal.published_on') }}</time></p>@endif
- @foreach(__('legal.pages.'.$page.'.sections') as $section)<section class="legal-section"><h2>{{ $section[0] }}</h2><p>{{ $section[1] }}</p></section>@endforeach
- @if(in_array($page,['privacy','contact','about']))
- <section class="legal-section"><h2>{{ __('legal.controller') }}</h2><p>{{ config('legal.controller_'.app()->getLocale()) ?: __('legal.pending') }}</p>
-  <h3>{{ __('legal.contact_email') }}</h3>
-  @if($contactEmail)<a href="mailto:{{ $contactEmail }}"><bdi>{{ $contactEmail }}</bdi></a>@else<p>{{ __('legal.pending') }}</p>@endif
-  @if($page==='about')<h3>{{ __('legal.team') }}</h3><p>{{ config('legal.team_'.app()->getLocale()) ?: __('legal.pending') }}</p>@endif
- </section>
- @endif
+ <nav class="legal-toc" aria-label="{{ __('product.details') }}">@foreach(__('legal.pages.'.$page.'.sections') as $section)<a href="#section-{{ $loop->index }}">{{ $section[0] }}</a>@endforeach</nav>
+ @foreach(__('legal.pages.'.$page.'.sections') as $section)<section class="legal-section" id="section-{{ $loop->index }}"><h2>{{ $section[0] }}</h2><p>{{ $section[1] }}</p></section>@endforeach
+ @if(in_array($page,['privacy','contact','about']) && (config('legal.controller_'.app()->getLocale()) || $contactEmail))
+ <section class="legal-section"><h2>{{ __('legal.controller') }}</h2>@if(config('legal.controller_'.app()->getLocale()))<p>{{ config('legal.controller_'.app()->getLocale()) }}</p>@endif
+ @if($contactEmail)<h3>{{ __('legal.contact_email') }}</h3><a href="mailto:{{ $contactEmail }}"><bdi>{{ $contactEmail }}</bdi></a>@endif</section>@endif
+ @if(in_array($page,['about','about-the-project']) && $team->isNotEmpty())<section class="legal-section" data-public-team><h2>{{ __('product.team') }}</h2>@foreach($team as $member)<article class="team-row"><h3>{{ app()->getLocale()==='ar'?$member->name_ar:$member->name_en }}</h3><p>{{ app()->getLocale()==='ar'?$member->role_ar:$member->role_en }}</p>@if($member->public_email)<a href="mailto:{{ $member->public_email }}">{{ $member->public_email }}</a>@endif</article>@endforeach</section>@endif
  @if($page==='privacy')
   <section class="legal-section"><h2>{{ __('legal.provider_title') }}</h2><dl>@foreach(__('legal.providers') as $provider)<dt lang="en" dir="ltr">{{ $provider[0] }}</dt><dd>{{ $provider[1] }} <a href="{{ $provider[2] }}" rel="noreferrer">{{ __('legal.provider_link') }}</a></dd>@endforeach</dl><p>{{ __('legal.session_duration',['minutes'=>config('session.lifetime')]) }}</p></section>
-  <section class="legal-section"><h2>{{ __('legal.sources') }}</h2><ul><li><a href="https://www.modee.gov.jo/EBV4.0/Root_Storage/EN/1/PDP_Law_-_English_Version-_officail_translation.pdf" rel="noreferrer">{{ __('legal.law') }}</a></li><li><a href="https://www.modee.gov.jo/EN/Pages/Personal_Data_Protection_Unit" rel="noreferrer">{{ __('legal.authority') }}</a></li></ul></section>
+  <section class="legal-section"><h2>{{ __('legal.sources') }}</h2><ul><li><a href="https://www.modee.gov.jo/EBV4.0/Root_Storage/EN/1/PDP_Law_-_English_Version-_officail_translation.pdf" rel="noreferrer">{{ __('legal.law') }}</a></li><li><a href="https://www.modee.gov.jo/EN/Pages/Personal_Data_Protection_Unit?View=2201" rel="noreferrer">{{ __('legal.authority') }}</a></li></ul></section>
   <section class="legal-section" id="changelog"><h2>{{ __('legal.changelog') }}</h2><ol>@foreach(config('legal.changelog') as $release)<li><bdi>{{ $release['version'] }}</bdi> — <time datetime="{{ $release['date'] }}">{{ $release['date'] }}</time>: {{ __($release['translation']) }}</li>@endforeach</ol></section>
  @endif
  @if($page==='report-fraud')<x-fraud-advice :advice="$advice" />@endif

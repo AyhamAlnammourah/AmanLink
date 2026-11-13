@@ -3,7 +3,7 @@ namespace App\Services\Web;
 use App\Models\{LegalRequest, User};
 final class LegalDesk
 {
-    public const PAGES = ['privacy','terms','about','contact','faq','report-fraud','how-we-judge','accessibility'];
+    public const PAGES = ['privacy','terms','about','contact','faq','report-fraud','how-we-judge','accessibility','about-the-project'];
     public const RIGHTS = ['access','copy','rectification','deletion','withdrawal','objection','restriction'];
     public const CONTACT = ['question','technical','accessibility','privacy'];
 

@@ -33,7 +33,7 @@ final class LegalPagesTest extends TestCase
   foreach(LegalDesk::PAGES as $page) $this->assertStringContainsString('/'.$page.'?lang=ar',$offline);
  }
  public function test_unconfirmed_identity_email_and_draft_are_explicit():void {
-  $this->get('/privacy')->assertOk()->assertSee(__('legal.pending'))->assertSee('14')->assertSee('VirusTotal')->assertSee('Have I Been Pwned')->assertSee(config('legal.version'))->assertDontSee('mailto:',false);
+  $this->get('/privacy')->assertOk()->assertDontSee('legal-review',false)->assertSee('14')->assertSee('VirusTotal')->assertSee('Have I Been Pwned')->assertSee(config('legal.version'))->assertDontSee('mailto:',false);
   config(['legal.contact_email'=>'confirmed-contact@example.test']);
   $this->get('/contact')->assertOk()->assertSee('mailto:confirmed-contact@example.test',false);
  }

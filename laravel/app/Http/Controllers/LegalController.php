@@ -19,7 +19,7 @@ final class LegalController extends Controller
     private function locale(Request $request): void
     {
         // Arabic first for this public information area, without changing legacy page defaults.
-        $locale=$request->input('lang', $request->session()->get('legal_locale','ar'));
+        $locale=$request->input('lang', $request->session()->get('web_locale',$request->session()->get('legal_locale','ar')));
         $locale=in_array($locale,['ar','en'],true) ? $locale : 'ar';
         app()->setLocale($locale);
         $request->session()->put('legal_locale',$locale);
@@ -29,6 +29,7 @@ final class LegalController extends Controller
         abort_unless(in_array($page,LegalDesk::PAGES,true),404);
         $this->locale($request);
         return response()->view('legal.page', ['page'=>$page,
+            'team'=>app(\App\Services\Web\PublicContent::class)->team(),
             'contactEmail'=>filter_var(config('legal.contact_email'), FILTER_VALIDATE_EMAIL) ?: null,
             'categories'=>$page==='privacy' ? LegalDesk::RIGHTS : LegalDesk::CONTACT,
             'tickets'=>$request->user() ? LegalRequest::where('user_id',$request->user()->id)->latest()->limit(20)->get() : collect(),
