@@ -1,17 +1,23 @@
 # Starts both local AmanLink services. Safe to run again when already running.
-param([switch]$EnableAccountCleanup)
+param([switch]$EnableAccountCleanup, [switch]$SkipAccountCleanup)
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 $engineRoot = Join-Path $projectRoot 'engine'
 $laravelRoot = Join-Path $projectRoot 'laravel'
 $pythonPath = Join-Path $engineRoot 'venv\Scripts\python.exe'
 $logRoot = Join-Path $projectRoot '.run'
-$cleanupConfigured = Select-String -LiteralPath (Join-Path $laravelRoot '.env') -Pattern '^ACCOUNT_PURGE_ENABLED=(true|1)$' -Quiet
+$cleanupConfigured = -not $SkipAccountCleanup -and (Select-String -LiteralPath (Join-Path $laravelRoot '.env') -Pattern '^ACCOUNT_PURGE_ENABLED=(true|1)$' -Quiet)
 
 if (-not (Test-Path -LiteralPath $pythonPath)) {
     throw 'Python environment missing. Follow the engine setup in README.md first.'
 }
 $phpPath = (Get-Command php -ErrorAction Stop).Source
+# PHP_INI_SCAN_DIR is inherited by artisan's PHP server child. -d on artisan is not.
+$previousIniScan = [Environment]::GetEnvironmentVariable('PHP_INI_SCAN_DIR', 'Process')
+$uploadIni = Join-Path $projectRoot 'docker\php\conf.d'
+$separator = [IO.Path]::PathSeparator
+$env:PHP_INI_SCAN_DIR = $previousIniScan + $separator + $uploadIni
+
 New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
 Add-Type -AssemblyName System.Net.Http
 $handler = [System.Net.Http.HttpClientHandler]::new()
@@ -58,7 +64,7 @@ try {
         Wait-AmanLinkService 'http://127.0.0.1:8080/' 'web' $webProcess $webLog
     }
     Write-Host 'AmanLink ready: http://localhost:8080' -ForegroundColor Green
-    if ($EnableAccountCleanup -or $cleanupConfigured) {
+    if (-not $SkipAccountCleanup -and ($EnableAccountCleanup -or $cleanupConfigured)) {
     $schedulerPidFile = Join-Path $logRoot 'scheduler.pid'
     $schedulerRunning = $false
     $artisanPath = Join-Path $laravelRoot 'artisan'
@@ -91,4 +97,5 @@ try {
 } finally {
     $client.Dispose()
     $handler.Dispose()
+    [Environment]::SetEnvironmentVariable('PHP_INI_SCAN_DIR', $previousIniScan, 'Process')
 }
