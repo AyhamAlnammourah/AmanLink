@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "jobs",
+  "sector": "other",
+  "topic_pattern": "(?<!\\w)(?:job offer|job|hiring|work from home|وظيف[هة]|عرض عمل|فرص[هة] عمل|شغل من البيت|توظيف)(?!\\w)",
+  "rules": [
+    {
+      "id": "secret_request",
+      "pattern": "(?<!\\w)(?:send|share|tell|give|provide|ابعث|ابعثلي|ابعث لنا|اعطيني|اعطني|شارك|زودنا|ارسل|ارسل لنا|هات)[^.!?؟\\n]{0,45}(?:otp|cvv|password|pin|card details|رمز|الرمز|كلمه المرور|كلمة المرور|بيانات البطاقه|بيانات البطاقة)",
+      "severity": "potential_threat",
+      "weight": 6,
+      "explanation": {
+        "en": "A request to share a secret accompanies this topic. Do not relay codes or passwords; identity was not verified.",
+        "ar": "يرافق هذا الموضوع طلب مشاركة سر. لا تنقل الرموز أو كلمات المرور؛ لم تُتحقق الهوية."
+      }
+    },
+    {
+      "id": "payment_request",
+      "pattern": "(?<!\\w)(?:pay|transfer|send money|ادفع|سدد|حول|حوّل|دفع رسوم)(?!\\w)",
+      "severity": "potential_threat",
+      "weight": 4,
+      "explanation": {
+        "en": "Payment for a job offer; verify independently. Wording alone does not prove fraud.",
+        "ar": "دفع مقابل عرض عمل؛ تحقّق بصورة مستقلة. لا تثبت الصياغة وحدها الاحتيال."
+      }
+    }
+  ]
+}

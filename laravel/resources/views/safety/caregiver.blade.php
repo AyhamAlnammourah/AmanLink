@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title', 'Caregiver setup')
+@section('content')
+<div class="scan-page"><span class="eyebrow">CAREGIVER SETUP · إعداد ميسّر</span><h1>A calmer way to check.</h1><p>Set up the account you are currently signed into. Linking a guardian still requires separate Family Circle consent.</p><form method="POST" action="{{ route('safety.settings.save') }}" data-caregiver-flow>@csrf @method('PUT')<input type="hidden" name="font_scale" value="200"><input type="hidden" name="caregiver" value="1">
+<section class="result-section" data-care-step="1"><h2>1. Make text easier to see</h2><p>Large text at 200%, with controls that remain usable on smaller screens.</p></section>
+<section class="result-section" data-care-step="2"><h2>2. Keep the next step simple</h2><p>Red: stop and ask for help. Yellow: check first. Green: no warning found, but still verify unexpected requests.</p></section>
+<section class="result-section" data-care-step="3"><h2>3. Listen, then connect support</h2><p>Enable spoken result summaries. Your browser may require pressing Read Aloud first. People nearby can hear the summary.</p><label class="consent-label"><input type="checkbox" name="setup_consent" value="1" required> Apply large text, simple guidance, and automatic read-aloud to this account.</label><button class="btn btn--primary">Finish setup</button><a href="{{ route('family.index') }}">Manage Family Circle separately</a></section><div class="result-actions" data-care-controls hidden><button type="button" class="btn btn--ghost" data-care-back>Back</button><button type="button" class="btn btn--primary" data-care-next>Next</button><span data-care-progress aria-live="polite"></span></div></form></div>
+@endsection

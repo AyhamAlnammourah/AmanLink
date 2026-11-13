@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "thresholds": {
+    "use_caution": 3,
+    "potential_threat": 10
+  },
+  "weights": {
+    "http": 3,
+    "ip_host": 6,
+    "shortener": 3,
+    "suspicious_tld": 2,
+    "deep_subdomains": 2,
+    "many_hyphens": 2,
+    "many_digits": 2,
+    "long_url": 1,
+    "sensitive_keywords": 1,
+    "userinfo": 10,
+    "encoded_authority": 4,
+    "odd_port": 2,
+    "brand_subdomain": 6,
+    "brand_path": 4,
+    "typosquatting": 6,
+    "idn_homoglyph": 10,
+    "idn": 0,
+    "mixed_script": 0,
+    "dangerous_scheme": 10,
+    "no_matches": 0,
+    "invalid_input": 0
+  },
+  "limits": {
+    "subdomain_depth": 3,
+    "host_hyphens": 3,
+    "host_digits": 5,
+    "url_length": 200,
+    "max_edit_distance": 1,
+    "min_typo_label": 5
+  },
+  "suspicious_tlds": [
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "top",
+    "xyz",
+    "click",
+    "country",
+    "stream",
+    "download",
+    "loan",
+    "work",
+    "men",
+    "review",
+    "party",
+    "trade",
+    "racing",
+    "win",
+    "science",
+    "adult",
+    "kim",
+    "cricket",
+    "beauty",
+    "date",
+    "faith"
+  ],
+  "shorteners": [
+    "bit.ly",
+    "tinyurl.com",
+    "goo.gl",
+    "t.co",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "rebrand.ly",
+    "cutt.ly",
+    "shorte.st",
+    "tiny.cc",
+    "rb.gy",
+    "s.id",
+    "v.gd",
+    "lnkd.in",
+    "shorturl.at",
+    "bl.ink",
+    "trib.al",
+    "x.co",
+    "snip.ly",
+    "qr.ae",
+    "su.pr",
+    "twurl.nl"
+  ],
+  "keywords": [
+    "login",
+    "verify",
+    "secure",
+    "account"
+  ],
+  "standard_ports": [
+    80,
+    443
+  ],
+  "official_entities": [
+    {
+      "name": "Google",
+      "aliases": [
+        "google"
+      ],
+      "official_domains": [
+        "google.com",
+        "about.google"
+      ],
+      "source": "https://about.google/",
+      "verified_at": "2026-11-12"
+    },
+    {
+      "name": "PayPal",
+      "aliases": [
+        "paypal"
+      ],
+      "official_domains": [
+        "paypal.com"
+      ],
+      "source": "https://www.paypal.com/",
+      "verified_at": "2026-11-12"
+    }
+  ]
+}

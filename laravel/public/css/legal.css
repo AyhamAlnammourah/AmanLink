@@ -1,0 +1,23 @@
+/* Legal information: readable line lengths, logical spacing and visible keyboard focus. */
+.legal-page{max-width:78ch;margin:2rem auto;padding:clamp(1rem,3vw,2.5rem);overflow-wrap:anywhere}
+.legal-page h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.3}
+.legal-page p,.legal-page li,.legal-page dd,.legal-consent p,.legal-check{line-height:1.9}
+.legal-page h2,.legal-consent h2{font-size:1.3rem;line-height:1.5;margin-block:0 1rem}
+.legal-page h3{font-size:1.1rem;margin-block:1rem .5rem}
+.legal-section{padding-block:1.5rem;border-block-end:1px solid #bccac6}
+.legal-intro{font-size:1.15rem;margin-block:1rem}
+.legal-review,.legal-consent{border:1px solid #9c6b16;border-inline-start:5px solid #9c6b16;border-radius:.5rem;padding:1.2rem;margin-block:1.5rem;background:#fff6dc;color:#382a10}
+.legal-consent{max-width:78ch;margin-inline:auto}
+.legal-page a,.legal-consent a,.legal-footer__links a{color:#14534a;text-decoration:underline;text-underline-offset:.2em}
+.legal-page a:focus-visible,.legal-consent :focus-visible,.legal-footer :focus-visible{outline:3px solid #0b6fba;outline-offset:4px}
+.legal-check{display:flex;align-items:flex-start;gap:.65rem;margin-block:1rem;cursor:pointer}
+.legal-check input{flex:0 0 auto;width:1.2rem;height:1.2rem;margin-block-start:.4rem;accent-color:#14534a}
+.legal-page select{display:block;max-width:100%;width:100%;min-height:44px;padding:.6rem;margin-block:.5rem 1rem;border:1px solid #677e78;border-radius:.4rem;background:#fff;color:#183e36;font:inherit}
+.legal-languages{display:flex;gap:1.3rem;flex-wrap:wrap;margin-block-end:1.5rem}
+.legal-languages a,.legal-footer__links a{display:inline-flex;align-items:center;min-height:44px}
+.legal-languages [aria-current=true]{font-weight:700}
+.legal-footer__links{max-width:1200px;margin-inline:auto;display:flex;gap:.4rem 1.3rem;flex-wrap:wrap;padding:1rem 1.5rem}
+.legal-page dd{margin-inline-start:1.3rem;margin-block-end:1rem}
+.legal-page dt{font-weight:700;text-align:start}
+@media(max-width:600px){.legal-consent{margin-inline:1rem}.legal-page{padding:1rem;margin-block:1rem}.legal-page .btn,.legal-consent .btn{width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.legal-page *,.legal-consent *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

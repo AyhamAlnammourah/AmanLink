@@ -1,0 +1,1 @@
+<p>{{ __('breach.attribution') }} <a href="https://haveibeenpwned.com/" rel="noreferrer">Have I Been Pwned</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a></p>

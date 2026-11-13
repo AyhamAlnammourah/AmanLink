@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "stages": [
+    "identity",
+    "pressure",
+    "action",
+    "destination"
+  ],
+  "max_per_rule": 4,
+  "max_evidence": 100,
+  "negation_pattern": "(?<!\\w)(?:لا|ما|مش|مو|اوعى|اوعي|اياك|never|do not|don't|dont|not to|will not|won't|not)(?!\\w)[^.!?؟;\\n]{0,50}$",
+  "phone_cues": [
+    "اتصل",
+    "احكي",
+    "رن",
+    "واتساب",
+    "call",
+    "phone",
+    "whatsapp",
+    "text us"
+  ],
+  "entity_aliases": {
+    "Google": [
+      "جوجل",
+      "غوغل"
+    ],
+    "PayPal": [
+      "باي بال",
+      "بايبال"
+    ]
+  },
+  "rules": [
+    {
+      "id": "bank_claim",
+      "kind": "identity",
+      "stage": "identity",
+      "pattern": "(?<!\\w)(?:البنك|بنك\\s+[\\u0621-\\u064a]+|your bank|bank support|bank team)(?!\\w)",
+      "label": {
+        "en": "Bank identity claim",
+        "ar": "ادعاء جهة مصرفية"
+      },
+      "explanation": {
+        "en": "Bank-related identity wording was observed; the sender is not authenticated.",
+        "ar": "لوحظت صياغة تدّعي جهة مصرفية؛ لم تُوثّق هوية المرسل."
+      },
+      "severity": "no_warning",
+      "negated": false
+    },
+    {
+      "id": "telecom_claim",
+      "kind": "identity",
+      "stage": "identity",
+      "pattern": "(?<!\\w)(?:شركة الاتصالات|شركه الاتصالات|زين|اورنج|امنيه|امنية|telecom|mobile operator|phone provider)(?!\\w)",
+      "label": {
+        "en": "Telecom identity claim",
+        "ar": "ادعاء جهة اتصالات"
+      },
+      "explanation": {
+        "en": "Telecom-related wording is a claim, not proof of affiliation.",
+        "ar": "العبارات المتعلقة بالاتصالات ادعاء وليست إثبات انتساب."
+      },
+      "severity": "no_warning",
+      "negated": false
+    },
+    {
+      "id": "government_claim",
+      "kind": "identity",
+      "stage": "identity",
+      "pattern": "(?<!\\w)(?:الحكومة|الحكومه|وزارة|وزاره|الضمان الاجتماعي|ضريبة|ضريبه|سند|government|tax office|social security|ministry)(?!\\w)",
+      "label": {
+        "en": "Government identity claim",
+        "ar": "ادعاء جهة حكومية"
+      },
+      "explanation": {
+        "en": "A government-related claim was observed; no government identity was verified.",
+        "ar": "لوحظ ادعاء متعلق بجهة حكومية؛ لم تُتحقق هوية أي جهة."
+      },
+      "severity": "no_warning",
+      "negated": false
+    },
+    {
+      "id": "delivery_claim",
+      "kind": "identity",
+      "stage": "identity",
+      "pattern": "(?<!\\w)(?:البريد|شركة الشحن|شركه الشحن|شركة التوصيل|شركه التوصيل|jordan post|courier|delivery company|postal service)(?!\\w)",
+      "label": {
+        "en": "Delivery identity claim",
+        "ar": "ادعاء جهة توصيل"
+      },
+      "explanation": {
+        "en": "Delivery or postal wording was observed; this does not authenticate a courier.",
+        "ar": "لوحظت صياغة بريد أو توصيل؛ لا يصادق ذلك على شركة الشحن."
+      },
+      "severity": "no_warning",
+      "negated": false
+    },
+    {
+      "id": "urgency",
+      "kind": "pressure",
+      "stage": "pressure",
+      "pattern": "(?<!\\w)(?:عاجل|فورا|فوراً|هسا|هسه|هلقيت|حالاً|حالا|اخر فرصة|اخر فرصه|خلال\\s+\\d+\\s+(?:دقيقة|دقيقه|ساعة|ساعه)|urgent|immediately|right now|last chance|within\\s+\\d+\\s+(?:minutes?|hours?))(?!\\w)",
+      "label": {
+        "en": "Time pressure",
+        "ar": "ضغط الوقت"
+      },
+      "explanation": {
+        "en": "Urgency can pressure a recipient; ordinary urgent messages also exist.",
+        "ar": "قد يدفع الاستعجال المستلم للتصرف؛ توجد رسائل عاجلة مشروعة أيضًا."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "account_suspension",
+      "kind": "pressure",
+      "stage": "pressure",
+      "pattern": "(?:رح\\s+(?:نوقف|نسكر|نجمد)|راح\\s+(?:نوقف|نسكر|نجمد)|سيتم\\s+(?:ايقاف|تعليق|حظر|تجميد)|(?:حسابك|خطك)\\s+(?:رح|راح)\\s+(?:يتوقف|ينحظر|يتسكر)|(?:account|number|line)\\s+(?:will be|is about to be)\\s+(?:suspended|blocked|closed|frozen))",
+      "label": {
+        "en": "Account suspension threat",
+        "ar": "تهديد بإيقاف الحساب"
+      },
+      "explanation": {
+        "en": "The message threatens account or service suspension; the claim is not verified.",
+        "ar": "تهدّد الرسالة بإيقاف حساب أو خدمة؛ لم يُتحقق من صحة الادعاء."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "sensitive_request",
+      "kind": "sensitive_request",
+      "stage": "action",
+      "pattern": "(?<!\\w)(?:ارسل|ارسلي|ابعت|ابعتلي|ابعث|ابعثلي|بعتلي|هات|اعطيني|عطيني|اعطينا|تعطيني|شارك|تشارك|زودنا|احكيلي|ادخل|دخل|بدي|بدنا|send|share|give|provide|reply with|tell me|forward|enter|submit)(?!\\w)[^\\n.!?؟;]{0,90}?(?:رمز\\s*(?:التحقق|التاكيد|الدخول)|كود\\s*(?:التحقق|الدخول)|الرمز|الكود|كلمة\\s*(?:المرور|السر)|كلمه\\s*(?:المرور|السر)|الرقم السري|رمز البطاقة|رمز البطاقه|(?<!\\w)(?:otp|cvv|cvc|verification code|one.time code|password|pin)(?!\\w))",
+      "label": {
+        "en": "Request to share a secret",
+        "ar": "طلب مشاركة معلومة سرّية"
+      },
+      "explanation": {
+        "en": "A request for an OTP, card security value or password was observed; verify independently and never share secrets in replies.",
+        "ar": "لوحظ طلب رمز تحقق أو رمز أمان بطاقة أو كلمة مرور؛ تحقّق بصورة مستقلة ولا تشارك الأسرار في الردود."
+      },
+      "severity": "potential_threat",
+      "negated": true
+    },
+    {
+      "id": "payment",
+      "kind": "payment",
+      "stage": "action",
+      "pattern": "(?<!\\w)(?:ادفع|تدفع|سدد|حول|حوّل|حوول|ابعث|ابعت|pay|transfer|send)(?!\\w)[^\\n.!?؟;]{0,70}?(?:رسوم|مبلغ|دينار|دنانير|درهم|دولار|اجور|حساب|فلوس|مصاري|fee|money|payment|deposit|dollars?|\\$)|(?<!\\w)payment required(?!\\w)",
+      "label": {
+        "en": "Payment request",
+        "ar": "طلب دفع"
+      },
+      "explanation": {
+        "en": "A payment request was observed; legitimate invoices can also request payment.",
+        "ar": "لوحظ طلب دفع؛ قد تطلب الفواتير المشروعة الدفع أيضًا."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "payment_link",
+      "kind": "payment",
+      "stage": "action",
+      "pattern": "(?<!\\w)(?:ادفع|سدد|pay)(?!\\w)[^\\n.!?؟;]{0,35}?(?:الرابط|هالرابط|لينك|بالرابط|via (?:this )?link|at the link|using (?:this )?link)",
+      "label": {
+        "en": "Demand to pay through a link",
+        "ar": "طلب دفع عبر رابط"
+      },
+      "explanation": {
+        "en": "The message asks for payment through a link; review its actual destination separately.",
+        "ar": "تطلب الرسالة الدفع عبر رابط؛ راجع وجهته الفعلية بصورة مستقلة."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "parcel_fee",
+      "kind": "parcel_fee",
+      "stage": "action",
+      "pattern": "(?:طرود|طردك|الطرد|شحنتك|الشحنة|الشحنه|التوصيل|parcel|package|delivery)[^\\n.!?؟;]{0,70}?(?:رسوم|جمرك|جمارك|تخليص|fee|customs|payment)|(?:رسوم|اجور|fee)[^\\n.!?؟;]{0,40}?(?:توصيل|الشحن|delivery|parcel)",
+      "label": {
+        "en": "Parcel or delivery fee claim",
+        "ar": "ادعاء رسوم طرد أو توصيل"
+      },
+      "explanation": {
+        "en": "A delivery-fee claim was observed; fake and legitimate fee notices cannot be distinguished by wording alone.",
+        "ar": "لوحظ ادعاء رسوم توصيل؛ لا تميّز الصياغة وحدها بين رسوم مزيفة ومشروعة."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "reward",
+      "kind": "reward",
+      "stage": "action",
+      "pattern": "(?<!\\w)(?:ربحت|فزت|جائزتك|جايزتك|يانصيب|سحب الجوائز|استلم جائزتك|استلم جايزتك|you have won|you won|claim your prize|lottery winner|lottery prize)(?!\\w)",
+      "label": {
+        "en": "Prize or lottery claim",
+        "ar": "ادعاء جائزة أو يانصيب"
+      },
+      "explanation": {
+        "en": "A prize or lottery claim was observed; paying to obtain it is an additional warning signal.",
+        "ar": "لوحظ ادعاء جائزة أو يانصيب؛ طلب الدفع للحصول عليها مؤشر إضافي."
+      },
+      "severity": "use_caution",
+      "negated": true
+    },
+    {
+      "id": "job_offer",
+      "kind": "job_offer",
+      "stage": "action",
+      "pattern": "(?<!\\w)(?:عرض عمل|فرصة عمل|فرصه عمل|شغل من البيت|وظيفة مضمونة|وظيفه مضمونه|راتب يومي|توظيف فوري|job offer|work from home|guaranteed job|daily salary|hiring immediately)(?!\\w)",
+      "label": {
+        "en": "Job offer claim",
+        "ar": "ادعاء عرض عمل"
+      },
+      "explanation": {
+        "en": "A job-offer claim was observed; an advance fee or secret request requires additional caution.",
+        "ar": "لوحظ ادعاء عرض عمل؛ يستدعي طلب رسوم مسبقة أو أسرار حذرًا إضافيًا."
+      },
+      "severity": "use_caution",
+      "negated": true
+    }
+  ],
+  "combinations": [
+    {
+      "id": "payment_reward",
+      "all": [
+        "payment",
+        "reward"
+      ],
+      "label": {
+        "en": "Payment tied to a reward",
+        "ar": "دفع مرتبط بجائزة"
+      },
+      "explanation": {
+        "en": "The message combines a reward claim with a payment request; this is a potential-threat signal, not proof.",
+        "ar": "تجمع الرسالة ادعاء جائزة مع طلب دفع؛ هذا مؤشر تهديد محتمل وليس إثباتًا."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    },
+    {
+      "id": "payment_flagged_destination",
+      "all": [
+        "payment",
+        "flagged_destination"
+      ],
+      "label": {
+        "en": "Payment request with a flagged destination",
+        "ar": "طلب دفع مع وجهة عليها تحذير"
+      },
+      "explanation": {
+        "en": "A payment request is paired with a URL warning; legitimate redirects can also differ.",
+        "ar": "يرافق طلب الدفع تحذير في الرابط؛ قد تختلف وجهات التحويل المشروعة أيضًا."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    },
+    {
+      "id": "parcel_payment_link",
+      "all": [
+        "payment",
+        "parcel_fee",
+        "destination_link"
+      ],
+      "label": {
+        "en": "Parcel fee with payment destination",
+        "ar": "رسوم طرد مع وجهة دفع"
+      },
+      "explanation": {
+        "en": "Parcel-fee wording and a payment destination occur together; verify the courier independently.",
+        "ar": "تجتمع صياغة رسوم طرد مع وجهة دفع؛ تحقّق من شركة الشحن بصورة مستقلة."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    },
+    {
+      "id": "job_advance_fee",
+      "all": [
+        "job_offer",
+        "payment"
+      ],
+      "label": {
+        "en": "Advance payment for a job",
+        "ar": "دفع مسبق للحصول على عمل"
+      },
+      "explanation": {
+        "en": "A job offer is coupled with a payment request; verify the employer independently.",
+        "ar": "يرتبط عرض العمل بطلب دفع؛ تحقّق من جهة العمل بصورة مستقلة."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    },
+    {
+      "id": "suspension_payment",
+      "all": [
+        "account_suspension",
+        "payment"
+      ],
+      "label": {
+        "en": "Payment under suspension pressure",
+        "ar": "طلب دفع تحت تهديد الإيقاف"
+      },
+      "explanation": {
+        "en": "A payment request accompanies a suspension threat; this is not a verified account notice.",
+        "ar": "يرافق طلب الدفع تهديد بالإيقاف؛ لم تُوثق الرسالة كإشعار حساب صحيح."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    },
+    {
+      "id": "entity_request_mismatch",
+      "all": [
+        "unofficial_destination"
+      ],
+      "any": [
+        "payment",
+        "sensitive_request",
+        "urgency"
+      ],
+      "label": {
+        "en": "Claimed entity and mismatched destination",
+        "ar": "جهة مدّعاة مع وجهة غير مطابقة"
+      },
+      "explanation": {
+        "en": "A named entity, a request or pressure, and a destination outside its references appear together; affiliation was not verified.",
+        "ar": "اجتمع اسم جهة مع طلب أو ضغط ووجهة خارج مراجعها؛ لم يُتحقق من الانتساب."
+      },
+      "severity": "potential_threat",
+      "stage": "action"
+    }
+  ]
+}

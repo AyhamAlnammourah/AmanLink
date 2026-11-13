@@ -1,0 +1,6 @@
+@props(['comparison'])
+<section class="qr-comparison {{ $comparison['status'] === 'different_domains' ? 'qr-comparison--different' : '' }}">
+    <div><span class="eyebrow">TEXT × QR CROSS-CHECK</span><h2>{{ match($comparison['status']) { 'different_domains' => 'The visible text and QR name different domains.', 'same_domain' => 'The QR domain also appears in the reviewed text.', 'limited_coverage' => __('qr.limited_compare'), default => 'A QR destination was decoded; there is no visible link to compare.' } }}</h2><p>{{ $comparison['status'] === 'different_domains' ? 'Confirm the destination independently. A difference can also come from legitimate payment or redirect services.' : 'Matching domains do not establish legitimacy. Review the request and the full destination.' }}</p></div>
+    <div class="qr-comparison-columns"><article><strong>Reviewed message domains</strong><p>{{ count($comparison['visible_domains']) ? implode(', ', $comparison['visible_domains']) : 'No visible website link' }}</p></article><article><strong>Decoded QR domains</strong><p>{{ implode(', ', $comparison['qr_domains']) }}</p></article></div>
+    <details><summary>Inspect decoded destinations</summary>@foreach($comparison['qr_links'] as $link)<code>{{ $link['url'] }}</code>@endforeach</details>
+</section>

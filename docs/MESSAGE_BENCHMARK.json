@@ -1,0 +1,2927 @@
+{
+  "format": "amanlink-evaluation-v1",
+  "name": "Arabic/Jordanian and English synthetic development benchmark",
+  "source": "120 authored synthetic cases, balanced by language and label; co-authored with rules, not independent validation.",
+  "dataset_sha256": "7282ca54cbefda1bb754c097cdba04dd8300f096c4a1f5b1813e13a0b3c7664c",
+  "analysis": {
+    "schema_version": 1,
+    "engine_release": "2026.11.08",
+    "rules_sha256": "c2445b22029391ccde6aaf10181ceb0b9c2b4a65fcd61b5463efd5e7ac6f0ed0",
+    "analyzed_at": "2026-11-12T16:59:13.335631+00:00",
+    "scope": "Local analysis source fingerprint; external provider models and live reputation data can change independently."
+  },
+  "sample_count": 120,
+  "origins": {
+    "synthetic": 120
+  },
+  "labels": {
+    "phishing": 60,
+    "benign": 60
+  },
+  "samples_without_urls": 103,
+  "language_group_basis": "Arabic-letter presence vs other text; not full language identification.",
+  "variants": {
+    "text_only": {
+      "metrics": {
+        "all": {
+          "count": 120,
+          "red_only": {
+            "tp": 42,
+            "fp": 0,
+            "fn": 18,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.7,
+            "f1": 0.8235294117647058,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 6,
+            "tn": 46,
+            "precision": 0.7941176470588235,
+            "recall": 0.9,
+            "f1": 0.84375,
+            "false_positive_rate": 0.23333333333333334
+          }
+        },
+        "synthetic": {
+          "count": 120,
+          "red_only": {
+            "tp": 42,
+            "fp": 0,
+            "fn": 18,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.7,
+            "f1": 0.8235294117647058,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 6,
+            "tn": 46,
+            "precision": 0.7941176470588235,
+            "recall": 0.9,
+            "f1": 0.84375,
+            "false_positive_rate": 0.23333333333333334
+          }
+        },
+        "real": {
+          "count": 0,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          },
+          "red_or_yellow": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          }
+        },
+        "arabic": {
+          "count": 60,
+          "red_only": {
+            "tp": 19,
+            "fp": 0,
+            "fn": 11,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.6333333333333333,
+            "f1": 0.7755102040816326,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 25,
+            "fp": 6,
+            "fn": 5,
+            "tn": 24,
+            "precision": 0.8064516129032258,
+            "recall": 0.8333333333333334,
+            "f1": 0.819672131147541,
+            "false_positive_rate": 0.2
+          }
+        },
+        "english": {
+          "count": 60,
+          "red_only": {
+            "tp": 23,
+            "fp": 0,
+            "fn": 7,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.7666666666666667,
+            "f1": 0.8679245283018868,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 29,
+            "fp": 8,
+            "fn": 1,
+            "tn": 22,
+            "precision": 0.7837837837837838,
+            "recall": 0.9666666666666667,
+            "f1": 0.8656716417910447,
+            "false_positive_rate": 0.26666666666666666
+          }
+        }
+      },
+      "predictions": [
+        {
+          "id": "ar_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "en_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        }
+      ],
+      "median_ms": 7.372,
+      "total_ms": 949.641,
+      "manual_review_count": 26
+    },
+    "url_only": {
+      "metrics": {
+        "all": {
+          "count": 120,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 60,
+            "tn": 60,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 58,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.03333333333333333,
+            "f1": 0.06451612903225806,
+            "false_positive_rate": 0.0
+          }
+        },
+        "synthetic": {
+          "count": 120,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 60,
+            "tn": 60,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 58,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.03333333333333333,
+            "f1": 0.06451612903225806,
+            "false_positive_rate": 0.0
+          }
+        },
+        "real": {
+          "count": 0,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          },
+          "red_or_yellow": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          }
+        },
+        "arabic": {
+          "count": 60,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "tn": 30,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 29,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.03333333333333333,
+            "f1": 0.06451612903225806,
+            "false_positive_rate": 0.0
+          }
+        },
+        "english": {
+          "count": 60,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "tn": 30,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 29,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.03333333333333333,
+            "f1": 0.06451612903225806,
+            "false_positive_rate": 0.0
+          }
+        }
+      },
+      "predictions": [
+        {
+          "id": "ar_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "en_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        }
+      ],
+      "median_ms": 0.01,
+      "total_ms": 165.762,
+      "manual_review_count": 2
+    },
+    "combined": {
+      "metrics": {
+        "all": {
+          "count": 120,
+          "red_only": {
+            "tp": 51,
+            "fp": 0,
+            "fn": 9,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.85,
+            "f1": 0.918918918918919,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 6,
+            "tn": 46,
+            "precision": 0.7941176470588235,
+            "recall": 0.9,
+            "f1": 0.84375,
+            "false_positive_rate": 0.23333333333333334
+          }
+        },
+        "synthetic": {
+          "count": 120,
+          "red_only": {
+            "tp": 51,
+            "fp": 0,
+            "fn": 9,
+            "tn": 60,
+            "precision": 1.0,
+            "recall": 0.85,
+            "f1": 0.918918918918919,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 6,
+            "tn": 46,
+            "precision": 0.7941176470588235,
+            "recall": 0.9,
+            "f1": 0.84375,
+            "false_positive_rate": 0.23333333333333334
+          }
+        },
+        "real": {
+          "count": 0,
+          "red_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          },
+          "red_or_yellow": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "false_positive_rate": null
+          }
+        },
+        "arabic": {
+          "count": 60,
+          "red_only": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 6,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8888888888888888,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 25,
+            "fp": 6,
+            "fn": 5,
+            "tn": 24,
+            "precision": 0.8064516129032258,
+            "recall": 0.8333333333333334,
+            "f1": 0.819672131147541,
+            "false_positive_rate": 0.2
+          }
+        },
+        "english": {
+          "count": 60,
+          "red_only": {
+            "tp": 27,
+            "fp": 0,
+            "fn": 3,
+            "tn": 30,
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9473684210526315,
+            "false_positive_rate": 0.0
+          },
+          "red_or_yellow": {
+            "tp": 29,
+            "fp": 8,
+            "fn": 1,
+            "tn": 22,
+            "precision": 0.7837837837837838,
+            "recall": 0.9666666666666667,
+            "f1": 0.8656716417910447,
+            "false_positive_rate": 0.26666666666666666
+          }
+        }
+      },
+      "predictions": [
+        {
+          "id": "ar_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "ar_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "arabic"
+        },
+        {
+          "id": "en_phishing_01",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_02",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_03",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_04",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_05",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_06",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_07",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_08",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_09",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_10",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_11",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_12",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_13",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_14",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_15",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_16",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_17",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_18",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_19",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_20",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_21",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_22",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_23",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_24",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_25",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_26",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_27",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_28",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_29",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "potential_threat",
+          "language_group": "english"
+        },
+        {
+          "id": "en_phishing_30",
+          "label": "phishing",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_01",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_02",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_03",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_04",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_05",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_06",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_07",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_08",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_09",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_10",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_11",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_12",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_13",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_14",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_15",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_16",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_17",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_18",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_19",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_20",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_21",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_22",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_23",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_24",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_25",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_26",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_27",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_28",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_29",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "use_caution",
+          "language_group": "english"
+        },
+        {
+          "id": "en_benign_30",
+          "label": "benign",
+          "origin": "synthetic",
+          "predicted": "no_warning",
+          "language_group": "english"
+        }
+      ],
+      "median_ms": 7.337,
+      "total_ms": 1011.667,
+      "manual_review_count": 17
+    }
+  },
+  "external_apis_used": [],
+  "limitations": [
+    "Labels and real/synthetic origins are supplied by the uploader, not independently verified.",
+    "This evaluates fixed local rules, not a trained or accuracy-calibrated AI model.",
+    "Synthetic and real results are separated. Synthetic results do not establish real-world performance.",
+    "Only five unique visible links per message are analyzed. QR, images, hidden destinations, and OCR are outside this text benchmark.",
+    "No model is trained here. A fresh independent test set is needed after tuning rules against this dataset.",
+    "Undefined metrics are null, not zero. Timings vary by machine and are not reproducible metrics.",
+    "Exported results contain IDs and predictions, not original message text. Keep the original labeled file separately to rerun."
+  ]
+}

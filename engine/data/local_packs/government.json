@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "government",
+  "sector": "government",
+  "topic_pattern": "(?<!\\w)(?:government|ministry|tax office|سند|الحكوم[هة]|وزار[هة]|الضريب[هة]|الضمان|مخالف[هة])(?!\\w)",
+  "rules": [
+    {
+      "id": "secret_request",
+      "pattern": "(?<!\\w)(?:send|share|tell|give|provide|ابعث|ابعثلي|ابعث لنا|اعطيني|اعطني|شارك|زودنا|ارسل|ارسل لنا|هات)[^.!?؟\\n]{0,45}(?:otp|cvv|password|pin|card details|رمز|الرمز|كلمه المرور|كلمة المرور|بيانات البطاقه|بيانات البطاقة)",
+      "severity": "potential_threat",
+      "weight": 6,
+      "explanation": {
+        "en": "A request to share a secret accompanies this topic. Do not relay codes or passwords; identity was not verified.",
+        "ar": "يرافق هذا الموضوع طلب مشاركة سر. لا تنقل الرموز أو كلمات المرور؛ لم تُتحقق الهوية."
+      }
+    },
+    {
+      "id": "payment_request",
+      "pattern": "(?<!\\w)(?:pay|transfer|send money|ادفع|سدد|حول|حوّل|دفع رسوم)(?!\\w)",
+      "severity": "use_caution",
+      "weight": 2,
+      "explanation": {
+        "en": "Government payment request; verify independently. Wording alone does not prove fraud.",
+        "ar": "طلب دفع باسم جهة حكومية؛ تحقّق بصورة مستقلة. لا تثبت الصياغة وحدها الاحتيال."
+      }
+    }
+  ]
+}

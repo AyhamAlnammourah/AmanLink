@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Community report review')
+@section('content')
+<div class="workspace-header"><h1>Review community warnings.</h1><p>Approving a report makes its count available in local lookups. It does not establish confirmed fraud.</p></div>@forelse($reports as $report)<section class="result-section"><h2>{{ $report->category }} · #{{ $report->id }}</h2><code>{{ \App\Services\OutputSafety::defang($report->target) }}</code><p>{{ $report->description }}</p><form method="POST" action="{{ route('reports.moderate',$report->id) }}">@csrf @method('PUT')<label for="status-{{ $report->id }}">Review status</label><select id="status-{{ $report->id }}" name="status">@foreach(['pending','approved','rejected'] as $status)<option value="{{ $status }}" @selected($report->status===$status)>{{ $status }}</option>@endforeach</select><button class="btn btn--ghost">Save review</button></form></section>@empty<p>No reports submitted yet.</p>@endforelse{{ $reports->links() }}
+@endsection

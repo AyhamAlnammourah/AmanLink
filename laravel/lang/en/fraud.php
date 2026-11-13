@@ -1,0 +1,30 @@
+<?php
+return [
+ 'call'=>'I got a call','intro'=>'Answer about what happened. Do not type a phone number, password or code. This does not identify the caller.',
+ 'sector'=>'Who did the caller claim to be?','asks'=>'What did they ask you to do?','pressure'=>'Did they pressure you?',
+ 'bank'=>'A bank','government'=>'A government body','telecom'=>'A telecom provider','delivery'=>'A delivery service','payment'=>'A wallet/payment provider','other'=>'Someone else','unknown'=>'Not sure','none'=>'None of these',
+ 'otp'=>'Share a verification code (OTP)','cvv'=>'Share the card security code (CVV)','password'=>'Share a password','card_data'=>'Share card details','remote_access'=>'Install an app or allow control of my device','transfer'=>'Transfer money','fee'=>'Pay a fee',
+ 'urgent'=>'Act immediately','threat'=>'Threaten to close an account or punish me','secrecy'=>'Keep the call secret',
+ 'money'=>'Money has already been lost or transferred','submit'=>'Check these answers','invalid'=>'Choose the caller type, at least one request, and the pressure used.',
+ 'bank_lookup'=>'Your bank (optional, for an official number)','choose_bank'=>'Choose a reviewed bank','bank_empty'=>'No reviewed number is available here. Use the number inside your known banking app or printed on your card; do not call a number sent by the caller.',
+ 'find_bank'=>'Find a reviewed bank number',
+ 'lookup_limits'=>'This is a directory lookup, not caller verification. Numbers can be spoofed.',
+ 'banner_title'=>'They will never ask you to share these secrets',
+ 'banner'=>'Do not give a caller or SMS sender your password, card details, OTP or CVV, even if they claim to be a bank, government body or telecom provider. End the conversation and contact the organization yourself using its known app or reviewed number. Enter codes only in a known app for an action you started.',
+ 'now'=>'What should I do now?', 'steps'=>[
+  'file'=>'Keep the file closed. If you already ran it, disconnect the affected device from the network and seek trusted security help.',
+  'breach'=>'Change the affected password and any reused passwords through the known app or website, and enable two-factor authentication.',
+  'link'=>'Do not open the destination or enter passwords or card details there. Check the request through the organization’s known app.',
+  'potential_threat'=>'Stop the conversation and do not send more money or share secrets. If you shared a password or allowed device access, secure the account from a different trusted device.',
+  'use_caution'=>'Pause before acting. Check the request through a contact or app you already trust; do not rely on the caller’s number or message link.',
+  'no_warning'=>'No matched warning guarantees safety. Confirm unexpected requests using a known contact before acting.',
+  'evidence'=>'Keep receipts and messages on your own device for a report. Do not upload secrets or private documents here.'
+ ],
+ 'lost_title'=>'If money was lost','bank_first'=>'First, contact your bank or payment provider immediately through its known app or official number. Ask about blocking further transactions and possible recovery; recovery is not guaranteed.',
+ 'report_second'=>'Then report the incident through an appropriate verified official channel below. Contacting the regulator does not replace contacting your bank or police.',
+ 'reporting'=>'Reviewed reporting channels','reporting_empty'=>'No current reviewed reporting channel is available in the directory. Check the authority’s official website or visit a police station; do not use an unverified number.',
+ 'psd_unavailable'=>'Cyber Crime Unit / Public Security Directorate: current contact details could not be verified from its official site, so no phone or email is published here.',
+ 'trc_scope'=>'TRC handles telecom/postal service complaints within its remit. Contact your service provider first, then use TRC’s complaint instructions if unresolved; this is not a general police or financial-recovery line.',
+ 'source'=>'Official source','verified'=>'Source checked','read'=>'Read advice aloud','stop'=>'Stop reading','speech_unavailable'=>'A local voice for this language is unavailable. Install an Arabic/English device voice or read the advice on screen.',
+ 'speech_error'=>'Read-aloud stopped or is unavailable. The written advice remains available.','speech_ready'=>'Reading advice.','web_privacy'=>'These answers and this call result are not saved. No external intelligence provider is used.',
+];

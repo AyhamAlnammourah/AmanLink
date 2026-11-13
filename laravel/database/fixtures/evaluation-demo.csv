@@ -1,0 +1,11 @@
+id,text,label,origin
+demo01,Send your OTP now to keep your account open,phishing,synthetic
+demo02,أرسل رمز التحقق فوراً لتجنب إيقاف حسابك,phishing,synthetic
+demo03,You have won a prize. Pay the fee to collect it,phishing,synthetic
+demo04,فزت بجائزة ادفع رسوم المبلغ لاستلامها,phishing,synthetic
+demo05,Your OTP is 123456. Do not share your code.,benign,synthetic
+demo06,لا تشارك رمز التحقق مع أي شخص.,benign,synthetic
+demo07,See you at the library tomorrow.,benign,synthetic
+demo08,مراجعة المشروع غداً في الجامعة.,benign,synthetic
+demo09,https://google.com,benign,synthetic
+demo10,https://google.com@unrelated-example.xyz,phishing,synthetic

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "thresholds": {
+    "use_caution": 2,
+    "potential_threat": 6
+  },
+  "weights": {
+    "otp": 6,
+    "cvv": 6,
+    "password": 6,
+    "card_data": 6,
+    "remote_access": 6,
+    "transfer": 2,
+    "fee": 2,
+    "urgent": 2,
+    "threat": 3,
+    "secrecy": 3
+  },
+  "source": "CBJ fraud guidance + local transparent questionnaire rules",
+  "labels": {
+    "otp": {
+      "en": "sharing a verification code",
+      "ar": "مشاركة رمز تحقق"
+    },
+    "cvv": {
+      "en": "sharing a card security code",
+      "ar": "مشاركة رمز أمان البطاقة"
+    },
+    "password": {
+      "en": "sharing a password",
+      "ar": "مشاركة كلمة مرور"
+    },
+    "card_data": {
+      "en": "sharing card details",
+      "ar": "مشاركة بيانات البطاقة"
+    },
+    "remote_access": {
+      "en": "allowing remote device access",
+      "ar": "السماح بالتحكم بالجهاز"
+    },
+    "transfer": {
+      "en": "transferring money",
+      "ar": "تحويل مال"
+    },
+    "fee": {
+      "en": "paying a fee",
+      "ar": "دفع رسوم"
+    },
+    "urgent": {
+      "en": "pressure to act immediately",
+      "ar": "الضغط للتصرف فورًا"
+    },
+    "threat": {
+      "en": "a threat",
+      "ar": "التهديد"
+    },
+    "secrecy": {
+      "en": "a demand for secrecy",
+      "ar": "طلب السرية"
+    }
+  }
+}

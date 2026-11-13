@@ -1,0 +1,22 @@
+<?php
+return [
+ 'title'=>'Evaluation Lab — Arabic and English data','note'=>'An experiment measuring local rules, not field accuracy or a trained model. Synthetic and real samples never share a pooled score. User labels are not independent verification.',
+ 'format'=>'UTF-8 CSV: text,url,label,source,kind. 2–500 records, maximum 1 MB. label is one of the three verdicts; kind is synthetic or real.',
+ 'coverage'=>'Measures SMS, link and combined message rules only. Does not measure files, OCR, image QR, email headers, RDAP or breaches. No external checks are performed.',
+ 'upload'=>'Dataset file','run'=>'Run local evaluation','template'=>'Download synthetic Arabic/English development data','consent'=>'I am authorized to process these de-identified samples. Only metadata reports are saved, without the file, text, URLs or source values.',
+ 'invalid'=>'Invalid dataset: check UTF-8, the five columns, verdict/kind labels and size. Remove duplicate inputs, including across real/synthetic partitions.',
+ 'consent_required'=>'Explicit consent is required.','full'=>'The evaluation archive is full; delete an old report.','unavailable'=>'Local evaluation is unavailable or returned an invalid report; no invented evaluation was saved.',
+ 'legacy'=>'Previous experiments and legacy dataset format','synthetic'=>'Synthetic samples','real'=>'Uploader-designated real samples','scanner'=>'Scanner','language'=>'Language','verdict'=>'Reference verdict','n'=>'Records','scored'=>'Scored','unavailable_count'=>'Unavailable','skipped'=>'Not applicable','support'=>'Class support','undefined'=>'Undefined','download'=>'Download metadata report JSON',
+ 'language_note'=>'Language grouping is a script heuristic after URL removal. URL-only records are undetermined. Undefined does not mean zero or perfect performance.',
+ 'lang'=>['ar'=>'Arabic','en'=>'English','mixed'=>'Mixed','und'=>'Undetermined'],'scanners'=>['sms'=>'SMS','link'=>'Links','message'=>'Combined message analysis'],
+ 'feedback'=>'Was this result correct?','assessment'=>'Your assessment','choose'=>'Choose','correct'=>'Yes','incorrect'=>'No','unsure'=>'Not sure','expected'=>'Expected verdict if the result was incorrect',
+ 'expected_options'=>['potential_threat'=>'Expected: potential threat','use_caution'=>'Expected: use caution','no_warning'=>'Expected: no warning'],
+ 'feedback_consent'=>'I consent to retaining my assessment and scan metadata for review; this alone does not retain the text.',
+ 'raw_consent'=>'Optional: I separately opt in to encrypted retention of the scanned text or link as an evaluation sample, eligible for scheduled cleanup after 30 days.',
+ 'raw_permission'=>'I confirm this sample contains no secrets or personal information and I have permission to share it for evaluation. I am not submitting a file, image, email or QR content.',
+ 'kind'=>'Optional sample provenance','submit'=>'Submit assessment','feedback_saved'=>'Your assessment was saved according to your consent choices. No external provider was enabled.','feedback_invalid'=>'Check the choices, consent and expected verdict.','raw_invalid'=>'Sharing content needs separate consent, provenance and permission; this scan type may not support content sharing.',
+ 'expired'=>'The result/sample expired or is no longer available to this account.','feedback_full'=>'You have 100 feedback records; delete an old record.','mine'=>'My feedback and sample permissions','admin'=>'Review evaluation samples','withdraw'=>'Delete feedback and withdraw sample sharing','confirm_delete'=>'I confirm deletion of this feedback and any retained sample.','withdrawn'=>'Feedback and sample deleted; withdrawal recorded.','empty'=>'No feedback.','raw_saved'=>'Optional encrypted sample','metadata_only'=>'Metadata only','review'=>'Review','approve'=>'Approve after human review','exclude'=>'Exclude and erase content','review_confirm'=>'I checked permission, de-identification, the label and provenance manually. A user opinion is not automatically trusted ground truth.',
+ 'export'=>'Export only consented, reviewed samples','formula_note'=>'Exports omit formula-leading spreadsheet fields without changing the text. Expired/unreviewed samples are excluded. Copies previously downloaded cannot be recalled automatically.',
+ 'dataset_hash'=>'Dataset SHA-256','rules_hash'=>'Rules SHA-256','precision'=>'Precision','recall'=>'Recall','f1'=>'F1 score','confusion'=>'TP / FP / FN / TN',
+ 'status'=>['pending'=>'Pending review','approved'=>'Human-reviewed','excluded'=>'Excluded','expired'=>'Sample retention expired'],
+];

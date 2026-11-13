@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title', 'Scam practice')
+@section('content')
+<div class="scan-page"><span class="eyebrow">PRACTICE THE PAUSE</span><h1>Would you trust this message?</h1><p>Fictional learning examples. “No scam signal” is an answer for the exercise, not a guarantee for real messages.</p><div class="admin-stats"><article><span>Answered</span><strong>{{ $answered }}/6</strong></article><article><span>Correct</span><strong>{{ $correct }}</strong></article><article><span>Current streak</span><strong>{{ $streak }}</strong></article></div>@if($correct>=3)<p class="tag">Badge earned: Thoughtful checker</p>@endif @if($correct===6)<p class="tag">Badge earned: Practice champion</p>@endif
+@if(session('lesson'))<p class="privacy-notice" role="status">{{ session('lesson') }}</p>@endif
+@if($question)<section class="result-section"><p class="message-transcript">{{ \App\Services\OutputSafety::defang($question['text']) }}</p><form method="POST" action="{{ route('safety.game.answer') }}">@csrf<input type="hidden" name="question" value="{{ $question['id'] }}"><div class="result-actions"><button class="btn btn--primary" name="answer" value="scam">Scam signal</button><button class="btn btn--ghost" name="answer" value="safe">No scam signal</button></div></form></section>@else<section class="result-section"><h2>Practice complete.</h2><p>Review the same habits with family: verify the sender, never share codes, and inspect the actual destination.</p></section>@endif</div>
+@endsection

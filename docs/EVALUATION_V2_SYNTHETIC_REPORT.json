@@ -1,0 +1,4414 @@
+{
+  "format": "amanlink-evaluation-v2",
+  "sample_count": 126,
+  "source_count": 2,
+  "dataset_sha256": "e2bc9447c563cd1adaf595433ab782b66be348b6d9fc5627dbd3003929e30605",
+  "rules_sha256": "eb45ec200446e8e5e745cc379e07ec0fffebf0ab89ff843f86c42925a953f5a8",
+  "groups": {
+    "synthetic": {
+      "sms": {
+        "ar": {
+          "count": 56,
+          "scored": 56,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 24,
+              "tp": 19,
+              "fp": 0,
+              "fn": 5,
+              "tn": 32,
+              "precision": 1.0,
+              "recall": 0.7916666666666666,
+              "f1": 0.8837209302325582,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 3,
+              "tp": 0,
+              "fp": 8,
+              "fn": 3,
+              "tn": 45,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.1509433962264151
+            },
+            "no_warning": {
+              "support": 29,
+              "tp": 22,
+              "fp": 7,
+              "fn": 7,
+              "tn": 20,
+              "precision": 0.7586206896551724,
+              "recall": 0.7586206896551724,
+              "f1": 0.7586206896551724,
+              "false_positive_rate": 0.25925925925925924
+            }
+          }
+        },
+        "en": {
+          "count": 63,
+          "scored": 63,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 30,
+              "tp": 27,
+              "fp": 1,
+              "fn": 3,
+              "tn": 32,
+              "precision": 0.9642857142857143,
+              "recall": 0.9,
+              "f1": 0.9310344827586207,
+              "false_positive_rate": 0.030303030303030304
+            },
+            "use_caution": {
+              "support": 3,
+              "tp": 0,
+              "fp": 10,
+              "fn": 3,
+              "tn": 50,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.16666666666666666
+            },
+            "no_warning": {
+              "support": 30,
+              "tp": 21,
+              "fp": 4,
+              "fn": 9,
+              "tn": 29,
+              "precision": 0.84,
+              "recall": 0.7,
+              "f1": 0.7636363636363637,
+              "false_positive_rate": 0.12121212121212122
+            }
+          }
+        },
+        "mixed": {
+          "count": 7,
+          "scored": 7,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 7,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": 0.0
+            },
+            "no_warning": {
+              "support": 1,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "tn": 5,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "false_positive_rate": 0.16666666666666666
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      },
+      "link": {
+        "ar": {
+          "count": 56,
+          "scored": 8,
+          "unavailable": 0,
+          "not_applicable": 48,
+          "verdicts": {
+            "potential_threat": {
+              "support": 6,
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 7,
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "false_positive_rate": 0.125
+            },
+            "no_warning": {
+              "support": 2,
+              "tp": 2,
+              "fp": 5,
+              "fn": 0,
+              "tn": 1,
+              "precision": 0.2857142857142857,
+              "recall": 1.0,
+              "f1": 0.4444444444444444,
+              "false_positive_rate": 0.8333333333333334
+            }
+          }
+        },
+        "en": {
+          "count": 63,
+          "scored": 8,
+          "unavailable": 0,
+          "not_applicable": 55,
+          "verdicts": {
+            "potential_threat": {
+              "support": 6,
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 7,
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "false_positive_rate": 0.125
+            },
+            "no_warning": {
+              "support": 2,
+              "tp": 2,
+              "fp": 5,
+              "fn": 0,
+              "tn": 1,
+              "precision": 0.2857142857142857,
+              "recall": 1.0,
+              "f1": 0.4444444444444444,
+              "false_positive_rate": 0.8333333333333334
+            }
+          }
+        },
+        "mixed": {
+          "count": 7,
+          "scored": 1,
+          "unavailable": 0,
+          "not_applicable": 6,
+          "verdicts": {
+            "potential_threat": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 1,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": 0.0
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "false_positive_rate": 1.0
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      },
+      "message": {
+        "ar": {
+          "count": 56,
+          "scored": 56,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 24,
+              "tp": 19,
+              "fp": 0,
+              "fn": 5,
+              "tn": 32,
+              "precision": 1.0,
+              "recall": 0.7916666666666666,
+              "f1": 0.8837209302325582,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 3,
+              "tp": 0,
+              "fp": 8,
+              "fn": 3,
+              "tn": 45,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.1509433962264151
+            },
+            "no_warning": {
+              "support": 29,
+              "tp": 22,
+              "fp": 7,
+              "fn": 7,
+              "tn": 20,
+              "precision": 0.7586206896551724,
+              "recall": 0.7586206896551724,
+              "f1": 0.7586206896551724,
+              "false_positive_rate": 0.25925925925925924
+            }
+          }
+        },
+        "en": {
+          "count": 63,
+          "scored": 63,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 30,
+              "tp": 27,
+              "fp": 1,
+              "fn": 3,
+              "tn": 32,
+              "precision": 0.9642857142857143,
+              "recall": 0.9,
+              "f1": 0.9310344827586207,
+              "false_positive_rate": 0.030303030303030304
+            },
+            "use_caution": {
+              "support": 3,
+              "tp": 0,
+              "fp": 10,
+              "fn": 3,
+              "tn": 50,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.16666666666666666
+            },
+            "no_warning": {
+              "support": 30,
+              "tp": 21,
+              "fp": 4,
+              "fn": 9,
+              "tn": 29,
+              "precision": 0.84,
+              "recall": 0.7,
+              "f1": 0.7636363636363637,
+              "false_positive_rate": 0.12121212121212122
+            }
+          }
+        },
+        "mixed": {
+          "count": 7,
+          "scored": 7,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091,
+              "false_positive_rate": 0.0
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 7,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": 0.0
+            },
+            "no_warning": {
+              "support": 1,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "tn": 5,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "false_positive_rate": 0.16666666666666666
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      }
+    },
+    "real": {
+      "sms": {
+        "ar": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "en": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "mixed": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      },
+      "link": {
+        "ar": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "en": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "mixed": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      },
+      "message": {
+        "ar": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "en": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "mixed": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        },
+        "und": {
+          "count": 0,
+          "scored": 0,
+          "unavailable": 0,
+          "not_applicable": 0,
+          "verdicts": {
+            "potential_threat": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "use_caution": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            },
+            "no_warning": {
+              "support": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "false_positive_rate": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "row": 1,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 1,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 1,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 2,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 2,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 2,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 3,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 3,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 3,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 4,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 4,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 4,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 5,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 5,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 5,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 6,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 6,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 6,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 7,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 7,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 7,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 8,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 8,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 8,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 9,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 9,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 9,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 10,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 10,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 10,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 11,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 11,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 11,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 12,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 12,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 12,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 13,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 13,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 13,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 14,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 14,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 14,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 15,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 15,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 15,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 16,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 16,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 16,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 17,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 17,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 17,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 18,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 18,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 18,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 19,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 19,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 19,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 20,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 20,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 20,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 21,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 21,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 21,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 22,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 22,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 22,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 23,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 23,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 23,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 24,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 24,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 24,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 25,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 25,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 25,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 26,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 26,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 26,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 27,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 27,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 27,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 28,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 28,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 28,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 29,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 29,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 29,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 30,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 30,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 30,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 31,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 31,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 31,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 32,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 32,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 32,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 33,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 33,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 33,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 34,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 34,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 34,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 35,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 35,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 35,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 36,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 36,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 36,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 37,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 37,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 37,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 38,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 38,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 38,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 39,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 39,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 39,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 40,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 40,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 40,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 41,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 41,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 41,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 42,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 42,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 42,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 43,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 43,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 43,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 44,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 44,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 44,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 45,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 45,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 45,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 46,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 46,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 46,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 47,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 47,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 47,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 48,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 48,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 48,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 49,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 49,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 49,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 50,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 50,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 50,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 51,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 51,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 51,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 52,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 52,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 52,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 53,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 53,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 53,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 54,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 54,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 54,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 55,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 55,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 55,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 56,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 56,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 56,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 57,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 57,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 57,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 58,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 58,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 58,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "mixed",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 59,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 59,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 59,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 60,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 60,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 60,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 61,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 61,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 61,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 62,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 62,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 62,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 63,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 63,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 63,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 64,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 64,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 64,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 65,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 65,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 65,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 66,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 66,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 66,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 67,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 67,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 67,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 68,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 68,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 68,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 69,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 69,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 69,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 70,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 70,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 70,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 71,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 71,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 71,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 72,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 72,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 72,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 73,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 73,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 73,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 74,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 74,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 74,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 75,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 75,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 75,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 76,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 76,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 76,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 77,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 77,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 77,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 78,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 78,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 78,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 79,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 79,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 79,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 80,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 80,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 80,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 81,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 81,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 81,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 82,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 82,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 82,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 83,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 83,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 83,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 84,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 84,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 84,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 85,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 85,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 85,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 86,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 86,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 86,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 87,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 87,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 87,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 88,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 88,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 88,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 89,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 89,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 89,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 90,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 90,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 90,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "potential_threat",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 91,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 91,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 91,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 92,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 92,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 92,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 93,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 93,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 93,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 94,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 94,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 94,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 95,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 95,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 95,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 96,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 96,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 96,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "potential_threat",
+      "status": "ok"
+    },
+    {
+      "row": 97,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 97,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 97,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 98,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 98,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 98,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 99,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 99,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 99,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 100,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 100,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 100,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 101,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 101,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 101,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 102,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 102,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 102,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 103,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 103,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 103,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 104,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 104,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 104,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 105,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 105,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 105,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 106,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 106,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 106,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 107,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 107,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 107,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 108,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 108,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 108,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 109,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 109,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 109,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 110,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 110,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 110,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 111,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 111,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 111,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 112,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 112,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 112,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 113,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 113,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 113,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 114,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 114,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 114,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 115,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 115,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 115,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 116,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 116,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 116,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 117,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 117,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 117,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 118,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 118,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 118,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 119,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 119,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 119,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "use_caution",
+      "status": "ok"
+    },
+    {
+      "row": 120,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 120,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 120,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "no_warning",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 121,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 121,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 121,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 122,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 122,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 122,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 123,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 123,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 123,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "ar",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 124,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 124,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 124,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 125,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 125,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 125,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 126,
+      "scanner": "sms",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    },
+    {
+      "row": 126,
+      "scanner": "link",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": null,
+      "status": "not_applicable"
+    },
+    {
+      "row": 126,
+      "scanner": "message",
+      "kind": "synthetic",
+      "language": "en",
+      "expected": "use_caution",
+      "predicted": "no_warning",
+      "status": "ok"
+    }
+  ],
+  "external_apis_used": []
+}

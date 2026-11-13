@@ -1,0 +1,16 @@
+From: Example Team <notice@mail.example.com>
+Reply-To: Help <help@example.com>
+Return-Path: <bounce@mail.example.com>
+Message-ID: <synthetic-pass@example.com>
+Received: from outbound.example.com by mx.receiver.example.net; Thu, 12 Nov 2026 12:00:00 +0000
+Received: from sender.example.com by outbound.example.com; Thu, 12 Nov 2026 11:59:00 +0000
+Authentication-Results: mx.receiver.example.net;
+ spf=pass smtp.mailfrom=bounce@example.com;
+ dkim=pass header.d=mail.example.com;
+ dmarc=pass header.from=mail.example.com
+DKIM-Signature: v=1; a=rsa-sha256; d=mail.example.com; s=synthetic; b=NOT_A_REAL_SIGNATURE
+Subject: Synthetic fixture, not real correspondence
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Read our update at https://example.com/news

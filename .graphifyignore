@@ -1,0 +1,17 @@
+.env
+.env.*
+**/.env
+**/.env.*
+**/vendor/**
+**/node_modules/**
+**/venv/**
+**/__pycache__/**
+**/storage/**
+**/bootstrap/cache/**
+**/.run/**
+**/uploads/**
+**/*.sqlite*
+**/*.db
+**/*.log
+graphify-out/**
+qa-screenshots/**

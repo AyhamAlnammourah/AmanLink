@@ -1,0 +1,19 @@
+{
+  "source_checked_date": "2026-11-13",
+  "trc": {
+    "name_ar": "هيئة تنظيم قطاع الاتصالات",
+    "name_en": "Telecommunications Regulatory Commission",
+    "domain": "trc.gov.jo",
+    "source_url": "https://trc.gov.jo/AR/ListDetails/%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%81%D9%8A%D8%AF%D9%88%D9%86/1248/1",
+    "phone": "117000",
+    "website": "https://trc.gov.jo/AR/ListDetails/%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%81%D9%8A%D8%AF%D9%88%D9%86/1248/1"
+  },
+  "psd": {
+    "name_ar": "وحدة مكافحة الجرائم الإلكترونية — مديرية الأمن العام",
+    "name_en": "Cyber Crime Unit - Public Security Directorate",
+    "domain": "psd.gov.jo",
+    "source_url": "https://www.psd.gov.jo/ar-jo/%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA/%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A8%D8%AD%D8%AB-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A6%D9%8A/%D9%88%D8%AD%D8%AF%D8%A9-%D9%85%D9%83%D8%A7%D9%81%D8%AD%D8%A9-%D8%A7%D9%84%D8%AC%D8%B1%D8%A7%D8%A6%D9%85-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9/",
+    "availability": "unavailable_http_451",
+    "verified_at": null
+  }
+}

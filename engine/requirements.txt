@@ -1,0 +1,20 @@
+# --- AmanLink FastAPI Engine ---
+# Dependencies for the Python scanning engine
+
+fastapi==0.162.2
+uvicorn[standard]==0.54.0
+python-multipart==0.0.33
+httpx==0.28.1
+pydantic==2.14.3
+pydantic-settings==2.16.2
+
+# Local scanning libraries
+pyzbar==0.1.9
+opencv-python-headless==5.0.0.93
+Pillow==13.0.0
+python-whois==0.9.6
+dnspython==2.9.0
+
+# Optional: for better URL parsing
+tldextract==5.4.0
+idna==3.20

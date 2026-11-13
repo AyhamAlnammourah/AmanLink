@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Takedown simulator')
+@section('content')
+<div class="scan-page"><span class="eyebrow">SIMULATION ONLY · محاكاة</span><h1>Practice an abuse report.</h1><p>This tool produces a draft only. It does not identify a hosting provider, send email, request a real takedown, or establish that a site is malicious.</p><form method="POST" action="{{ route('safety.takedown.draft') }}">@csrf<div class="form-group"><label for="takedown-target">Example target</label><input type="text" id="takedown-target" name="target" maxlength="2000" required></div><div class="form-group"><label for="takedown-reason">Observed evidence, without personal data</label><textarea id="takedown-reason" name="reason" minlength="10" maxlength="2000" required></textarea></div><button class="btn btn--primary">Generate simulation draft</button></form>@isset($draft)<section class="result-section"><h2>Draft · not sent</h2><pre class="simulation-draft">{{ $draft }}</pre></section>@endisset</div>
+@endsection

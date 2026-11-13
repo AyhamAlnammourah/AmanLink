@@ -1,0 +1,38 @@
+# Dependencies
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Laravel
+vendor/
+node_modules/
+storage/
+bootstrap/cache/
+.env
+
+# Database
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local service logs and process files
+.run/
+.env.*
+**/.env.*
+qa-screenshots/
+graphify-out/
+.workbuddy-ai/
+*.db
+*.log
