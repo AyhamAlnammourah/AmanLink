@@ -15,46 +15,32 @@
     @stack('styles')
 </head>
 <body class="{{ auth()->check() ? 'is-authenticated' : 'is-guest' }} {{ (auth()->user()?->font_scale ?? 100)>100 ? 'font-scaled' : '' }} {{ (auth()->user()?->font_scale ?? 100)>=150 ? 'large-text' : '' }}" style="--font-factor:{{ max(100,min(200,auth()->user()?->font_scale ?? 100))/100 }}" data-auto-read="{{ auth()->user()?->auto_read ? '1' : '0' }}">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="header">
-        <div class="header__inner">
-            <a href="{{ route('home') }}" class="logo" aria-label="AmanLink home"><span class="logo__icon"><x-icon name="shield" /></span><span>Aman<span class="logo__light">Link</span><span class="logo__dot">.</span></span></a>
-            <button type="button" class="menu-toggle" aria-controls="header-menu" aria-expanded="false" hidden>
-                <span>Menu</span>
-                <span class="menu-toggle__mark" aria-hidden="true"><i></i><i></i><i></i></span>
-            </button>
-            <div class="header__menu" id="header-menu">
-                <nav class="nav" aria-label="Main navigation">
-                    <a href="{{ route('call.index') }}" class="nav__link">{{ __('fraud.call') }}</a>
-                    <a href="{{ route('directory.index') }}" class="nav__link">{{ __('directory.title') }}</a>
-                    @auth
-                        <a href="{{ route('family.index') }}" class="nav__link {{ request()->is('family*') ? 'is-active' : '' }}">Family <span data-family-count data-alert-url="{{ route('family.alerts') }}" aria-live="polite"></span></a>
-                        <a href="{{ route('cases.index') }}" class="nav__link {{ request()->is('cases*') ? 'is-active' : '' }}">Cases</a>
-                        <a href="{{ route('message.index') }}" class="nav__link {{ request()->is('message*') ? 'is-active' : '' }}"><x-icon name="message" /> Message lab</a>
-                        @if(Auth::user()->isAdmin())<a href="{{ route('admin.index') }}" class="nav__link {{ request()->is('admin*') ? 'is-active' : '' }}">Admin</a>@endif
-                        <a href="{{ route('scan.index') }}" class="nav__link {{ request()->is('scan*') ? 'is-active' : '' }}" @if(request()->is('scan*')) aria-current="page" @endif><x-icon name="grid" /> Scan workspace</a>
-                        <a href="{{ route('profile.index') }}" class="nav__link {{ request()->is('profile*', 'history') ? 'is-active' : '' }}" @if(request()->is('profile*', 'history')) aria-current="page" @endif><x-icon name="user" /> Profile</a>
-                    @else
-                        <a href="{{ route('home') }}#tools" class="nav__link">The toolkit</a>
-                        <a href="{{ route('home') }}#how-it-works" class="nav__link">How it works</a>
-                    @endauth
-                </nav>
-                @auth<span class="usage-chip">{{ Auth::user()->scan_credits }} credits</span>@endauth
-                @auth
-                    <div class="account"><a href="{{ route('profile.index') }}" class="account-profile" aria-label="Your profile"><x-user-avatar :user="Auth::user()" /><span class="nav__name">{{ Auth::user()->name }}</span></a><form method="POST" action="{{ route('auth.logout') }}">@csrf<button type="submit" class="btn btn--ghost btn--sm">Sign out</button></form></div>
-                @else
-                    <a href="{{ route('home') }}#sign-in" class="btn btn--primary btn--sm">Get started <x-icon name="arrow" /></a>
-                @endauth
-            </div>
-        </div>
-    </header>
+    <a class="skip-link" href="#main">{{ __('product.skip') }}</a>
+    <header class="header"><div class="header__inner">
+      <a href="{{ route('home') }}" class="logo" aria-label="AmanLink"><span class="logo__icon"><x-icon name="shield" /></span><span>AmanLink<span class="logo__dot">.</span></span></a>
+      <button type="button" class="menu-toggle" aria-controls="header-menu" aria-expanded="false" hidden><span>{{ __('product.menu') }}</span><span class="menu-toggle__mark" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <div class="header__menu" id="header-menu"><nav class="nav" aria-label="{{ __('product.menu') }}">
+       <a href="{{ route('scan.index') }}" class="nav__link {{ request()->is('scan*','message*')?'is-active':'' }}">{{ __('product.scan_now') }}</a>
+       <details class="nav-dropdown"><summary>{{ __('product.help') }}</summary><div class="nav-dropdown__panel">
+        <a href="{{ route('call.index') }}">{{ __('fraud.call') }}</a><a href="{{ route('directory.index') }}">{{ __('directory.title') }}</a><a href="{{ route('legal.page',['page'=>'report-fraud']) }}">{{ __('legal.pages.report-fraud.title') }}</a><a href="{{ route('legal.page',['page'=>'faq']) }}">{{ __('legal.pages.faq.title') }}</a>
+       </div></details>
+       @auth<a href="{{ route('family.index') }}" class="nav__link {{ request()->is('family*')?'is-active':'' }}">{{ __('product.family') }} <span data-family-count data-alert-url="{{ route('family.alerts') }}" aria-live="polite"></span></a>@endauth
+      </nav><div class="nav-utilities">
+      <form class="language-switch" method="POST" action="{{ route('language') }}">@csrf<button name="locale" value="{{ app()->getLocale()==='ar'?'en':'ar' }}" lang="{{ app()->getLocale()==='ar'?'en':'ar' }}" aria-label="{{ __('product.language') }}">{{ app()->getLocale()==='ar'?'English':'العربية' }}</button></form>
+      @auth<details class="nav-dropdown account-menu"><summary><x-user-avatar :user="auth()->user()" /><span>{{ __('product.account') }}</span></summary><div class="nav-dropdown__panel">
+        <p class="account-menu__identity">{{ auth()->user()->name }}<small>{{ auth()->user()->scan_credits }} {{ __('product.credits') }}</small></p>
+        <a href="{{ route('profile.index') }}">{{ __('product.profile') }}</a><a href="{{ route('scan.history') }}">{{ __('product.history') }}</a><a href="{{ route('cases.index') }}">{{ __('product.saved_reports') }}</a><a href="{{ route('account.data') }}">{{ __('product.data') }}</a>
+        @if(auth()->user()->isAdmin())<a href="{{ route('admin.index') }}">{{ __('product.admin') }}</a>@endif
+        <form method="POST" action="{{ route('auth.logout') }}">@csrf<button type="submit">{{ __('product.logout') }}</button></form>
+      </div></details>@else<a href="{{ route('home') }}#sign-in" class="btn btn--ghost">{{ __('product.login') }}</a>@endauth
+      </div></div></div></header>
     <main id="main" class="main" tabindex="-1">
         @if(session('success'))<div class="privacy-notice" role="status">{{ session('success') }}</div>@endif
         @if(session('error'))
             <div class="alert alert--error" role="alert"><x-icon name="alert" /><span>{{ session('error') }}</span></div>
         @endif
         @if($errors->any())
-            <div class="alert alert--error" role="alert"><x-icon name="alert" /><div><strong>Please check your input.</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div></div>
+            <div class="alert alert--error" role="alert"><x-icon name="alert" /><div><strong>{{ __('smart.invalid') }}</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div></div>
         @endif
         @auth
             @if(auth()->user()->legal_version !== config('legal.version') || !auth()->user()->legal_accepted_at)

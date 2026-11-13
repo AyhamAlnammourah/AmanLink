@@ -36,6 +36,10 @@ final class ProductPassTest extends TestCase {
   $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);$u=\App\Models\User::create(['name'=>'QA','email'=>'merge@example.test']);
   $this->actingAs($u)->get('/scan/sms')->assertRedirect('/message');$this->get('/message')->assertOk();
  }
+ public function test_public_navigation_has_language_and_grouped_footer():void {
+  $this->get('/')->assertOk()->assertSee('footer-columns',false)->assertSee('nav-dropdown',false);
+  $this->post('/language',['locale'=>'ar'])->assertRedirect();$this->get('/')->assertSee('dir="rtl"',false)->assertSee('افحص الآن');
+ }
 }
 
 

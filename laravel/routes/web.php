@@ -14,6 +14,7 @@ use App\Http\Controllers\{EvaluationLabController,ScanFeedbackController};
 */
 
 // --- Public routes ---
+Route::post('/language',[\App\Http\Controllers\ExperienceController::class,'language'])->middleware('throttle:30,1')->name('language');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::middleware('auth')->group(function(){
  Route::get('/scan/auto',[\App\Http\Controllers\UniversalScanController::class,'index'])->name('smart.index');
