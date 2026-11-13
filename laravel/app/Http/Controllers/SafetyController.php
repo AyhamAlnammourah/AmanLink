@@ -57,24 +57,10 @@ class SafetyController extends Controller
 
     public function submitReport(Request $request)
     {
-        $values = $request->validate([
-            'category' => 'required|in:phone,url,message',
-            'target' => 'required|string|max:2000',
-            'description' => 'required|string|min:15|max:3000',
-            'consent' => 'accepted',
-        ]);
-        $target = trim($values['target']);
-        if ($values['category'] === 'phone') {
-            $target = preg_replace('/[\s().-]/', '', $target);
-            if (!preg_match('/^\+[1-9][0-9]{7,14}$/D', $target)) {
-                throw ValidationException::withMessages(['target' => 'Use international phone format beginning with +.']);
-            }
-        }
-        CommunityReport::create([
-            'category' => $values['category'], 'target' => $target,
-            'target_hash' => self::targetHash($target), 'description' => $values['description'],
-        ]);
-        return back()->with('success', 'Report saved without an account ID. It remains private and pending until reviewed by the administrator.');
+        $input=$request->only(['category','target','consent']);$request->replace([]);$request->query->replace([]);
+        $values=\Illuminate\Support\Facades\Validator::make($input,['category'=>'required|in:phone,url,message','target'=>'required_unless:category,message|nullable|string|max:2000','consent'=>'accepted'],['*'=>__('product.report_invalid')])->validate();
+        app(\App\Services\CommunityReports::class)->submit($values['category'],$values['target']??'');
+        return back()->with('success',__('product.report_saved'));
     }
 
     public function reports()

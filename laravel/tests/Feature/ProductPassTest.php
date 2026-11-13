@@ -27,6 +27,11 @@ final class ProductPassTest extends TestCase {
   $r->assertStatus(503)->assertJsonPath('code','rejected');$this->assertArrayHasKey('reference',$r->json());$this->assertStringNotContainsString('private-fixture',$r->getContent());
   $this->post('/scan/auto/detect',['text'=>'https://example.com'])->assertStatus(503)->assertSee(__('scan_service.rejected'));
  }
+ public function test_new_reports_never_store_raw_message_or_description():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);
+  $this->post('/report',['category'=>'message','target'=>'private synthetic sentence','description'=>'private longer synthetic conversation','consent'=>'1'])->assertRedirect();
+  $r=\App\Models\CommunityReport::firstOrFail();$this->assertSame('',$r->target);$this->assertSame('',$r->description);$this->assertSame('pending',$r->status);
+ }
 }
 
 
