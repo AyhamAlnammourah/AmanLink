@@ -30,7 +30,7 @@ class CaseController extends Controller
             if (($capture['user_id'] ?? null) !== $request->user()->id || ($capture['expires_at'] ?? 0) < now()->timestamp
                 || !is_array($capture['snapshot'] ?? null) || !\Illuminate\Support\Str::isUuid($capture['capture_id'] ?? '')) throw new \RuntimeException();
         } catch (\Throwable $error) {
-            throw ValidationException::withMessages(['title' => 'This result expired or changed. Run the check again to save a case.']);
+            throw ValidationException::withMessages(['title' => __('saved.expired')]);
         }
         $snapshot = $capture['snapshot'];
         if (($snapshot['scan_type'] ?? '') === 'qr') $snapshot = \App\Services\QrPrivacy::snapshot($snapshot);
@@ -43,12 +43,12 @@ class CaseController extends Controller
             \App\Models\User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $existing = ScanCase::where('user_id', $request->user()->id)->where('capture_id', $capture['capture_id'])->first();
             if ($existing) return $existing;
-            if (ScanCase::where('user_id', $request->user()->id)->count() >= 100) throw ValidationException::withMessages(['title' => 'The 100-case limit is reached. Delete an old case before saving another.']);
+            if (ScanCase::where('user_id', $request->user()->id)->count() >= 100) throw ValidationException::withMessages(['title' => __('saved.limit')]);
             return ScanCase::create(['user_id' => $request->user()->id, 'capture_id' => $capture['capture_id'], 'title' => $values['title'],
                 'scan_type' => $snapshot['scan_type'], 'threat_level' => $snapshot['threat_level'],
                 'snapshot' => $snapshot, 'snapshot_sha256' => CaseReports::digest($snapshot)]);
         });
-        return redirect()->route('cases.show', $case->id)->with('success', 'Case saved privately. You can download it, compare it, or delete it.');
+        return redirect()->route('cases.show', $case->id)->with('success', __('saved.saved'));
     }
 
     public function show(Request $request, int $case)
@@ -60,7 +60,7 @@ class CaseController extends Controller
         }
         $values = $request->validate(['compare' => 'nullable|integer|min:1']);
         $comparison = isset($values['compare']) ? $this->own($request, (int) $values['compare']) : null;
-        if ($comparison && $comparison->scan_type !== $item->scan_type) throw ValidationException::withMessages(['compare' => 'Choose a case with the same scan type.']);
+        if ($comparison && $comparison->scan_type !== $item->scan_type) throw ValidationException::withMessages(['compare' => __('saved.same_type')]);
         return view('cases.show', ['case' => $item, 'snapshot' => $item->snapshot, 'comparison' => $comparison,
             'fraudAdvice'=>app(\App\Services\Web\FraudAdvice::class)->forResult($item->snapshot),
             'changes' => $comparison ? CaseReports::compare($comparison->snapshot, $item->snapshot) : null,
@@ -84,6 +84,6 @@ class CaseController extends Controller
     {
         $request->validate(['confirm' => 'accepted']);
         $this->own($request, $case)->delete();
-        return redirect()->route('cases.index')->with('success', 'Case and its saved evidence deleted.');
+        return redirect()->route('cases.index')->with('success', __('saved.deleted'));
     }
 }
