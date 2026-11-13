@@ -37,7 +37,7 @@ class ExperienceLevelTest extends TestCase
     {
         $user = $this->member();
         $this->assertSame('normal', $user->experience_level);
-        $this->actingAs($user)->get('/scan')->assertOk()->assertSee('data-experience-question', false)->assertSee('Skip for now');
+        $this->actingAs($user)->get('/scan')->assertOk()->assertDontSee('data-experience-question', false);
         $this->from('/scan')->put('/profile/experience', ['intent' => 'skip'])->assertRedirect('/scan');
         $this->assertSame('normal', $user->fresh()->experience_level);
         $this->assertNotNull($user->fresh()->experience_level_chosen_at);
@@ -122,7 +122,8 @@ class ExperienceLevelTest extends TestCase
         $user = $this->member();
         $this->actingAs($user)->post('/profile/language', ['locale' => 'ar'])->assertRedirect();
         $this->get('/scan')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false)
-            ->assertSee('كيف تفضّل عرض نتائج الفحص؟')->assertSee('<fieldset', false)->assertSee('<legend>', false)->assertSee('تخطّي الآن');
+            ->assertDontSee('data-experience-question', false);
+        $this->get('/profile')->assertOk()->assertSee('<fieldset', false)->assertSee('<legend>', false);
         Http::fake(['*' => Http::response($this->fixture())]);
         $this->post('/scan/link', ['url' => 'example.org'])->assertOk()->assertSee('توخَّ الحذر')->assertSee('الخطوة التالية المقترحة');
         $this->post('/profile/language', ['locale' => 'en'])->assertRedirect();

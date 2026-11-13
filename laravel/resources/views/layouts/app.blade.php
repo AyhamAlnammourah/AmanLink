@@ -60,9 +60,6 @@
             @if(auth()->user()->legal_version !== config('legal.version') || !auth()->user()->legal_accepted_at)
                 <x-legal-consent />
             @endif
-            @if(auth()->user()->experience_level_chosen_at === null)
-                <x-experience-preference :user="auth()->user()" :prompt="true" id="experience-welcome" />
-            @endif
         @endauth
         @yield('content')
     </main>
