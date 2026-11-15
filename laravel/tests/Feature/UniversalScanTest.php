@@ -84,7 +84,7 @@ final class UniversalScanTest extends TestCase {
   $u->forceFill(['experience_level'=>'expert'])->save();$r=$this->detect(['text'=>'PRIVATE_RAW_MESSAGE sentence']);$this->assertSame('medium',$r->json('detection.confidence'));$this->assertNotEmpty($r->json('detection.evidence'));
  }
  public function test_home_workspace_profile_entry_and_rtl_have_unchecked_consents():void {
-  $this->get('/')->assertOk()->assertSee(__('product.scan_now'))->assertDontSee('.eml');$u=$this->user();$this->actingAs($u)->post('/profile/language',['locale'=>'ar']);
+  $this->get('/')->assertOk()->assertSee('id="home-title"',false)->assertDontSee('data-smart-entry',false)->assertDontSee(__('product.scan_now'))->assertDontSee('.eml');$u=$this->user();$this->actingAs($u)->post('/profile/language',['locale'=>'ar']);
   foreach(['/scan','/profile','/scan/auto'] as $path){$r=$this->get($path)->assertOk()->assertSee('data-smart-entry',false)->assertSee('<html lang="ar" dir="rtl">',false)->assertSee('افحص أي شيء');$this->assertDoesNotMatchRegularExpression('/name="(?:consent|breach_consent|confirmed)"[^>]*checked/',$r->getContent());}
   $this->assertSame(array_keys(require lang_path('ar/smart.php')),array_keys(require lang_path('en/smart.php')));
  }

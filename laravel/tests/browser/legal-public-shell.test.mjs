@@ -7,6 +7,14 @@ test('offline HTML enforces self-only scripts without inline JavaScript and send
  const html=await readFile(new URL('../../public/offline.html',import.meta.url),'utf8');
  assert.match(html,/http-equiv="Content-Security-Policy"/);assert.match(html,/script-src 'self'/);
  assert.match(html,/name="referrer" content="no-referrer"/);assert.doesNotMatch(html,/'unsafe-inline'|'unsafe-eval'/);
+ assert.match(html,/Take a moment/);assert.match(html,/خذ لحظة/);assert.match(html,/offline-result/);
+ assert.match(html,/stylesheet.*css\/app\.css/s);assert.doesNotMatch(html,/<style|\sstyle=/i);
+ assert.match(html,/\?lang=ar/);assert.doesNotMatch(html,/css\/(?:legal|redesign|universal)\.css/);
+});
+test('PWA manifest keeps its install scope without visual assets',async()=>{
+ const manifest=JSON.parse(await readFile(new URL('../../public/manifest.webmanifest',import.meta.url),'utf8'));
+ assert.equal(manifest.short_name,'AmanLink');assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');
+ assert.equal(manifest.theme_color,'#FAF8F2');assert.equal(manifest.background_color,'#FAF8F2');assert.equal('icons' in manifest,false);
 });
 function worker() {
  const listeners={}, assets=[], writes=[];
@@ -15,10 +23,16 @@ function worker() {
   fetch:async()=>({ok:true,clone(){return this;}})};
  vm.runInNewContext(source,context);return {listeners,assets,writes,context};
 }
-test('offline shell includes legal styles and never precaches policy, account or result HTML',async()=>{
+test('offline shell caches only its functional assets and never precaches private HTML',async()=>{
  const w=worker();let done;w.listeners.install({waitUntil:p=>done=p});await done;
- assert.ok(w.assets.includes('/css/legal.css'));assert.ok(w.assets.includes('/offline.html'));
+ assert.deepEqual(w.assets,['/offline.html','/css/app.css','/js/offline.js','/js/vendor/jsQR.js','/manifest.webmanifest']);
+ assert.ok(w.assets.includes('/manifest.webmanifest'));
  for(const path of ['/privacy','/terms','/contact','/admin/legal','/profile','/scan/link']) assert.ok(!w.assets.includes(path));
+});
+test('offline QR feedback explains local decoding in Arabic and English',async()=>{
+ const js=await readFile(new URL('../../public/js/offline.js',import.meta.url),'utf8');
+ assert.match(js,/const bilingual =/);assert.match(js,/تمت القراءة محلياً/);assert.match(js,/Decoded locally/);
+ assert.match(js,/Password hidden/);assert.match(js,/كلمة المرور مخفية/);
 });
 test('legal pages use network without persistent caching and POST requests are not intercepted',async()=>{
  const w=worker();let response;

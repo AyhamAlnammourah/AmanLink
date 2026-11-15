@@ -17,14 +17,22 @@ class EvaluationController extends Controller
 
     public function template()
     {
-        return response()->download(database_path('fixtures/evaluation-demo.csv'), 'amanlink-synthetic-demo.csv', ['Cache-Control' => 'no-store, private']);
+        $path = database_path('fixtures/evaluation-demo.csv');
+        abort_unless(is_file($path), 503);
+        $contents = file_get_contents($path);
+        abort_if($contents === false, 503);
+        return response($contents, 200, ['Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="amanlink-synthetic-demo.csv"', 'Cache-Control' => 'no-store, private']);
     }
 
     public function messageDataset()
     {
         $path = base_path('../engine/tests/data/messages_synthetic.csv');
         abort_unless(is_file($path), 503);
-        return response()->download($path, 'amanlink-synthetic-messages-120.csv', ['Cache-Control' => 'no-store, private']);
+        $contents = file_get_contents($path);
+        abort_if($contents === false, 503);
+        return response($contents, 200, ['Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="amanlink-synthetic-messages-120.csv"', 'Cache-Control' => 'no-store, private']);
     }
 
     public function messageBenchmark(Request $request, EngineClient $engine)

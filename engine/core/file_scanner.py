@@ -58,6 +58,7 @@ def response(evidence, details):
 def apply_reputation(result, lookup):
     """Merge provider observations without treating no report as a clean file."""
     details = result['details']
+    details.setdefault('local_inspection_status', details['inspection_status'])
     details['reputation'] = lookup
     details['external_apis_used'] = ['virustotal'] if lookup.get('attempted') else []
     if lookup['status'] == 'reported':

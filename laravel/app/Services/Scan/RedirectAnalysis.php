@@ -9,6 +9,11 @@ use App\Services\Web\ConsentLedger;
 final class RedirectAnalysis
 {
     public const REASONS = ['observed','consent_required','invalid_url','blocked_or_dns','timeout','loop','rate_limited','unsupported_response','invalid_location','hop_limit','headers_too_large','network_error','busy','worker_unavailable'];
+    private const TECHNOLOGY_HEADERS = [
+        'apache_http_server'=>'server','caddy'=>'server','cloudflare'=>'server','envoy'=>'server',
+        'gunicorn'=>'server','iis'=>'server','kestrel'=>'server','litespeed'=>'server','nginx'=>'server','openresty'=>'server',
+        'asp_net'=>'x-powered-by','express'=>'x-powered-by','next_js'=>'x-powered-by','php'=>'x-powered-by','phusion_passenger'=>'x-powered-by',
+    ];
 
     public function __construct(private ScanGateway $gateway) {}
 
@@ -26,8 +31,16 @@ final class RedirectAnalysis
         foreach ($data['hops'] as $hop) {
             if (!is_string($hop['url']??null) || strlen($hop['url'])>8000
                 || !preg_match('~^https?://~i',$hop['url']) || !is_int($hop['http_status']??null)
-                || $hop['http_status']<100 || $hop['http_status']>599) throw new ScanFailure('redirects.unavailable');
-            $safe['hops'][]=['url'=>$hop['url'],'http_status'=>$hop['http_status'],'registered_domain'=>$this->domain($hop['registered_domain']??null)];
+                || $hop['http_status']<100 || $hop['http_status']>599
+                || !is_array($hop['technology_hints']??[]) || count($hop['technology_hints']??[])>10) throw new ScanFailure('redirects.unavailable');
+            $hints=[];
+            foreach ($hop['technology_hints']??[] as $hint) {
+                if (!is_array($hint) || !is_string($hint['technology']??null)
+                    || !isset(self::TECHNOLOGY_HEADERS[$hint['technology']])
+                    || ($hint['source_header']??null)!==self::TECHNOLOGY_HEADERS[$hint['technology']]) throw new ScanFailure('redirects.unavailable');
+                $hints[]=['technology'=>$hint['technology'],'source_header'=>$hint['source_header']];
+            }
+            $safe['hops'][]=['url'=>$hop['url'],'http_status'=>$hop['http_status'],'registered_domain'=>$this->domain($hop['registered_domain']??null),'technology_hints'=>$hints];
         }
         if (($safe['status']==='complete')!==($safe['reason']==='observed') || ($safe['status']==='complete' && !$safe['hops'])) throw new ScanFailure('redirects.unavailable');
         if ($safe['status']!=='complete') $safe['final_registered_domain']=null;

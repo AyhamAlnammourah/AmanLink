@@ -59,7 +59,14 @@ class AdminAndMessageTest extends TestCase
         $admin = $this->account(true);
         ServiceCredential::create(['provider' => 'gemini', 'secret' => 'synthetic-secret-123', 'enabled' => true]);
         Http::fake(['*' => Http::response(['status' => 'ok', 'providers' => []])]);
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Service credentials')->assertDontSee('synthetic-secret-123');
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertSeeInOrder(['id="admin-overview"', 'id="admin-review"', 'id="admin-analytics"',
+                'id="admin-integrations"', 'id="admin-accounts"', 'id="admin-events"'], false)
+            ->assertSee('Service integrations')->assertSee('Key configured')
+            ->assertViewHas('providers', fn (array $providers) => $providers['gemini'] === [
+                'label' => config('amanlink.providers.gemini.label'), 'enabled' => true, 'state' => 'configured',
+            ])
+            ->assertDontSee('synthetic-secret-123')->assertHeader('Cache-Control', 'no-store, private');
     }
 
     public function test_provider_updates_are_encrypted_audited_and_used_on_next_request(): void

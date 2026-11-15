@@ -3,21 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\FamilyLink;
+use App\Services\FamilyAlerts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class FamilyController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, FamilyAlerts $familyAlerts)
     {
         $this->verified($request);
         $user = $request->user();
+        $inbox = $familyAlerts->inbox($user);
         return response()->view('family.index', [
             'outgoing' => FamilyLink::with('guardian')->where('user_id', $user->id)->latest()->get(),
             'incoming' => FamilyLink::with('member')->whereRaw('lower(guardian_email) = ?', [strtolower($user->email)])
                 ->whereIn('status', ['pending', 'active'])->latest()->get(),
-            'alerts' => $user->notifications()->latest()->paginate(20),
+            'alerts' => (clone $inbox)->paginate(20)->through($familyAlerts->display(...)),
+            'unreadCount' => $inbox->whereNull('read_at')->count(),
         ])->header('Cache-Control', 'no-store, private');
     }
 
@@ -65,23 +68,33 @@ class FamilyController extends Controller
         return back()->with('success', __('family.removed'));
     }
 
-    public function alerts(Request $request)
+    public function alerts(Request $request, FamilyAlerts $familyAlerts)
     {
         $this->verified($request);
-        return response()->json(['unread' => $request->user()->unreadNotifications()->count(),
-            'latest' => $request->user()->notifications()->latest()->limit(5)->get(['id', 'data', 'created_at', 'read_at'])])
+        $inbox = $familyAlerts->inbox($request->user());
+        $unread = (clone $inbox)->whereNull('read_at')->count();
+        $summary = $request->boolean('summary');
+        $rows = $inbox->limit(21)->get($summary ? ['id', 'read_at'] : ['id', 'data', 'created_at', 'read_at']);
+        $latest = $rows->take(20)->values();
+        return response()->json([
+            'unread' => $unread,
+            'has_older' => $rows->count() > 20,
+            'latest' => $summary
+                ? $latest->map(fn ($alert) => ['id' => $alert->id, 'unread' => $alert->read_at === null])
+                : $latest->map($familyAlerts->display(...)),
+        ])
             ->header('Cache-Control', 'no-store, private');
     }
 
-    public function read(Request $request)
+    public function read(Request $request, FamilyAlerts $familyAlerts)
     {
         $this->verified($request);
-        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+        $familyAlerts->inbox($request->user())->whereNull('read_at')->update(['read_at' => now()]);
         return back()->with('success', __('family.read_saved'));
     }
 
     private function verified(Request $request): void
     {
-        abort_unless($request->user()->provider === 'google' && $request->user()->email_verified_at !== null && !$request->user()->is_suspended, 403);
+        abort_unless($request->user()->canUseFamilyCircle(), 403);
     }
 }

@@ -31,8 +31,16 @@ Thumbs.db
 .run/
 .env.*
 **/.env.*
+!.env.example
+!**/.env.example
 qa-screenshots/
 graphify-out/
 .workbuddy-ai/
 *.db
 *.log
+*mcp_config.json
+.agents/mcp_config.json
+
+# Local agent configuration and Office lock files
+.agents/
+~$*

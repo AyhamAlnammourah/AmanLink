@@ -46,7 +46,12 @@ class DomainRegistrationTest extends TestCase
             'scan_type' => 'domain', 'threat_level' => 'no_warning',
             'summary' => 'Registration metadata only.', 'indicators' => [], 'details' => $details,
         ])]);
+        auth()->user()->forceFill(['experience_level' => 'normal'])->save();
         $this->post('/scan/domain', ['domain' => 'example.com'])->assertOk()
+            ->assertSee('data-tone="information"', false)
+            ->assertSee('data-registration-record', false)
+            ->assertDontSee('Some checks were incomplete')
+            ->assertDontSee('data-expert-tools', false)
             ->assertSee('Registration data retrieved')->assertSee('Last changed')
             ->assertSee('RESERVED-Internet Assigned Numbers Authority')
             ->assertSee('ELLIOTT.NS.CLOUDFLARE.COM')->assertDontSee('No Clear Warning Signs')
@@ -68,7 +73,8 @@ class DomainRegistrationTest extends TestCase
                 'lookup_reason' => 'rate_limited', 'retry_after_seconds' => 30, 'verdict_available' => false],
         ])]);
         $this->post('/scan/domain', ['domain' => 'example.com'])->assertOk()
-            ->assertSee('Registration lookup inconclusive')->assertSee('30 seconds')
+            ->assertSee('Registration lookup inconclusive')->assertSee('The registry is rate limiting requests')
+            ->assertSee('30 seconds')->assertDontSee('Some checks were incomplete')
             ->assertDontSee('No Clear Warning Signs')->assertDontSee('Potential Threat Detected');
         app()->setLocale('ar');
         $this->post('/scan/domain', ['domain' => 'example.com'])->assertOk()

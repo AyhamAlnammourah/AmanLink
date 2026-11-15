@@ -12,7 +12,7 @@ class LocalAntiFraudTest extends TestCase
  private function callFixture(string $level='potential_threat'):array {return ['scan_type'=>'vishing','threat_level'=>$level,'summary'=>'Guidance, not caller verification.','summary_ar'=>'إرشاد وليس تحققًا من المتصل.','evidence'=>[['signal'=>'call_otp','source'=>'Synthetic HTTP fixture','explanation'=>['ar'=>'أُبلغ عن طلب رمز.','en'=>'A code request was reported.']]],'indicators'=>[],'details'=>['analysis_status'=>'ok','entity_sector'=>'bank','money_lost'=>true]];}
  private function admin():User {config(['amanlink.admin_email'=>'fraud-admin@example.test']);$u=User::create(['name'=>'Admin','email'=>'fraud-admin@example.test','provider'=>'google']);$u->forceFill(['email_verified_at'=>now()])->save();return $u;}
  public function test_public_call_form_is_categorical_arabic_and_collects_no_secrets():void {
-  $this->get('/call?lang=ar')->assertOk()->assertSee('وصلتني مكالمة')->assertSee('<fieldset>',false)->assertSee('dir="rtl"',false)->assertDontSee('name="password"',false)->assertDontSee('name="phone"',false);
+  $this->get('/call?lang=ar')->assertOk()->assertSee('تقييم مكالمة مشبوهة')->assertSee('<fieldset',false)->assertSee('dir="rtl"',false)->assertDontSee('name="password"',false)->assertDontSee('name="phone"',false);
   $this->post('/call',['sector'=>'bank','asks'=>['not-valid'],'pressure'=>'none','password'=>'PRIVATE'])->assertSessionHasErrors('asks.0')->assertSessionMissing('_old_input.password');
  }
  public function test_call_risk_advice_bank_first_and_no_persistence_or_external_consent():void {

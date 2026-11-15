@@ -1,5 +1,5 @@
 @props(['result'])
-<section class="result-section" lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+<section lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     <h2>{{ __('breach.' . ($result['details']['lookup_status'] ?? 'inconclusive')) }}</h2>
     @if(!empty($result['details']['lookup_reason']))
         <p role="status">{{ __('breach.reason.' . $result['details']['lookup_reason']) }}</p>
@@ -11,7 +11,7 @@
         <p>{{ __('breach.count') }}: {{ $result['details']['breach_count'] }}</p>
     @endif
     @foreach($result['details']['breaches'] ?? [] as $breach)
-        <article class="result-section">
+        <article>
             <h3>{{ __('breach.name') }}: {{ $breach['name'] }}</h3>
             <p>{{ __('breach.date') }}: <time datetime="{{ $breach['date'] }}">{{ $breach['date'] }}</time></p>
             <p>{{ __('breach.classes') }}: {{ implode(', ', $breach['data_classes']) }}</p>
@@ -23,5 +23,5 @@
     @endforeach
     <p>{{ __('breach.limits') }}</p>
     <p>{{ __('breach.attribution') }} <a href="https://haveibeenpwned.com/" rel="noreferrer">Have I Been Pwned</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a></p>
-    <p class="privacy-notice">{{ __('breach.privacy') }}</p>
+    <p>{{ __('breach.privacy') }}</p>
 </section>

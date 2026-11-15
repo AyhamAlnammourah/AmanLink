@@ -1,46 +1,80 @@
 @extends('layouts.app')
-
-@section('title', 'Link Scan')
-
+@section('title', __('Link Scan'))
 @section('content')
-<div class="scan-page">
-    <a href="/scan" class="back-link">← Back to Scan Types</a>
-    <div class="scan-page__header">
-        <div class="scan-page__icon"><x-icon name="link" /></div>
-        <h1>Link / Website Scan</h1>
-        <p>Check any URL for phishing indicators, obfuscation, and known malicious activity.</p>
-    </div>
+<div class="interface-page scan-shell">
+  <header class="interface-heading">
+    <a class="text-link tool-back" href="{{ route('scan.index') }}"><x-icon name="arrow" class="dir-arrow pagination-back" /> {{ __('interface.checks.workspace') }}</a>
+    <h1>{{ __('Link / Website Scan') }}</h1>
+    <p>{{ __('interface.checks.link') }}</p>
+  </header>
 
-    <form method="POST" action="/scan/link" class="scan-form">
-        @csrf
-        <div class="form-group">
-            <label for="url">URL to Scan</label>
-            <input type="text" id="url" name="url" value="{{ old('url') }}" maxlength="2000" spellcheck="false" autocapitalize="none" placeholder="example.com or https://example.com" aria-describedby="url-hint" required autofocus>
-            <p id="url-hint" class="field-hint">You can paste a domain without https://. Local analysis checks the address; it does not visit the site or verify its connection.</p>
-            <p class="field-hint" data-url-feedback role="status"></p><button type="button" class="btn btn--ghost btn--sm" data-use-normalized hidden>Use suggested address</button>
+  <section>
+    <form class="scan-form" method="POST" action="/scan/link">
+      @csrf
+
+      <div>
+        <label for="url">{{ __('URL to Scan') }}</label>
+        <div>
+          <input
+            type="text"
+            id="url"
+            name="url"
+            value="{{ old('url') }}"
+            maxlength="2000"
+            spellcheck="false"
+            autocapitalize="none"
+            dir="ltr"
+            lang="en"
+            class="ltr-data"
+            placeholder="example.com or https://example.com"
+            aria-describedby="url-hint"
+            required
+            autofocus
+
+          >
         </div>
+        <p id="url-hint">
+          {{ app()->getLocale() === 'ar'
+            ? 'يمكنك لصق النطاق بدون https://. الفحص المحلي يحلل العنوان ولا يزور الموقع أو يفتح اتصاله لحماية جهازك.'
+            : 'You can paste a domain without https://. Local analysis checks the address; it does not visit the site or verify its connection.' }}
+        </p>
+        <p data-url-feedback role="status"></p>
+        <button type="button" data-use-normalized hidden>
 
-        <div class="consent-box">
-            <label class="consent-label">
-                <input type="checkbox" name="consent" value="1">
-                <span class="consent-text">
-                    <strong>Enable External Intelligence</strong>
-                    I consent to sending this URL to Google Safe Browsing and VirusTotal for deeper analysis.
-                    Without consent, only local privacy-first analysis is performed.
-                </span>
-            </label>
-        </div>
-
-        <button type="submit" class="btn btn--primary btn--lg btn--block">
-            <span class="btn__text">Scan Link</span>
-            <span class="btn__spinner hidden">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spinner">
-                    <path d="M21 12a9 9 0 11-6.219-8.56"/>
-                </svg>
-            </span>
+          <span>{{ __('Use suggested address') }}</span>
         </button>
+      </div>
+
+      <div>
+        <label class="consent-label">
+          <input type="checkbox" name="consent" value="1">
+          <div>
+            <strong>{{ __('Enable External Intelligence') }}</strong>
+            <span>
+              {{ __('I consent to sending this URL to Google Safe Browsing and VirusTotal for deeper analysis. Without consent, only local privacy-first analysis is performed.') }}
+            </span>
+          </div>
+        </label>
+      </div>
+
+      <div>
+        <button class="button button-primary" type="submit">
+
+          <span>{{ __('Scan Link') }}</span>
+        </button>
+      </div>
     </form>
-    <p class="scan-help"><x-icon name="lock" /> Raw uploads and message text are not saved to your scan history.</p>
-    <p><a class="btn btn--ghost" href="{{ route('redirects.index') }}">{{ __('redirects.title') }}</a></p>
+  </section>
+
+  <div>
+    <div>
+
+      <span>{{ __('Raw uploads and message text are not saved to your scan history.') }}</span>
+    </div>
+    <a href="{{ route('redirects.index') }}">
+
+      <span>{{ __('redirects.title') }}</span>
+    </a>
+  </div>
 </div>
 @endsection

@@ -36,15 +36,17 @@ class ScanController extends Controller
         try {
             /** @var ScanResultData $scan */
             $scan = $run();
+            app(\App\Services\SecurityAudit::class)->record('scan.completed', 'info', ['scan_type' => $type, 'result_status' => 'completed'], request()->user()?->id);
             $data = ['result' => $scan->toArray(), 'scanType' => $type, 'casePayload' => $scan->casePayload,'feedbackPayload'=>$scan->feedbackPayload,
-                'presentation' => app(\App\Services\Web\ScanPresentation::class)->make($scan->toArray(), request()->user()->prefersExpertView())];
+                'presentation' => app(\App\Services\Web\ScanPresentation::class)->make($scan->toArray(), request()->user()?->prefersExpertView() ?? false)];
             if ($type === 'sms') $data['fragments'] = $scan->fragments;
             return response()->view('scan.result', $data)
                 ->header('Cache-Control', 'no-store, private');
         } catch (ScanFailure $error) {
+            app(\App\Services\SecurityAudit::class)->record('scan.unavailable', 'notice', ['scan_type' => $type, 'http_status' => $error->httpStatus], request()->user()?->id);
             return response()->view('scan.result', ['error' => $error->getMessage()], $error->httpStatus)->header('Cache-Control', 'no-store, private');
         } catch (\Throwable $error) {
-            \Illuminate\Support\Facades\Log::warning('Scan request failed', ['exception' => get_class($error)]);
+            app(\App\Services\SecurityAudit::class)->record('scan.failed', 'warning', ['scan_type' => $type, 'exception_class' => get_class($error)], request()->user()?->id);
             return response()->view('scan.result', ['error' => __('scan_service.unavailable')], 503)->header('Cache-Control', 'no-store, private');
         }
     }

@@ -175,6 +175,7 @@ class FileReputationTest(unittest.IsolatedAsyncioTestCase):
         result = apply_reputation(scan_file(pdf_bytes(), 'a.pdf'), lookup)
         self.assertEqual('use_caution', result['threat_level'])
         self.assertEqual('inconclusive', result['details']['inspection_status'])
+        self.assertEqual('ok', result['details']['local_inspection_status'])
         self.assertNotIn('VirusTotal: Clean', json.dumps(result))
 
     async def test_error_statuses_timeouts_and_empty_stats_inconclusive(self):

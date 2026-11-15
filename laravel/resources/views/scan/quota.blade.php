@@ -1,5 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Usage limit reached')
+@section('title',__('Usage limit reached'))
 @section('content')
-<div class="scan-page"><div class="empty-state"><div class="empty-state__icon"><x-icon name="shield" /></div><h3>Your scan allowance is used up.</h3><p>{{ __('timezone.quota_help') }}</p><a class="btn btn--primary" href="{{ route('scan.index') }}">Back to your workspace</a></div></div>
+<div class="interface-page scan-shell">
+    <header class="interface-heading">
+        <h1>{{ __('Your scan allowance is used up.') }}</h1>
+        <p>{{ __('timezone.quota_help') }}</p>
+    </header>
+    <a class="text-link tool-back" href="{{ route('scan.index') }}">{{ __('interface.checks.workspace') }}</a>
+</div>
 @endsection

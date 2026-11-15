@@ -3,12 +3,13 @@ import asyncio
 import io
 import json
 import logging
+import json
 import unittest
 from unittest.mock import patch,Mock
 import httpx
 import main
 from core.public_http import PublicHTTPTransport,PublicAsyncHTTPTransport,is_public,resolve_public,protect_transport_logs
-from core.request_security import RequestSecurity,valid_secret,private_peer
+from core.request_security import RequestSecurity,valid_secret,private_peer,_log_request_failure
 
 class PublicNetworkTest(unittest.TestCase):
  def test_nonpublic_transition_and_obfuscated_destinations_blocked(self):
@@ -37,6 +38,14 @@ class PublicNetworkTest(unittest.TestCase):
   try:
    protect_transport_logs();logger.warning('Synthetic PRIVATE_URL SECRET_HEADER');self.assertEqual('',stream.getvalue())
   finally:logger.removeHandler(handler);logger.setLevel(old)
+
+class SecurityAuditLogTest(unittest.TestCase):
+ def test_request_failure_audit_is_structured_and_excludes_raw_input_and_ip(self):
+  stream=io.StringIO();handler=logging.StreamHandler(stream);logger=logging.getLogger('amanlink.security');logger.addHandler(handler);old=logger.level;logger.setLevel(logging.WARNING)
+  try:_log_request_failure('12345678-1234-4234-8234-123456789abc','POST','/scan/message','RuntimeError','127.0.0.1','synthetic-engine-security-fixture')
+  finally:logger.removeHandler(handler);logger.setLevel(old)
+  logged=json.loads(stream.getvalue());self.assertEqual('engine.request_failed',logged['event_type']);self.assertEqual('12345678-1234-4234-8234-123456789abc',logged['request_id'])
+  self.assertEqual('RuntimeError',logged['exception_class']);self.assertNotIn('PRIVATE_INPUT',stream.getvalue());self.assertNotIn('SECRET_VALUE',stream.getvalue());self.assertNotIn('127.0.0.1',stream.getvalue());self.assertEqual(64,len(logged['ip_fingerprint']))
 
 class EngineSecurityTest(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):

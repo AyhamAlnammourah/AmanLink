@@ -35,8 +35,8 @@ class ScanRecorder
             'cache_hit', 'verdict_available', 'registration_signals', 'email_metadata',
             'breach_count', 'message_length', 'evidence_count', 'links_analyzed', 'phone_count',
             'total_codes_found', 'unique_payload_count', 'detected_regions', 'analysis_status',
-            'analysis_mode', 'qr_comparison',
-            'entity_sectors',
+            'analysis_mode', 'qr_comparison', 'authentication_assessment',
+            'entity_sectors', 'inspection_status', 'local_inspection_status',
         ]));
         return ['scan_type' => $type, 'threat_level' => $result['threat_level'],
             'summary' => $summary, 'details' => $safe ?: null];

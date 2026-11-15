@@ -81,7 +81,7 @@ def segments(value):
 def parse_results(value, from_domain, null_path=False):
     parts, malformed = segments(value)
     result = {'authserv_id': parts[0], 'trusted': False, 'methods': [], 'malformed': malformed,
-              'basis': 'reported_by_receiving_server'}
+              'basis': 'header_claim'}
     for part in parts[1:]:
         match = re.match(r'^(spf|dkim|dmarc)(?:/\d+)?\s*=\s*([a-z]+)\b', part, re.I)
         if not match:

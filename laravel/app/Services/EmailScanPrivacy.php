@@ -17,7 +17,24 @@ class EmailScanPrivacy
                 $safe[$key] = $input[$key];
             }
         }
-        return ['email_metadata' => $safe];
+        $assessment = $details['authentication_assessment'] ?? [];
+        $headerStatus = $assessment['header_claims']['status'] ?? null;
+        if (!in_array($headerStatus, ['present_untrusted', 'absent', 'not_assessed'], true)) {
+            $headerStatus = ($safe['authentication_results_count'] ?? 0) > 0 ? 'present_untrusted'
+                : (in_array($safe['analysis_status'] ?? null, ['ok', 'inconclusive'], true) ? 'absent' : 'not_assessed');
+        }
+        $safe['header_claims_status'] = $headerStatus;
+        $safe['cryptographic_verification_status'] = 'not_performed';
+        return ['email_metadata' => $safe, 'authentication_assessment' => [
+            'header_claims' => ['status' => $headerStatus, 'explanation' => [
+                'en' => \Illuminate\Support\Facades\Lang::get('email.header_claims_explanation.' . $headerStatus, [], 'en'),
+                'ar' => \Illuminate\Support\Facades\Lang::get('email.header_claims_explanation.' . $headerStatus, [], 'ar'),
+            ]],
+            'cryptographic_verification' => ['status' => 'not_performed', 'explanation' => [
+                'en' => \Illuminate\Support\Facades\Lang::get('email.cryptographic_verification_limit', [], 'en'),
+                'ar' => \Illuminate\Support\Facades\Lang::get('email.cryptographic_verification_limit', [], 'ar'),
+            ]],
+        ]];
     }
 
     public static function snapshot(array $result): array

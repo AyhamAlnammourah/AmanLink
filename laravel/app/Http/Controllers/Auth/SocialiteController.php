@@ -134,7 +134,7 @@ class SocialiteController extends Controller
             // HTTP exception messages can include OAuth tokens and client secrets.
             $failure = \App\Services\OAuthFailure::describe($e);
             $reference = strtolower(\Illuminate\Support\Str::random(10));
-            Log::warning('OAuth sign-in failed', ['provider' => $provider, 'reference' => $reference] + $failure['context']);
+            app(\App\Services\SecurityAudit::class)->record('oauth.sign_in_failed', 'warning', ['provider' => $provider, 'exception_class' => get_class($e)]);
 
             return redirect('/')->with('error', str_replace('Google', ucfirst($provider), $failure['message']) . ' Reference: ' . $reference);
         }

@@ -39,11 +39,17 @@ class AuthenticationTest extends TestCase
         $this->getJson('/scan')->assertUnauthorized();
     }
 
-    public function test_homepage_renders_all_seven_scan_types(): void
+    public function test_homepage_is_a_public_landing_and_scan_tools_require_sign_in(): void
     {
-        $response = $this->get('/')->assertOk()->assertSee('A little clarity.')->assertSee('Illustrative example');
-        foreach (['link', 'file', 'sms', 'qr', 'domain', 'email', 'breach'] as $type) {
-            $response->assertSee('/scan/' . $type);
+        $response = $this->get('/')->assertOk()
+            ->assertSeeText('Something look suspicious?')->assertSeeText('Example of a suspicious text')
+            ->assertSee('Sign in to get started')
+            ->assertSee(route('auth.google'), false)
+            ->assertDontSee('data-smart-entry', false)
+            ->assertDontSee('/scan/link', false);
+
+        foreach (['/scan/link', '/scan/file', '/scan/qr', '/scan/domain', '/scan/email', '/scan/breach', '/message'] as $path) {
+            $this->get($path)->assertRedirect('/');
         }
     }
 
@@ -104,7 +110,8 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'tester@example.com', 'provider_id' => 'google-123']);
         foreach (['/scan', '/history', '/scan/link', '/scan/file', '/scan/sms', '/scan/qr', '/scan/domain', '/scan/email', '/scan/breach'] as $page) {
-            $this->get($page)->assertOk();
+            if ($page === '/scan/sms') $this->get($page)->assertRedirect('/message');
+            else $this->get($page)->assertOk();
         }
     }
 

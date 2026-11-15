@@ -25,6 +25,8 @@ class LiveEngineTest extends TestCase
         if (getenv('AMANLINK_LIVE_ENGINE') !== '1') {
             $this->markTestSkipped('Set AMANLINK_LIVE_ENGINE=1 with the local Python engine running.');
         }
+        // Live opt-in uses the existing bridge configuration instead of the HTTP fixture credential.
+        config(['services.engine_secret' => env('ENGINE_API_SECRET')]);
         $this->assertIsolatedDatabase();
         $this->assertSame(0, $this->app->make(Kernel::class)->call('migrate', ['--force' => true]));
         $this->actingAs(User::create(['name' => 'Live Engine Test', 'email' => 'live-test@example.com']));
@@ -33,6 +35,30 @@ class LiveEngineTest extends TestCase
     public static function scanTypes(): array
     {
         return array_map(fn ($type) => [$type], ['link', 'file', 'sms', 'qr', 'domain', 'email', 'breach']);
+    }
+
+    public function test_local_link_file_and_email_results_report_observed_coverage(): void
+    {
+        $this->post('/scan/link', ['url' => 'https://example.com'])
+            ->assertOk()->assertViewMissing('error')
+            ->assertViewHas('result', fn ($result) => $result['details']['host'] === 'example.com'
+                && empty($result['details']['external_apis_used']))
+            ->assertSee('data-fraud-advice', false);
+
+        $this->post('/scan/file', [
+            'file' => new UploadedFile(base_path('tests/Fixtures/message-screenshot.png'), 'sample.png', 'image/png', null, true),
+        ])->assertOk()->assertViewMissing('error')->assertSee('Limited static checks completed')
+            ->assertSee('External lookup not requested')
+            ->assertViewHas('result', fn ($result) => $result['details']['detected_mime'] === 'image/png');
+
+        $this->post('/scan/file', [
+            'file' => UploadedFile::fake()->createWithContent('sample.txt', 'Inert text for local inspection.'),
+        ])->assertOk()->assertViewMissing('error')->assertSee('No supported file signature matched these bytes')
+            ->assertViewHas('result', fn ($result) => !empty($result['details']['sha256']));
+
+        $this->post('/scan/email', [
+            'file' => UploadedFile::fake()->createWithContent('sample.eml', "From: sender@example.test\r\nTo: recipient@example.test\r\nSubject: Sample\r\n\r\nSynthetic body."),
+        ])->assertOk()->assertViewMissing('error')->assertSee('data-email-authentication-scope', false);
     }
 
     public function test_camera_payload_image_scrub_and_phone_lookup_use_the_real_engine(): void
@@ -46,7 +72,7 @@ class LiveEngineTest extends TestCase
         $this->post('/privacy/image', ['image' => $image(), 'action' => 'inspect'])->assertOk()->assertSee('What the image carries');
         $download = $this->post('/privacy/image', ['image' => $image(), 'action' => 'scrub'])->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $download->getContent());
-        $this->post('/safety/phone', ['phone' => '+12025550199'])->assertOk()->assertSee('Demonstration fixture');
+        $this->post('/safety/phone', ['phone' => '+12025550199'])->assertOk()->assertSee('Local lookup result')->assertDontSee('Demonstration fixture');
     }
 
     public function test_evaluation_lab_uses_real_engine_and_does_not_store_original_messages(): void

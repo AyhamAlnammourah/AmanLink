@@ -13,7 +13,7 @@ document.querySelectorAll('[data-smart-entry]').forEach(root => {
         const scanner=selected();
         root.querySelector('[data-smart-detected]').textContent=labels.detected.replace(':type',detection.type_label).replace(':scanner',labels.scanners[scanner||detection.routed_scanner]);
         for(const [name,show,required] of [['breach',scanner==='breach',scanner==='breach'],['registration',scanner==='domain',scanner==='domain'],['dns',scanner==='email'||scanner==='combined',false],['providers',!['domain','breach'].includes(scanner),false]]){
-            const area=root.querySelector(`[data-smart-permission="${name}"]`);area.hidden=!show;area.querySelector('input').required=required;
+            const area=root.querySelector(`[data-smart-permission="${name}"]`);area.hidden=!show;const input=area.querySelector('input');input.required=required;input.disabled=!show;
         }
     }
     function show(result){
@@ -25,46 +25,217 @@ document.querySelectorAll('[data-smart-entry]').forEach(root => {
             radio.addEventListener('change',permissions);span.textContent=labels.scanners[scanner];label.append(radio,span);options.append(label);
         });
         root.querySelector('[data-smart-override]').open=!!result.requires_choice;
-        const expert=root.querySelector('[data-smart-expert]');expert.replaceChildren();
-        if(detection.confidence){const p=document.createElement('p');p.textContent=`${labels.confidence}: ${labels.confidence_values[detection.confidence]}. ${labels.confidence_note}`;expert.append(p);const list=document.createElement('ul');for(const e of detection.evidence){const li=document.createElement('li');li.textContent=e.explanation[document.documentElement.lang==='ar'?'ar':'en'];list.append(li);}expert.append(list);}
+        const expert = root.querySelector('[data-smart-expert]');
+        expert.replaceChildren();
+        expert.hidden = !detection.confidence;
+        if (detection.confidence) {
+            const lang = document.documentElement.lang;
+            const details = element('details', null, 'result-disclosure');
+            details.append(element('summary', labels.expert), detectionEvidence(detection, lang));
+            expert.append(details);
+        }
         root.querySelector('[data-smart-confirm]').required=true;permissions();status.textContent='';root.querySelector('[data-smart-detected]').tabIndex=-1;root.querySelector('[data-smart-detected]').focus();
     }
-    function resultView(data){
-        const lang=document.documentElement.lang==='ar'?'ar':'en';
-        const element=(tag,value)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;return node;};
-        const panel=element('section'), heading=element('h2',data.presentation.title);panel.className='smart-result';panel.append(heading,element('p',data.presentation.summary),element('p',data.presentation.action));
-        const advice=data.presentation.fraud_advice;
-        if(advice&&labels.advice){
-            const copy=labels.advice,guide=element('section');guide.className='result-section';
-            if(advice.show_banner){const banner=element('aside');banner.className='privacy-notice';banner.append(element('h3',copy.banner_title),element('p',copy.banner));guide.append(banner);}
-            guide.append(element('h3',copy.now));const steps=element('ol');for(const step of advice.steps)steps.append(element('li',step));guide.append(steps);
-            const lost=element('details');lost.append(element('summary',copy.lost_title));const lostSteps=element('ol');lostSteps.append(element('li',copy.bank_first),element('li',copy.report_second));lost.append(lostSteps);guide.append(lost);
-            const bank=element('a',copy.find_bank);bank.href=copy.directory_url;guide.append(element('p',copy.bank_empty),bank,element('h3',copy.reporting));
-            if(!advice.reporting.length)guide.append(element('p',copy.reporting_empty));
-            for(const channel of advice.reporting)guide.append(element('p',`${channel.name} · ${channel.value}`));
-            if(!advice.psd_available)guide.append(element('p',copy.psd_unavailable));
-            const read=element('button',copy.read),stop=element('button',copy.stop),speech=element('p');read.type=stop.type='button';read.className=stop.className='btn btn--ghost';speech.setAttribute('role','status');
-            read.addEventListener('click',async()=>{try{const module=await import(copy.speech_url);module.speakAdvice(advice.steps.join('\n')+'\n'+copy.bank_first+'\n'+copy.report_second,lang,window.speechSynthesis,window.SpeechSynthesisUtterance,speech,{unavailable:copy.speech_unavailable,error:copy.speech_error,ready:copy.speech_ready});}catch{speech.textContent=copy.speech_unavailable;}});
-            stop.addEventListener('click',()=>{window.speechSynthesis?.cancel();speech.textContent='';});guide.append(read,stop,speech);panel.append(guide);
+    function element(tag, value, className) {
+        const node = document.createElement(tag);
+        if (value != null) node.textContent = value;
+        if (className) node.className = className;
+        return node;
+    }
+    function paragraphsList(values) {
+        const list = element('ul');
+        for (const value of values) list.append(element('li', value));
+        return list;
+    }
+    function detectionEvidence(detection, lang) {
+        const body = element('div', null, 'result-disclosure__body');
+        body.append(element('p', `${labels.confidence}: ${labels.confidence_values[detection.confidence]}. ${labels.confidence_note}`));
+        body.append(paragraphsList(detection.evidence.map(item => item.explanation[lang])));
+        return body;
+    }
+    function factsRow(label, ...values) {
+        const row = element('div');
+        row.append(element('dt', label));
+        for (const value of values.filter(Boolean)) {
+            const cell = element('dd');
+            cell.append(element('bdi', value));
+            row.append(cell);
         }
-        for(const part of data.parts){const section=element('section');section.className='result-section';section.append(element('h3',part.label),element('p',part.view.summary[lang]),element('p',part.view.recommended_action[lang]));const list=element('ul');for(const e of part.view.evidence)list.append(element('li',e.explanation[lang]));section.append(list);for(const url of part.view.qr_urls){const p=element('p');p.dir='ltr';p.className='smart-url';p.append(element('code',url));section.append(p);}if(part.view.attribution)section.append(element('p',part.view.attribution));for(const breach of part.view.breaches||[]){section.append(element('p',`${breach.name||''} · ${breach.date||''}`));const classes=element('ul');for(const value of breach.data_classes||[])classes.append(element('li',value));section.append(classes);}panel.append(section);}
-        if(data.expert){const details=element('details');details.append(element('summary',labels.expert));const list=element('ul');for(const e of data.detection.evidence)list.append(element('li',e.explanation[lang]));const pre=element('pre');pre.append(element('code',data.technical));details.append(element('p',`${labels.confidence}: ${labels.confidence_values[data.detection.confidence]}. ${labels.confidence_note}`),list,pre);panel.append(details);}
-        const again=element('a',labels.again);again.href=root.dataset.runUrl;panel.append(again);root.replaceChildren(panel);heading.tabIndex=-1;heading.focus();file=null;receipt=null;text.value='';
+        return row;
+    }
+    function resultFacts(title, rows) {
+        const section = element('section', null, 'result-facts');
+        const list = element('dl', null, 'result-facts__grid');
+        list.append(...rows);
+        section.append(element('h3', title), list);
+        return section;
+    }
+    function renderRegistration(registration, lang) {
+        if (registration.retry) return element('p', registration.retry);
+        if (!registration.rows.length && !registration.signals.length) return null;
+        const section = resultFacts(labels.registration_title, registration.rows.map(row => factsRow(row.label, row.value)));
+        section.dataset.registrationRecord = '';
+        if (registration.signals.length) {
+            const list = element('ul');
+            for (const signal of registration.signals) {
+                const item = element('li');
+                const source = element('small', signal.source);
+                source.dir = 'ltr';
+                item.append(element('strong', lang === 'ar' ? signal.label_ar : signal.label), element('p', signal.explanation[lang]), source);
+                list.append(item);
+            }
+            section.append(element('h4', labels.registration_signals), list);
+        }
+        return section;
+    }
+    function renderAdvice(advice) {
+        const copy = labels.advice;
+        const guide = element('details', null, 'result-disclosure');
+        guide.dataset.fraudAdvice = '';
+        guide.open = !!advice.money_lost;
+        const body = element('div', null, 'result-disclosure__body');
+        guide.append(element('summary', copy.now), body);
+        if (advice.show_banner) {
+            const banner = element('aside');
+            banner.append(element('h3', copy.banner_title), element('p', copy.banner));
+            body.append(banner);
+        }
+        const steps = element('ol');
+        for (const step of advice.steps) steps.append(element('li', step));
+        const lost = element('details');
+        lost.open = !!advice.money_lost;
+        const lostSteps = element('ol');
+        lostSteps.append(element('li', copy.bank_first), element('li', copy.report_second));
+        lost.append(element('summary', copy.lost_title), lostSteps);
+        const bank = element('a', copy.find_bank);
+        bank.href = copy.directory_url;
+        body.append(steps, lost, bank, element('h3', copy.reporting));
+        if (!advice.reporting.length) body.append(element('p', copy.reporting_empty));
+        for (const channel of advice.reporting) {
+            const line = element('p', `${channel.name} · ${channel.value}`);
+            if (channel.source_url?.startsWith('https://')) {
+                const source = element('a', copy.source);
+                source.href = channel.source_url;
+                source.rel = 'noreferrer';
+                line.append(document.createTextNode(' · '), source);
+            }
+            body.append(line);
+        }
+        if (!advice.psd_available) body.append(element('p', copy.psd_unavailable));
+        return guide;
+    }
+    function appendSpeech(panel, spoken, lang) {
+        const copy = labels.speech;
+        const control = element('div', null, 'speech-control');
+        const button = element('button', copy.listen, 'button button-secondary');
+        button.type = 'button';
+        button.dataset.speechToggle = '';
+        Object.assign(button.dataset, {
+            speechStopLabel: copy.stop, speechUnavailable: copy.unavailable,
+            speechError: copy.error, speechPlaying: copy.playing,
+        });
+        const output = element('span');
+        output.setAttribute('role', 'status');
+        button.disabled = true;
+        control.append(button, output);
+        panel.append(control);
+        import(copy.url).then(module => {
+            const controller = module.bindSpeech(button, output, () => spoken, lang, window.speechSynthesis, window.SpeechSynthesisUtterance);
+            button.disabled = false;
+            if (document.body?.dataset.autoRead === '1') controller.start();
+        }).catch(() => { output.textContent = copy.unavailable; });
+    }
+    function resultView(data) {
+        const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+        const view = data.presentation;
+        const tone = view.tone || 'inconclusive';
+        const panel = element('section', null, 'result-workspace');
+        panel.dataset.tone = tone;
+        const header = element('div', null, 'result-summary-card');
+        const row = element('div', null, 'result-heading');
+        const mark = element('span', {potential_threat: '!', use_caution: '•', no_warning: '✓', information: 'i'}[tone] || '?', 'result-state-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        const title = element('div');
+        const heading = element('h2', view.title);
+        title.append(element('span', labels.result, 'eyebrow'), heading);
+        row.append(mark, title);
+        const action = element('div', null, 'recommended-action');
+        action.append(element('strong', labels.action), element('p', view.action));
+        header.append(row, element('p', view.summary, 'result-summary'), action);
+        panel.append(header);
+        if (labels.speech) appendSpeech(panel, [view.title, view.summary, view.action].join('. '), lang);
+
+        if (view.registration) {
+            const registration = renderRegistration(view.registration, lang);
+            if (registration) panel.append(registration);
+        }
+        if (view.file_coverage) {
+            const file = view.file_coverage;
+            panel.append(resultFacts(labels.file_title, [
+                factsRow(labels.file_local, file.local, ...file.notes),
+                factsRow(labels.file_reputation, file.reputation, file.reason, file.retry),
+            ]));
+        }
+        if (view.fraud_advice) panel.append(renderAdvice(view.fraud_advice));
+
+        for (const part of data.parts) {
+            const detail = part.view;
+            if (view.registration && data.parts.length === 1) continue;
+            const section = element('section', null, 'result-facts');
+            section.append(element('h3', part.label));
+            if (detail.summary[lang] !== view.summary) section.append(element('p', detail.summary[lang]));
+            if (detail.evidence.length) section.append(paragraphsList(detail.evidence.map(item => item.explanation[lang])));
+            for (const url of detail.qr_urls) {
+                const preview = element('p');
+                preview.dir = 'ltr';
+                preview.append(element('code', url));
+                section.append(preview);
+            }
+            if (detail.attribution) section.append(element('p', detail.attribution));
+            for (const breach of detail.breaches || []) {
+                section.append(element('p', `${breach.name || ''} · ${breach.date || ''}`), paragraphsList(breach.data_classes || []));
+            }
+            panel.append(section);
+        }
+        if (data.expert) {
+            const tools = element('details', null, 'result-disclosure');
+            tools.dataset.expertTools = '';
+            const content = detectionEvidence(data.detection, lang);
+            const technical = element('details');
+            const pre = element('pre');
+            pre.tabIndex = 0;
+            pre.dir = 'ltr';
+            pre.append(element('code', data.technical));
+            technical.append(element('summary', labels.technical), pre);
+            content.append(technical);
+            tools.append(element('summary', labels.expert), content);
+            panel.append(tools);
+        }
+        const again = element('a', labels.again, 'button button-secondary');
+        again.href = root.dataset.restartUrl;
+        panel.append(again);
+
+        root.replaceChildren(panel);
+        heading.tabIndex = -1;
+        heading.focus();
+        file = null;
+        receipt = null;
+        text.value = '';
     }
     picker.addEventListener('change',()=>setFile(picker.files[0]||null));
     text.addEventListener('input',()=>{if(receipt)reset();});
     root.querySelector('[data-smart-remove]').addEventListener('click',()=>setFile(null));
     root.querySelector('[data-smart-reset]').addEventListener('click',reset);
     const drop=root.querySelector('[data-smart-drop]');
-    for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('is-dragging');});
-    drop.addEventListener('dragleave',()=>drop.classList.remove('is-dragging'));
-    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('is-dragging');if(e.dataTransfer.files.length>1){status.textContent=labels.invalid;return;}if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0]);else{const value=e.dataTransfer.getData('text/plain');if(value){text.value=value;reset();}}});
+    for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>e.preventDefault());
+
+    drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length>1){status.textContent=labels.invalid;return;}if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0]);else{const value=e.dataTransfer.getData('text/plain');if(value){text.value=value;reset();}}});
     text.addEventListener('paste',e=>{if(e.clipboardData?.files?.length){e.preventDefault();if(e.clipboardData.files.length>1){status.textContent=labels.invalid;return;}setFile(e.clipboardData.files[0]);const value=e.clipboardData.getData('text/plain');if(value)text.setRangeText(value,text.selectionStart,text.selectionEnd,'end');}});
     root.querySelector('[data-smart-paste]').addEventListener('click',async()=>{
         try{
             if(navigator.clipboard?.read){const items=await navigator.clipboard.read();let image=null,value='';for(const item of items){if(item.types.includes('text/plain'))value=await(await item.getType('text/plain')).text();const mime=item.types.find(t=>['image/png','image/jpeg','image/webp','image/gif'].includes(t));if(mime){if(image)throw new Error('multiple');image=new File([await item.getType(mime)],'clipboard-image.bin',{type:mime});}}if(!value&&!image)throw new Error('unsupported');if(value)text.value=value;if(image)setFile(image);else reset();}
             else if(navigator.clipboard?.readText){text.value=await navigator.clipboard.readText();reset();}else throw new Error('unsupported');
-        }catch{status.textContent=labels.clipboard;}
+        }catch{status.textContent=labels.clipboard_hint;}
     });
     form.addEventListener('submit',async event=>{
         event.preventDefault();if(busy)return;if(root.dataset.auth!=='1'){status.textContent=labels.login;return;}

@@ -1,11 +1,99 @@
 @extends('layouts.app')
-@section('title',__('family.title'))
+@section('title', __('family.title'))
 @section('content')
-<header class="page-heading"><div><span class="eyebrow">{{ __('family.title') }}</span><h1>{{ __('family.intro') }}</h1></div></header>
-<div class="family-entries"><section class="family-entry"><x-icon name="shield" /><h2>{{ __('family.want_help') }}</h2><p>{{ __('family.want_help_text') }}</p><a href="#family-invite" class="btn btn--primary">{{ __('family.invite') }}</a></section><section class="family-entry"><x-icon name="user" /><h2>{{ __('family.want_support') }}</h2><p>{{ __('family.want_support_text') }}</p><a href="#family-incoming" class="btn btn--ghost">{{ __('family.incoming') }}</a></section></div>
-<section class="family-invite result-section" id="family-invite"><h2>{{ __('family.invite') }}</h2><form method="POST" action="{{ route('family.invite') }}">@csrf<label for="guardian-email">{{ __('family.email') }}</label><input type="email" id="guardian-email" name="email" required maxlength="255" dir="ltr"><label class="consent-label"><input type="checkbox" name="consent" value="1" required>{{ __('family.permission') }}</label><button class="btn btn--primary">{{ __('family.send') }}</button></form><p class="field-hint">{{ __('family.invite_hint') }}</p></section>
-<div class="phase-grid"><section class="result-section"><h2>{{ __('family.guardians') }}</h2>@forelse($outgoing as $link)<article class="family-row"><div><strong><bdi>{{ $link->guardian_email }}</bdi></strong><p><span class="tag">{{ __('family.'.($link->status==='pending'&&$link->expires_at->isPast()?'expired':$link->status)) }}</span></p></div>
-@if($link->status==='revoked'||($link->status==='pending'&&$link->expires_at->isPast()))<form method="POST" action="{{ route('family.invite') }}">@csrf<input type="hidden" name="email" value="{{ $link->guardian_email }}"><label class="legal-check"><input type="checkbox" name="consent" value="1" required>{{ __('family.permission') }}</label><button class="btn btn--ghost">{{ __('family.reinvite') }}</button></form>@else<form method="POST" action="{{ route('family.revoke',$link->id) }}">@csrf @method('DELETE')<button class="btn btn--ghost">{{ __('family.disconnect') }}</button></form>@endif</article>@empty<p>{{ __('family.empty') }}</p>@endforelse</section>
-<section class="result-section" id="family-incoming"><h2>{{ __('family.incoming') }}</h2>@forelse($incoming as $link)<article class="family-row"><div><strong>{{ $link->member?->name??__('family.unavailable_member') }}</strong><p><bdi>{{ $link->member?->email }}</bdi></p><span class="tag">{{ __('family.'.($link->status==='pending'&&$link->expires_at->isPast()?'expired':$link->status)) }}</span></div>@if($link->status==='pending'&&$link->expires_at->isFuture()&&$link->member)<form method="POST" action="{{ route('family.accept',$link->id) }}">@csrf<label class="consent-label"><input type="checkbox" name="consent" value="1" required>{{ __('family.accept_permission') }}</label><button class="btn btn--primary">{{ __('family.accept') }}</button></form>@endif<form method="POST" action="{{ route('family.revoke',$link->id) }}">@csrf @method('DELETE')<button class="btn btn--ghost">{{ __($link->status==='pending'?'family.decline':'family.disconnect') }}</button></form></article>@empty<p>{{ __('family.incoming_empty') }}</p>@endforelse</section></div>
-<section class="result-section"><div class="section-heading"><div><h2>{{ __('family.alerts') }}</h2><p>{{ __('family.alert_hint') }}</p></div><form method="POST" action="{{ route('family.read') }}">@csrf<button class="btn btn--ghost">{{ __('family.read') }}</button></form></div>@forelse($alerts as $alert)<article class="family-alert {{ $alert->read_at?'':'is-unread' }}"><h3>{{ __('family.alert_title') }}</h3><p>{{ $alert->data['member_name'] }} · <time datetime="{{ $alert->created_at->toIso8601String() }}">{{ $alert->created_at->timezone('Asia/Amman')->format('Y-m-d H:i') }}</time></p><p>{{ __('family.guidance') }}</p></article>@empty<p>{{ __('family.no_alerts') }}</p>@endforelse{{ $alerts->links() }}</section>
+<div class="interface-page family-page">
+    <header class="interface-heading interface-heading--actions">
+        <div>
+            <h1>{{ __('family.title') }}</h1>
+            <p>{{ __('family.intro') }}</p>
+        </div>
+        <a class="button button-primary" href="#family-invite"><x-icon name="user" />{{ __('family.invite') }}</a>
+    </header>
+
+    <section class="family-inbox" id="family-alerts" aria-labelledby="family-alerts-title">
+        <header class="panel-heading">
+            <span class="icon-tile icon-tile--peach"><x-icon name="bell" /></span>
+            <div>
+                <h2 id="family-alerts-title">{{ __('family.alerts') }}</h2>
+                <p>{{ __('family.alert_hint') }}</p>
+                <p class="field-hint">{{ __('family.delivery') }} {{ __('timezone.label') }}</p>
+            </div>
+            <form method="POST" action="{{ route('family.read') }}" data-family-read-form @if(!$unreadCount) hidden @endif>
+                @csrf
+                <button class="button button-small button-secondary" type="submit">{{ __('family.read') }}</button>
+            </form>
+        </header>
+
+        <div @if($alerts->onFirstPage()) data-family-inbox @endif>
+            <p class="field-hint" data-family-empty @if($alerts->isNotEmpty()) hidden @endif>{{ __('family.no_alerts') }}</p>
+            <ul class="family-alert-list" data-family-list>
+                @foreach($alerts as $alert)
+                    <x-family-alert-row :alert="$alert" />
+                @endforeach
+            </ul>
+            @if($alerts->onFirstPage())
+                <template data-family-template><x-family-alert-row /></template>
+                <a class="text-link family-older" data-family-older href="{{ $alerts->fragment('family-alerts')->url(2) }}" @if(!$alerts->hasMorePages()) hidden @endif>
+                    {{ __('family.older') }} <x-icon name="arrow" class="dir-arrow" />
+                </a>
+            @else
+                {{ $alerts->fragment('family-alerts')->links('pagination.links') }}
+            @endif
+        </div>
+    </section>
+
+    <section class="family-invite" id="family-invite" aria-labelledby="family-invite-title">
+        <header class="panel-heading">
+            <span class="icon-tile icon-tile--mint"><x-icon name="user" /></span>
+            <div>
+                <h2 id="family-invite-title">{{ __('family.invite') }}</h2>
+                <p>{{ __('family.invite_hint') }}</p>
+            </div>
+        </header>
+        <form class="form-stack" method="POST" action="{{ route('family.invite') }}">
+            @csrf
+            <div class="form-field">
+                <label for="guardian-email">{{ __('family.email') }}</label>
+                <input type="email" id="guardian-email" name="email" required maxlength="255" dir="ltr"
+                       autocomplete="off" value="{{ old('email') }}">
+            </div>
+            <label class="consent-label">
+                <input type="checkbox" name="consent" value="1" required>
+                <span>{{ __('family.permission') }}</span>
+            </label>
+            <div><button class="button button-primary" type="submit">{{ __('family.send') }}</button></div>
+        </form>
+    </section>
+
+    <div class="family-connections">
+        <header>
+            <h2>{{ __('family.connections') }}</h2>
+            <p>{{ __('family.connections_intro') }}</p>
+        </header>
+        <div class="family-connections__grid">
+            <section aria-labelledby="family-outgoing-title">
+                <h3 id="family-outgoing-title">{{ __('family.guardians') }}</h3>
+                <p class="field-hint">{{ __('family.want_help_text') }}</p>
+                <ul class="family-connection-list">
+                    @forelse($outgoing as $link)
+                        <x-family-connection :link="$link" />
+                    @empty
+                        <li class="family-empty">{{ __('family.empty') }}</li>
+                    @endforelse
+                </ul>
+            </section>
+            <section id="family-incoming" aria-labelledby="family-incoming-title">
+                <h3 id="family-incoming-title">{{ __('family.incoming') }}</h3>
+                <p class="field-hint">{{ __('family.want_support_text') }}</p>
+                <ul class="family-connection-list">
+                    @forelse($incoming as $link)
+                        <x-family-connection :link="$link" incoming />
+                    @empty
+                        <li class="family-empty">{{ __('family.incoming_empty') }}</li>
+                    @endforelse
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
 @endsection

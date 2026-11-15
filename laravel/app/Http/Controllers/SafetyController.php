@@ -14,7 +14,7 @@ class SafetyController extends Controller
 {
     public function index() { return view('safety.index'); }
     public function settings() { return view('safety.settings'); }
-    public function caregiver() { return view('safety.caregiver'); }
+    public function caregiver() { return redirect()->route('safety.settings'); }
     public function voice() { return view('safety.voice'); }
     public function phone() { return view('safety.phone'); }
     public function report() { return view('safety.report'); }
@@ -22,21 +22,22 @@ class SafetyController extends Controller
 
     public function saveSettings(Request $request)
     {
+        if ($request->boolean('reset_font')) {
+            $request->user()->forceFill(['font_scale' => 100])->save();
+            return redirect()->route('safety.settings')->with('success', __('interface.audit.reading_saved'));
+        }
+
         $values = $request->validate([
             'font_scale' => 'required|integer|min:100|max:200',
             'simple_mode' => 'nullable|boolean',
             'auto_read' => 'nullable|boolean',
-            'caregiver' => 'nullable|boolean',
         ]);
-        $caregiver = $request->boolean('caregiver');
-        if ($caregiver) $request->validate(['setup_consent' => 'accepted']);
         $request->user()->forceFill([
-            'font_scale' => $caregiver ? 200 : $values['font_scale'],
-            'simple_mode' => $caregiver || $request->boolean('simple_mode'),
-            'auto_read' => $caregiver || $request->boolean('auto_read'),
-            'caregiver_complete' => $caregiver || $request->user()->caregiver_complete,
+            'font_scale' => $values['font_scale'],
+            'simple_mode' => $request->boolean('simple_mode'),
+            'auto_read' => $request->boolean('auto_read'),
         ])->save();
-        return back()->with('success', 'Reading preferences saved to your account.');
+        return back()->with('success', __('interface.audit.reading_saved'));
     }
 
     public function lookupPhone(Request $request, \App\Services\Scan\PhoneScan $scanner)
@@ -72,7 +73,7 @@ class SafetyController extends Controller
     {
         $values = $request->validate(['status' => 'required|in:approved,rejected,pending']);
         CommunityReport::findOrFail($report)->update($values);
-        return back()->with('success', 'Review status updated. Approval records a community report, not confirmed fraud.');
+        return back()->with('success', __('interface.audit.report_updated'));
     }
 
     public function game(Request $request)
@@ -102,15 +103,16 @@ class SafetyController extends Controller
             'user_id' => $request->user()->id, 'question_id' => $question['id'],
             'correct' => $correct, 'created_at' => now(), 'updated_at' => now(),
         ]);
-        return back()->with('lesson', ($correct ? 'Correct. ' : 'Review this one. ').$question['why']);
+        return back()->with('lesson', __($correct ? 'practice.correct' : 'practice.review').' '.$question['why']);
     }
 
     public function takedownDraft(Request $request)
     {
         $values = $request->validate(['target' => 'required|string|max:2000', 'reason' => 'required|string|min:10|max:2000']);
-        $draft = "SIMULATION ONLY — NOT SENT\n\nSubject: Request to review suspected phishing content\nTarget: "
-            .OutputSafety::defang($values['target'])."\nObserved concern: ".$values['reason']
-            ."\n\nPlease independently verify this report under your abuse policies. This draft does not establish maliciousness.";
+        $draft = __('interface.audit.draft', [
+            'target' => OutputSafety::defang($values['target']),
+            'reason' => $values['reason'],
+        ]);
         return view('safety.takedown', compact('draft'));
     }
 

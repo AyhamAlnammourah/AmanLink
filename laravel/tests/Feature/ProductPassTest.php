@@ -37,13 +37,34 @@ final class ProductPassTest extends TestCase {
   $this->actingAs($u)->get('/scan/sms')->assertRedirect('/message');$this->get('/message')->assertOk();
  }
  public function test_public_navigation_has_language_and_grouped_footer():void {
-  $this->get('/')->assertOk()->assertSee('footer-columns',false)->assertSee('nav-dropdown',false);
-  $this->post('/language',['locale'=>'ar'])->assertRedirect();$this->get('/')->assertSee('dir="rtl"',false)->assertSee('افحص الآن');
+  $html=$this->get('/')->assertOk()->getContent();$this->assertStringContainsString('<nav', $html);$this->assertStringContainsString('aria-label="'.__('product.menu').'"',$html);$this->assertStringContainsString('/css/app.css',$html);$this->assertStringNotContainsString(' style=',$html);$this->assertStringNotContainsString('/brand/mark.svg',$html);
+  $this->post('/language',['locale'=>'ar'])->assertRedirect();$this->get('/')->assertSee('dir="rtl"',false)->assertSee('سجّل الدخول للبدء');
  }
- public function test_design_tokens_and_home_hierarchy_are_consistent():void {
-  $html=$this->get('/')->assertOk()->getContent();$this->assertLessThan(strpos($html,'id="tools"'),strpos($html,'id="how-it-works"'));
-  $css=file_get_contents(public_path('css/app.css'));foreach(['--content:','--type-title:','--s8:','font-display:swap','prefers-reduced-motion',':focus-visible'] as $token)$this->assertStringContainsString($token,$css);
-  $this->assertStringNotContainsString('Georgia',$css);
+ public function test_home_is_a_login_gated_marketing_landing_with_shared_styles():void {
+  $html=$this->get('/')->assertOk()->getContent();$this->assertStringContainsString('id="home-title"',$html);
+  $this->assertStringContainsString('href="'.route('auth.google').'"',$html);
+  $this->assertStringNotContainsString('data-smart-entry',$html);$this->assertStringNotContainsString('/scan/link',$html);
+  $this->assertStringContainsString('id="home-tools-title"',$html);$this->assertStringContainsString('class="message-example"',$html);
+  foreach(['Live Specimen','Threats Analyzed','VRF-89412','Infrastructure Inspector: Active'] as $unsupportedClaim)$this->assertStringNotContainsString($unsupportedClaim,$html);
+  $this->assertStringContainsString('<!DOCTYPE html>',$html);$this->assertStringContainsString('name="viewport"',$html);$this->assertStringContainsString('name="description"',$html);
+  $this->assertStringNotContainsString('<style',$html);$this->assertStringNotContainsString(' style=',$html);$this->assertStringContainsString('/css/app.css',$html);
+  $this->assertFileExists(public_path('css/app.css'));
+ }
+ public function test_authenticated_scan_workspace_shows_all_seven_specialist_checks_including_rdap_whois():void {
+  $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);
+  $user=\App\Models\User::create(['name'=>'Scan workspace tester','email'=>'workspace-seven@example.test']);
+  $html=$this->actingAs($user)->get('/scan')->assertOk()->getContent();
+  $this->assertSame(7,substr_count($html,'data-scan-card'));
+  $this->assertStringContainsString('href="'.route('scan.domain').'"',$html);
+  $this->assertStringContainsString('Domain registration',$html);
+  $this->assertStringContainsString('RDAP, with WHOIS fallback where supported',$html);
+ }
+ public function test_raw_pages_keep_brand_text_and_bilingual_document_directions():void {
+  foreach(['/','/privacy','/accessibility','/about-the-project'] as $path) {
+   $response=$this->get($path)->assertOk();$response->assertSee('/css/app.css',false)->assertDontSee(' style=',false)->assertSee('AmanLink');
+  }
+  $this->get('/privacy?lang=en')->assertOk()->assertSee('<html lang="en" dir="ltr">',false);
+  $this->get('/privacy?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">',false);
  }
  public function test_team_publication_requires_admin_and_permission_and_hides_unpublished():void {
   $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('migrate',['--force'=>true]);$u=\App\Models\User::create(['name'=>'QA','email'=>'admin-content@example.test']);config(['amanlink.admin_email'=>$u->email]);$this->verifiedExportSession($u);$this->actingAs($u);

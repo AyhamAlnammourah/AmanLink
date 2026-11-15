@@ -12,6 +12,19 @@ final class DirectoryCatalog
         if (!empty($filters['country'])) $query->where('country',$filters['country']);
         return $query->orderBy('name_en')->paginate(15)->withQueryString();
     }
+
+    public function sourceUrls(Entity $entity): array
+    {
+        return collect([$entity->source_url])
+            ->concat($entity->domains->pluck('source_url'))
+            ->concat($entity->phones->pluck('source_url'))
+            ->concat($entity->channels->pluck('source_url'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function report(int $id,string $reason): void
     {
         Entity::published()->findOrFail($id);

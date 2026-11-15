@@ -62,6 +62,24 @@ class FileInspectionTest extends TestCase
             ->assertSee('فحص الملف غير حاسم')->assertSee('بلغت طلبات VirusTotal الحد المسموح.')->assertSee('30');
     }
 
+    public function test_normal_view_distinguishes_local_inspection_from_unavailable_reputation(): void
+    {
+        auth()->user()->forceFill(['experience_level' => 'normal'])->save();
+        Http::fake(['*' => Http::response(['scan_type' => 'file', 'threat_level' => 'use_caution',
+            'summary' => 'Provider unavailable.', 'indicators' => [],
+            'details' => ['inspection_status' => 'inconclusive', 'local_inspection_status' => 'ok',
+                'detected_mime' => 'image/png', 'file_size_bytes' => 68, 'sha256' => str_repeat('a', 64),
+                'reputation' => ['status' => 'inconclusive', 'reason' => 'not_configured']]])]);
+
+        $this->post('/scan/file', ['file' => UploadedFile::fake()->createWithContent('fixture.png', 'Inert test')])
+            ->assertOk()->assertSee('Local checks completed. Reputation is unavailable')
+            ->assertSee('Limited static checks completed')->assertSee('image/png')
+            ->assertSee('VirusTotal is not configured or enabled')
+            ->assertSee('What should I do now?')->assertSee('data-speech-toggle', false)
+            ->assertDontSee('data-fraud-advice open', false)
+            ->assertDontSee('Technical tools are available on the website only');
+    }
+
     public function test_upload_limit_rejected_before_engine_request(): void
     {
         $this->post('/scan/file', ['file' => UploadedFile::fake()->create('large.bin', 16385)])

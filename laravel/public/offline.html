@@ -1,1 +1,80 @@
-<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183e36"><title>AmanLink · Offline tools</title><link rel="stylesheet" href="/css/app.css"><script src="/js/vendor/jsQR.js" defer></script><script src="/js/offline.js" defer></script><link rel="stylesheet" href="/css/legal.css"></head><body><main class="main"><div class="scan-page"><span class="eyebrow">OFFLINE TOOLKIT</span><h1>A pause still helps.</h1><p>The server may be offline or unreachable. Account history and reputation checks are unavailable. Nothing is queued for upload.</p><section class="result-section"><h2>Read a QR image locally</h2><label for="offline-image">Choose one clear QR image, up to 5 MB.</label><input id="offline-image" type="file" accept="image/png,image/jpeg,image/webp"><canvas id="offline-canvas" hidden></canvas><pre id="offline-result" class="simulation-draft" role="status">No image selected. Images and decoded data stay in this tab.</pre></section><section class="result-section"><h2>What to do while offline</h2><ul><li>Do not share passwords or verification codes.</li><li>Use a known app or trusted phone number to verify an unexpected request.</li><li>Decoded QR content is not a safety verdict. No destination is visited or joined.</li></ul></section><a class="btn btn--primary" href="/">Try the connection again</a></div></main><!-- TODO-LEGAL-REVIEW: draft legal destinations need review. Available when reconnected. --><footer class="footer legal-footer"><nav class="legal-footer__links" aria-label="معلومات المنصة / Platform information"><a href="/privacy?lang=ar">الخصوصية / Privacy</a><a href="/terms?lang=ar">الشروط / Terms</a><a href="/about?lang=ar">عن المنصة / About</a><a href="/contact?lang=ar">تواصل / Contact</a><a href="/faq?lang=ar">الأسئلة الشائعة / FAQ</a><a href="/report-fraud?lang=ar">الإبلاغ / Report fraud</a><a href="/how-we-judge?lang=ar">كيف نقيّم / How we judge</a><a href="/accessibility?lang=ar">إتاحة الوصول / Accessibility</a><a href="/about-the-project?lang=ar">عن المشروع</a></nav></footer></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AmanLink · دون اتصال / Offline</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/vendor/jsQR.js" defer></script>
+  <script src="/js/offline.js" defer></script>
+</head>
+<body class="offline-page" data-page="offline">
+  <main class="offline-main">
+    <header>
+      <div><strong>AmanLink</strong><p>إرشادات دون اتصال · Guidance when you’re offline</p></div>
+      <span> دون اتصال · Offline</span>
+    </header>
+
+    <section aria-labelledby="offline-title">
+      <span>إرشادات دون اتصال · OFFLINE GUIDANCE</span>
+      <h1 id="offline-title">خذ لحظة. افحص ما يمكنك محلياً.</h1>
+      <p>الاتصال غير متاح؛ لذلك لا تظهر هنا نتائج سمعة أو سجل حسابك. لا نضع المحتوى في قائمة انتظار للإرسال.</p>
+      <div lang="en" dir="ltr">
+        <h2>Take a moment. Check what you can locally.</h2>
+        <p>The connection is unavailable, so reputation checks and account history are not shown. Nothing is queued for upload.</p>
+      </div>
+    </section>
+
+    <div>
+      <section aria-labelledby="offline-qr-title">
+        <span>01 / قراءة محلية · LOCAL READING</span>
+        <h2 id="offline-qr-title">اقرأ صورة رمز QR</h2>
+        <p>اختر صورة واضحة لا يتجاوز حجمها 5 ميغابايت.</p>
+        <label for="offline-image">اختر صورة · Choose an image</label>
+        <input id="offline-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="offline-file-note">
+        <canvas id="offline-canvas" hidden></canvas>
+        <pre id="offline-result" role="status" aria-live="polite">لم تُختر صورة. تبقى الصورة والبيانات المقروءة في علامة التبويب هذه.
+No image selected. The image and decoded data stay in this tab.</pre>
+        <p id="offline-file-note">قراءة الرمز لا تعني أن وجهته آمنة؛ لن نفتح الوجهة أو نزورها.</p>
+        <p lang="en" dir="ltr">Reading the code does not establish that its destination is safe. The destination is not opened or visited.</p>
+      </section>
+
+      <section aria-labelledby="offline-guide-title">
+        <span>02 / إرشادات عملية · PRACTICAL GUIDANCE</span>
+        <h2 id="offline-guide-title">إلى أن يعود الاتصال</h2>
+        <ul>
+          <li>لا تشارك كلمات المرور أو رموز التحقق.</li>
+          <li>تحقق من الطلب عبر تطبيق تعرفه أو رقم موثوق لديك.</li>
+          <li>اعتبر المعلومات المقروءة من QR محتوى غير متحقق منه.</li>
+        </ul>
+        <div lang="en" dir="ltr">
+          <h2>Until you reconnect</h2>
+          <ul>
+            <li>Do not share passwords or verification codes.</li>
+            <li>Verify requests using an app you already trust or a known phone number.</li>
+            <li>Treat decoded QR content as unverified.</li>
+          </ul>
+        </div>
+        <a href="/">جرّب الاتصال مجدداً · Try the connection again <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>جامعة الزرقاء · Zarqa University</span>
+    <nav aria-label="روابط المنصة / Platform links">
+      <a href="/privacy?lang=ar">الخصوصية · Privacy</a>
+      <a href="/terms?lang=ar">الشروط · Terms</a>
+      <a href="/about?lang=ar">عن أمان لينك · About AmanLink</a>
+      <a href="/contact?lang=ar">تواصل معنا · Contact</a>
+      <a href="/faq?lang=ar">الأسئلة الشائعة · FAQ</a>
+      <a href="/about-the-project?lang=ar">عن المشروع · About the project</a>
+      <a href="/how-we-judge?lang=ar">منهجية التقييم · How we assess</a>
+      <a href="/accessibility?lang=ar">إمكانية الوصول · Accessibility</a>
+      <a href="/report-fraud?lang=ar">الإبلاغ · Report fraud</a>
+    </nav>
+  </footer>
+</body>
+</html>

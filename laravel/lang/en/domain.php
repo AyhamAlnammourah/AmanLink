@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Domain registration lookup',
-    'description' => 'Retrieve public RDAP registration metadata. Registration age and privacy do not prove that a domain is safe or malicious.',
+    'description' => 'See the registrar, registration dates and domain status when the public registry provides them through RDAP. Registration data alone cannot establish whether the website is safe.',
     'domain' => 'Domain to look up',
     'submit' => 'Look up registration',
     'back' => 'Back to scan types',

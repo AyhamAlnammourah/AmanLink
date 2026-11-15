@@ -1,6 +1,6 @@
 /* Only public shell assets. Never cache authenticated HTML, APIs, results, or POSTs. */
-const VERSION = 'amanlink-public-shell-security-3';
-const PUBLIC = ['/offline.html', '/css/app.css', '/css/legal.css', '/js/offline.js', '/js/vendor/jsQR.js', '/favicon.svg', '/manifest.webmanifest', '/icons/amanlink-192.png', '/icons/amanlink-512.png'];
+const VERSION = 'amanlink-public-shell-2026-11-15-light';
+const PUBLIC = ['/offline.html', '/css/app.css', '/js/offline.js', '/js/vendor/jsQR.js', '/manifest.webmanifest'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(PUBLIC))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('amanlink-public-shell-') && key !== VERSION).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {

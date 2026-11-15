@@ -9,7 +9,7 @@ final class UniversalPresentation {
         $presentation=app(ScanPresentation::class)->make($out['result'],$expert);
         foreach($parts as $index=>$part)if($part['view']['verdict_available']&&$part['view']['verdict']===$out['result']['threat_level']){
             $presentation['action']=$part['view']['recommended_action'][app()->getLocale()];
-            $primaryAdvice=app(\App\Services\Web\FraudAdvice::class)->forResult($out['parts'][$index]['result']);$presentation['fraud_advice']['steps']=$primaryAdvice['steps'];break;
+            $primaryAdvice=app(\App\Services\Web\FraudAdvice::class)->forResult($out['parts'][$index]['result']);if ($presentation['fraud_advice']) $presentation['fraud_advice']['steps']=$primaryAdvice['steps'];break;
         }
         return ['presentation'=>$presentation,'parts'=>$parts,'detection'=>app(Detector::class)->display($out['detection'],$expert),
             'expert'=>$expert,'technical'=>$expert?json_encode(TechnicalResponse::redact($out['result']),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE):null];

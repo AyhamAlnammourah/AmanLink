@@ -23,7 +23,7 @@ def lookup_policy(from_domain, resolver=None):
         resolver.lifetime = 5
         state, records = _txt(resolver, from_domain)
         spf = [record for record in records if re.match(r'^v=spf1(?:\s|$)', record, re.I)]
-        result = {'basis': 'verified_by_us', 'spf': {'status': state if state != 'ok' else ('present' if len(spf) == 1 else 'invalid' if spf else 'absent'),
+        result = {'basis': 'local_analysis', 'spf': {'status': state if state != 'ok' else ('present' if len(spf) == 1 else 'invalid' if spf else 'absent'),
                   'present': bool(spf), 'domain': from_domain}, 'dmarc': {}}
         target = from_domain
         state, records = _txt(resolver, '_dmarc.' + target)
@@ -57,4 +57,4 @@ def lookup_policy(from_domain, resolver=None):
         result['dmarc'] = info
         return result
     except (ImportError, OSError):
-        return {'basis': 'verified_by_us', 'spf': {'status': 'unavailable'}, 'dmarc': {'status': 'unavailable'}}
+        return {'basis': 'local_analysis', 'spf': {'status': 'unavailable'}, 'dmarc': {'status': 'unavailable'}}

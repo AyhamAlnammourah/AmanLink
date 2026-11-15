@@ -20,15 +20,25 @@ class MasterFeaturesTest extends TestCase
     private function member(string $email='member@example.com'):User {$u=User::create(['name'=>'Test Member','email'=>$email,'provider'=>'google','provider_id'=>$email]);$u->forceFill(['email_verified_at'=>now()])->save();return $u->refresh();}
     public function test_safety_pages_render_and_preferences_are_account_scoped():void {
         $u=$this->member();$other=$this->member('other@example.com');$this->actingAs($u);
-        foreach(['/safety','/safety/settings','/safety/caregiver','/safety/voice','/safety/phone','/safety/learn','/safety/takedown','/privacy/image','/scan/qr'] as $path)$this->get($path)->assertOk();
+        foreach(['/safety','/safety/settings','/safety/voice','/safety/phone','/safety/learn','/safety/takedown','/privacy/image','/scan/qr'] as $path)$this->get($path)->assertOk();
         $this->put('/safety/settings',['font_scale'=>150,'simple_mode'=>1])->assertRedirect();$this->assertSame(150,$u->refresh()->font_scale);$this->assertSame(100,$other->refresh()->font_scale);
-        $this->put('/safety/settings',['font_scale'=>200,'caregiver'=>1])->assertSessionHasErrors('setup_consent');
-        $this->put('/safety/settings',['font_scale'=>200,'caregiver'=>1,'setup_consent'=>1])->assertRedirect();$this->assertTrue($u->refresh()->simple_mode);$this->assertTrue($u->auto_read);$this->assertSame(200,$u->font_scale);
+        $this->get('/safety/caregiver')->assertRedirect('/safety/settings');
+        $this->get('/safety')->assertDontSee('Caregiver setup');
+        $this->put('/safety/settings', ['font_scale' => 200, 'caregiver' => 1, 'setup_consent' => 1])->assertRedirect();
+        $this->assertFalse($u->refresh()->auto_read);
+        $this->assertFalse($u->simple_mode);
+        $this->assertSame(200, $u->font_scale);
+        $this->get('/safety/settings')->assertOk()->assertSee('data-font-scale="100"', false)->assertSee('Reset text to 100%');
+        $u->forceFill(['simple_mode' => true, 'auto_read' => true])->save();
+        $this->put('/safety/settings', ['reset_font' => 1])->assertRedirect('/safety/settings');
+        $this->assertSame(100, $u->refresh()->font_scale);
+        $this->assertTrue($u->simple_mode);
+        $this->assertTrue($u->auto_read);
     }
     public function test_reports_are_anonymous_encrypted_pending_and_admin_reviewed():void {
         $description='Synthetic suspicious caller request, without personal information.';
         $this->post('/report',['category'=>'phone','target'=>'+1 (202) 555-0123','description'=>$description,'consent'=>1])->assertRedirect();
-        $report=CommunityReport::firstOrFail();$this->assertSame('pending',$report->status);$this->assertSame('+12025550123',$report->target);
+        $report=CommunityReport::firstOrFail();$this->assertSame('pending',$report->status);$this->assertSame('phone',$report->category);$this->assertSame('',$report->target);
         $this->assertStringNotContainsString($description,DB::table('community_reports')->value('description'));$this->assertArrayNotHasKey('user_id',$report->getAttributes());
         $user=$this->member();$this->actingAs($user)->get('/admin/reports')->assertForbidden();$this->put('/admin/reports/'.$report->id,['status'=>'approved'])->assertForbidden();
         config(['amanlink.admin_email'=>$user->email]);$this->get('/admin/reports')->assertOk();$this->put('/admin/reports/'.$report->id,['status'=>'approved'])->assertRedirect();$this->assertSame('approved',$report->refresh()->status);

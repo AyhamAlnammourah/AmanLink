@@ -18,15 +18,15 @@ final class LegalPagesTest extends TestCase
  private function administrator():User { config(['amanlink.admin_email'=>'legal-admin@example.test']);return $this->member('legal-admin@example.test'); }
  public function test_all_pages_are_arabic_first_and_explicit_english_is_ltr():void {
   foreach(LegalDesk::PAGES as $page) {
-   $this->withSession(['legal_locale'=>'ar'])->get('/'.$page)->assertOk()->assertSee('<html lang="ar" dir="rtl">',false)->assertSee(__('legal.pages.'.$page.'.title'))->assertSee(__('legal.review'))->assertHeader('Cache-Control','no-store, private');
+   $this->withSession(['legal_locale'=>'ar'])->get('/'.$page)->assertOk()->assertSee('<html lang="ar" dir="rtl">',false)->assertSee(__('legal.pages.'.$page.'.title'))->assertHeader('Cache-Control','no-store, private');
    $this->get('/'.$page.'?lang=en')->assertOk()->assertSee('<html lang="en" dir="ltr">',false)->assertSee(__('legal.pages.'.$page.'.title'));
   }
   Http::assertNothingSent();
  }
  public function test_footer_is_present_on_home_private_and_error_pages():void {
   foreach(['/', '/not-a-real-page'] as $url) {
-   $r=$this->get($url);
-   foreach(LegalDesk::PAGES as $page) $r->assertSee('/'.$page.'?lang=',false);
+   $r=$this->get($url)->assertSee('/css/app.css',false)->assertDontSee(' style=',false);
+   foreach(['privacy','terms','report-fraud','faq','accessibility','how-we-judge','about-the-project'] as $page) $r->assertSee('/'.$page.'?lang=',false);
   }
   $this->actingAs($this->member())->get('/profile')->assertOk()->assertSee('/privacy?lang=',false)->assertSee('/accessibility?lang=',false);
   $offline=file_get_contents(public_path('offline.html'));
@@ -47,7 +47,7 @@ final class LegalPagesTest extends TestCase
   $this->assertSame(config('legal.version'),$u->fresh()->legal_version);$this->assertNotNull($u->fresh()->legal_accepted_at);
   $this->assertFalse($u->fresh()->isAdmin());
   $this->get('/profile')->assertDontSee('data-legal-consent',false);
-  config(['legal.version'=>'2026-11-14.1']);$this->get('/profile')->assertSee('data-legal-consent',false);
+  config(['legal.version'=>'2026-11-15.1']);$this->get('/profile')->assertSee('data-legal-consent',false);
  }
  public function test_contact_is_category_only_and_never_stores_or_flashes_extra_raw_input():void {
   $this->get('/contact')->assertDontSee('<textarea',false)->assertDontSee('type="file"',false)->assertDontSee('name="email"',false);

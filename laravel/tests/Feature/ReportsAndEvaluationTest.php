@@ -67,6 +67,53 @@ class ReportsAndEvaluationTest extends TestCase
         $this->assertSame(1, ScanCase::count());
     }
 
+    public function test_link_case_snapshots_and_exports_store_metadata_without_raw_urls(): void
+    {
+        $user = $this->member();
+        $rawUrl = 'https://login.example.test/account?session=private-marker-7fd123';
+        $result = [
+            'scan_type' => 'link',
+            'threat_level' => 'use_caution',
+            'summary' => 'Review the destination before continuing.',
+            'indicators' => [[
+                'signal' => 'shortener',
+                'label' => 'Shortened URL',
+                'detail' => 'The submitted link uses a shortener.',
+                'severity' => 'use_caution',
+                'source' => 'Local lexical rule',
+                'observed' => ['service' => 'short.example'],
+            ]],
+            'details' => [
+                'url' => $rawUrl,
+                'original_url' => $rawUrl,
+                'host' => 'login.example.test',
+                'nested' => ['original_url' => $rawUrl],
+            ],
+        ];
+
+        $payload = CaseReports::capture($result, $user->id);
+        $capture = json_decode(Crypt::decryptString($payload), true, 64, JSON_THROW_ON_ERROR);
+        $snapshotJson = json_encode($capture['snapshot'], JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString($rawUrl, $snapshotJson);
+        $this->assertArrayNotHasKey('url', $capture['snapshot']['details']);
+        $this->assertArrayNotHasKey('original_url', $capture['snapshot']['details']);
+        $this->assertArrayNotHasKey('original_url', $capture['snapshot']['details']['nested']);
+
+        $this->actingAs($user)->post('/cases', [
+            'case_payload' => $payload,
+            'title' => 'Metadata only link case',
+            'consent' => 1,
+        ])->assertRedirect();
+
+        $case = ScanCase::firstOrFail();
+        $this->assertStringNotContainsString($rawUrl, json_encode($case->snapshot, JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString($rawUrl, DB::table('scan_cases')->value('snapshot'));
+        $this->verifiedExportSession($user);
+        $report = $this->get('/cases/'.$case->id.'/download')->assertOk()->streamedContent();
+        $this->assertStringNotContainsString($rawUrl, $report);
+        $this->assertStringNotContainsString('private-marker-7fd123', $report);
+    }
+
     public function test_other_users_cannot_access_replay_compare_download_or_delete_cases(): void
     {
         $user = $this->member();
@@ -115,7 +162,7 @@ class ReportsAndEvaluationTest extends TestCase
         $user = $this->member();
         $first = $this->saveCase($user, $before);
         $second = $this->saveCase($user, $after);
-        $this->get('/cases/'.$second->id.'?compare='.$first->id)->assertOk()->assertSee('Compare evidence')->assertDontSee('Changed finding');
+        $this->get('/cases/'.$second->id.'?compare='.$first->id)->assertOk()->assertSee('Compare saved findings')->assertDontSee('Changed finding');
     }
 
     public function test_evaluation_is_admin_only_and_invalid_csv_is_rejected_locally(): void

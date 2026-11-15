@@ -11,7 +11,7 @@ final class RedirectAnalysisTest extends TestCase
 {
     protected function setUp():void { parent::setUp();$this->app->make(Kernel::class)->call('migrate',['--force'=>true]);Http::preventStrayRequests(); }
     private function user():User { return User::create(['name'=>'Synthetic redirect tester','email'=>'redirect@example.test']); }
-    private function report():array {return ['status'=>'complete','reason'=>'observed','hops'=>[['url'=>'https://example.com/?token=PRIVATE_TOKEN&x=%3Cscript%3Ealert(1)%3C/script%3E','http_status'=>200,'registered_domain'=>'example.com']],'final_registered_domain'=>'example.com','body_bytes_read'=>0,'raw_body'=>'PRIVATE_BODY'];}
+    private function report():array {return ['status'=>'complete','reason'=>'observed','hops'=>[['url'=>'https://example.com/?token=PRIVATE_TOKEN&x=%3Cscript%3Ealert(1)%3C/script%3E','http_status'=>200,'registered_domain'=>'example.com','technology_hints'=>[['technology'=>'nginx','source_header'=>'server']]]],'final_registered_domain'=>'example.com','body_bytes_read'=>0,'raw_body'=>'PRIVATE_BODY'];}
 
     public function test_auth_consent_and_validation_never_dispatch_or_flash_raw_inputs():void
     {
@@ -27,7 +27,7 @@ final class RedirectAnalysisTest extends TestCase
         $user=$this->user();
         Http::fake(function($r){$this->assertSame(1,ConsentLog::where('consent_type','lookup.redirects')->count());return Http::response($this->report());});
         $response=$this->actingAs($user)->post('/scan/redirects',['url'=>'https://example.com/PRIVATE_INPUT','consent'=>1]);
-        $response->assertOk()->assertHeader('Cache-Control','no-store, private')->assertSee('example.com')->assertDontSee('PRIVATE_TOKEN')->assertDontSee('PRIVATE_BODY')->assertDontSee('feedback_payload')->assertDontSee('case_payload');
+        $response->assertOk()->assertHeader('Cache-Control','no-store, private')->assertSee('example.com')->assertSee('Nginx')->assertSee('Server header')->assertSee('Unverified technology hints')->assertDontSee('PRIVATE_TOKEN')->assertDontSee('PRIVATE_BODY')->assertDontSee('feedback_payload')->assertDontSee('case_payload');
         $this->assertStringNotContainsString('href="https://example.com',$response->getContent());
         Http::assertSent(fn($r)=>str_ends_with($r->url(),'/extract/redirects')&&$r['user_consent']===true&&$r['url']==='https://example.com/PRIVATE_INPUT');
         foreach([ScanResult::class,ScanCase::class,ScanFeedback::class] as $model)$this->assertSame(0,$model::count());
@@ -49,6 +49,19 @@ final class RedirectAnalysisTest extends TestCase
         $u=$this->user();$data=$this->report();$data['body_bytes_read']=100000;
         Http::fake(['*'=>Http::response($data)]);
         $this->actingAs($u)->post('/scan/redirects',['url'=>'https://example.com','consent'=>1])->assertStatus(503);
+    }
+
+    public function test_technology_hints_must_use_allowlisted_ids_and_matching_header_names():void
+    {
+        $u=$this->user();$data=$this->report();
+        $sequence=Http::sequence();
+        $data['hops'][0]['technology_hints']=[['technology'=>'unknown_product','source_header'=>'server']];
+        $sequence->push($data);
+        $this->actingAs($u)->post('/scan/redirects',['url'=>'https://example.com','consent'=>1])->assertStatus(503);
+        $data['hops'][0]['technology_hints']=[['technology'=>'nginx','source_header'=>'x-powered-by']];
+        $sequence->push($data);
+        Http::fake(['*'=>$sequence]);
+        $this->post('/scan/redirects',['url'=>'https://example.com','consent'=>1])->assertStatus(503);
     }
 
     public function test_receipt_failure_prevents_network_and_suspended_accounts_are_blocked():void

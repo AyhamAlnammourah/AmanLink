@@ -8,8 +8,30 @@ from core.email_dns import lookup_policy
 from core.link_scanner import scan_link
 from core.models import ThreatLevel, build_response
 
-REPORTED = 'reported_by_receiving_server'
-VERIFIED = 'verified_by_us'
+REPORTED = 'header_claim'
+VERIFIED = 'local_analysis'
+
+
+def authentication_assessment(header_status):
+    header_explanations = {
+        'present_untrusted': {
+            'en': 'Authentication-Results values are claims in the uploaded file. Their receiving-server origin is not authenticated and the claims may have been edited.',
+            'ar': 'قيم Authentication-Results ادعاءات داخل الملف المرفوع. لم نثبت صدورها عن الخادم المستقبِل وقد تكون عُدّلت.'},
+        'absent': {
+            'en': 'The uploaded file has no Authentication-Results header. This does not establish whether delivery-time SPF, DKIM, or DMARC checks existed.',
+            'ar': 'لا تحتوي الرسالة المرفوعة على ترويسة Authentication-Results. لا يثبت ذلك وجود فحوص SPF أو DKIM أو DMARC وقت التسليم أو غيابها.'},
+        'not_assessed': {
+            'en': 'The message could not be parsed well enough to assess authentication headers.',
+            'ar': 'تعذّر تحليل الرسالة بما يكفي لتقييم ترويسات المصادقة.'},
+    }
+    return {
+        'header_claims': {'status': header_status, 'explanation': header_explanations[header_status]},
+        'cryptographic_verification': {
+            'status': 'not_performed',
+            'explanation': {
+                'en': 'Cryptographic DKIM signature verification and receiving-server authentication are not performed. Optional DNS checks inspect current SPF/DMARC policy only; they do not verify this message or its delivery-time results.',
+                'ar': 'لا نجري تحققًا تشفيريًا من توقيع DKIM ولا نوثّق الخادم المستقبِل. تفحص استعلامات DNS الاختيارية سياسة SPF وDMARC الحالية فقط؛ ولا تتحقق من هذه الرسالة أو نتائج وقت تسليمها.'}},
+    }
 
 LINK_EXPLANATIONS_AR = {
     'Empty Input': 'الرابط المستخرج فارغ ولا يمكن تحليله.',
@@ -82,7 +104,8 @@ def scan_email(eml_bytes: bytes, dns_consent: bool = False, resolver=None) -> di
             'en': 'The email structure could not be interpreted; no authentication conclusion is available.',
             'ar': 'تعذّر تفسير بنية البريد؛ لا يتوفر استنتاج بشأن المصادقة.'},
             'source': 'Python email parser / local rules', 'basis': VERIFIED, 'severity': 'use_caution'}],
-            {'analysis_status': 'inconclusive', 'email_metadata': {'analysis_status': 'inconclusive'}})
+            {'analysis_status': 'inconclusive', 'email_metadata': {'analysis_status': 'inconclusive'},
+             'authentication_assessment': authentication_assessment('not_assessed')})
 
 
 def _scan_email(eml_bytes: bytes, dns_consent: bool = False, resolver=None) -> dict:
@@ -99,7 +122,8 @@ def _scan_email(eml_bytes: bytes, dns_consent: bool = False, resolver=None) -> d
     except (ValueError, TypeError, RecursionError):
         add('unreadable_email', 'The email could not be parsed; no authentication conclusion is available.',
             'تعذّر تحليل البريد؛ لا يتوفر استنتاج بشأن المصادقة.', 'use_caution')
-        return _response(evidence, {'analysis_status': 'inconclusive', 'email_metadata': {'analysis_status': 'inconclusive'}})
+        return _response(evidence, {'analysis_status': 'inconclusive', 'email_metadata': {'analysis_status': 'inconclusive'},
+                                    'authentication_assessment': authentication_assessment('not_assessed')})
 
     sender = mailbox(msg.get('From', ''))
     reply = mailbox(msg.get('Reply-To', ''))
@@ -206,9 +230,12 @@ def _scan_email(eml_bytes: bytes, dns_consent: bool = False, resolver=None) -> d
         and row['aligned_pass_relaxed'] is not None for row in auth) else 'inconclusive'
     if dns_consent is True and any(dns[k]['status'] in ('unavailable', 'invalid') for k in ('spf', 'dmarc')):
         status = 'inconclusive'
+    assessment = authentication_assessment('present_untrusted' if auth else 'absent')
     metadata = {'analysis_status': status, 'authentication_results_count': len(auth),
                 'received_count': len(msg.get_all('Received', [])), 'links_analyzed': len(analyzed),
                 'links_found': links_found, 'dns_requested': dns_consent is True,
+                'header_claims_status': assessment['header_claims']['status'],
+                'cryptographic_verification_status': assessment['cryptographic_verification']['status'],
                 'spf_dns_status': dns['spf']['status'], 'dmarc_dns_status': dns['dmarc']['status']}
     details = {'analysis_status': status, 'email_metadata': metadata, 'sender': sender, 'reply_to_mailbox': reply,
                'return_path_mailbox': path, 'message_id': str(msg.get('Message-ID', '')),
@@ -216,7 +243,7 @@ def _scan_email(eml_bytes: bytes, dns_consent: bool = False, resolver=None) -> d
                'authentication_results': auth, 'authentication_results_raw': [str(v) for v in msg.get_all('Authentication-Results', [])],
                'dkim_signing_domains': signatures, 'dns': dns, 'links': analyzed,
                'external_apis_used': ['dns_txt'] if dns_consent is True and from_domain else [],
-               'trust_boundary': 'unverified_uploaded_headers'}
+               'trust_boundary': 'unverified_uploaded_headers', 'authentication_assessment': assessment}
     return _response(evidence, details)
 
 

@@ -24,6 +24,7 @@ class EngineClient
             }
         }
         $request = Http::acceptJson()->connectTimeout(5)->withOptions($options)->withHeaders([
+            'X-Request-ID' => request()->attributes->get('request_id', ''),
             'X-Engine-Secret' => config('services.engine_secret'),
             'X-Provider-Config' => base64_encode(json_encode((object) $overrides, JSON_THROW_ON_ERROR)),
             'X-Official-Entities' => base64_encode(json_encode(app(OfficialEntities::class)->snapshot(), JSON_THROW_ON_ERROR)),

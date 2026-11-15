@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'signature_limit' => 'No supported file signature matched these bytes.',
+    'coverage_title' => 'What the file inspection covered',
+    'local_title' => 'Local inspection',
+    'coverage_summary' => 'The file’s bytes were inspected within the limits below. Review the available findings before opening it.',
+    'local_hash' => 'SHA-256 calculated from :bytes bytes.',
+    'local_format' => 'Recognized content type: :mime',
+    'reputation_inconclusive_title' => 'Local checks completed. Reputation is unavailable',
+    'reputation_unavailable' => 'No reputation result is available.',
     'title' => 'Static file inspection',
     'description' => 'Inspect signatures, file capabilities and bounded ZIP/PDF/Office structures without executing the file. Only SHA-256 is sent to VirusTotal if you consent.',
     'upload' => 'Upload file (maximum 16 MiB)',

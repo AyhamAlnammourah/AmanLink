@@ -61,12 +61,43 @@ class PhaseTwoTest extends TestCase
         $this->assertStringNotContainsString('PRIVATE SUMMARY', json_encode($notification->data));
         $this->assertStringNotContainsString('warning.example', json_encode($notification->data));
         $this->get('/family')->assertOk()->assertSee('Safety alerts')->assertHeader('Cache-Control', 'no-store, private');
-        $this->get('/family/alerts')->assertJsonPath('unread', 1);
+        $this->get('/family/alerts')->assertJsonPath('unread', 1)
+            ->assertJsonPath('latest.0.id', $notification->id)
+            ->assertJsonPath('latest.0.member', $parent->name)
+            ->assertJsonPath('latest.0.check', 'Link')
+            ->assertJsonPath('latest.0.unread', true)
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertDontSee('PRIVATE SUMMARY')->assertDontSee('warning.example');
+        $this->get('/family/alerts?summary=1')->assertExactJson([
+            'unread' => 1, 'has_older' => false,
+            'latest' => [['id' => $notification->id, 'unread' => true]],
+        ]);
         $this->post('/family/alerts/read')->assertRedirect();
         $this->get('/family/alerts')->assertJsonPath('unread', 0);
         $this->delete('/family/'.$link->id)->assertRedirect();
         $this->scan($parent);
         $this->assertSame(1, $guardian->notifications()->count());
+    }
+
+    public function test_family_alerts_are_localized_and_ordered_with_the_inbox_first(): void
+    {
+        $parent = $this->member('parent@example.com');
+        $guardian = $this->member('guardian@example.com');
+        FamilyLink::create(['user_id' => $parent->id, 'guardian_id' => $guardian->id,
+            'guardian_email' => $guardian->email, 'status' => 'active', 'expires_at' => now()->addDay()]);
+        foreach (range(1, 21) as $index) $this->scan($parent);
+        $this->actingAs($guardian)->withSession(['web_locale' => 'ar']);
+        $this->get('/family')->assertOk()->assertSeeInOrder([
+            'id="family-alerts"', 'id="family-invite"', 'id="family-incoming"',
+        ], false)->assertSee('data-family-bell', false)->assertSee('التنبيهات الأقدم');
+        $page = $this->get('/family/alerts')->assertOk()
+            ->assertJsonPath('latest.0.check', 'رابط')->assertJsonPath('unread', 21)
+            ->assertJsonPath('has_older', true)->assertJsonCount(20, 'latest');
+        $this->assertCount(20, array_unique(array_column($page->json('latest'), 'id')));
+        $this->get('/family?page=2')->assertOk()->assertSee('data-family-alert-id', false)
+            ->assertDontSee('data-family-template', false);
+        $guardian->forceFill(['is_suspended' => true])->save();
+        $this->get('/family/alerts')->assertForbidden();
     }
 
     public function test_wrong_expired_and_unverified_recipients_cannot_accept_or_read_alerts(): void

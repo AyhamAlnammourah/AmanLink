@@ -1,7 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {speakAdvice} from '../../public/js/fraud-speech.mjs';
+import {bindSpeech, speakAdvice} from '../../public/js/fraud-speech.mjs';
 const messages={unavailable:'unavailable',ready:'reading',error:'stopped'};
+test('one control changes to stop only during playback and ignores stale speech events', () => {
+    const utterances = [];
+    const synth = {
+        cancel() {},
+        getVoices: () => [{ lang: 'en-US', localService: true }],
+        speak: utterance => utterances.push(utterance),
+    };
+    const button = {
+        textContent: 'Listen',
+        dataset: { speechStopLabel: 'Stop playback', speechPlaying: 'Listening', speechUnavailable: 'Unavailable', speechError: 'Could not play' },
+        addEventListener(event, callback) { this.click = callback; },
+    };
+    const status = { textContent: '' };
+    bindSpeech(button, status, () => 'Review the result', 'en', synth, class {});
+    button.click();
+    assert.equal(button.textContent, 'Stop playback');
+    assert.equal(status.textContent, 'Listening');
+    button.click();
+    assert.equal(button.textContent, 'Listen');
+    button.click();
+    utterances[0].onerror();
+    assert.equal(button.textContent, 'Stop playback');
+    utterances[1].onend();
+    assert.equal(button.textContent, 'Listen');
+    assert.equal(status.textContent, '');
+});
 test('Arabic advice selects a local Arabic voice and never records input',()=>{
  let spoken; const local={lang:'ar-JO',localService:true};
  const synth={getVoices:()=>[{lang:'ar-SA',localService:false},local],cancel(){},speak(value){spoken=value;}};

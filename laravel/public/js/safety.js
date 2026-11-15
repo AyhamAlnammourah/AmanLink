@@ -18,28 +18,18 @@
         return 'Non-web QR: analyze to review typed fields safely / QR غير ويب: حلّله لمراجعة الحقول بأمان';
     };
     document.addEventListener('DOMContentLoaded', () => {
+        const labels = JSON.parse(document.body.dataset.uiMessages || '{}').audit || {};
         const slider = document.querySelector('[data-font-slider]');
-        slider?.addEventListener('input', () => {
-            const size = Math.max(100, Math.min(200, Number(slider.value)));
-            document.body.style.setProperty('--font-factor', String(size / 100));
-            document.body.classList.toggle('font-scaled', size > 100);
-            document.body.classList.toggle('large-text', size >= 150);
-            document.querySelector('[data-font-output]').textContent = `${size}%`;
-        });
-        const flow = document.querySelector('[data-caregiver-flow]');
-        if (flow) {
-            const steps = [...flow.querySelectorAll('[data-care-step]')];
-            let current = 0;
-            flow.querySelector('[data-care-controls]').hidden = false;
-            const render = () => {
-                steps.forEach((step, index) => { step.hidden = index !== current; });
-                flow.querySelector('[data-care-back]').disabled = current === 0;
-                flow.querySelector('[data-care-next]').hidden = current === steps.length - 1;
-                flow.querySelector('[data-care-progress]').textContent = `Step ${current + 1} of ${steps.length}`;
+        if (slider) {
+            const output = document.querySelector('[data-font-output]');
+            const preview = document.querySelector('[data-font-preview]');
+            const resizePreview = () => {
+                const percent = `${slider.value}%`;
+                output.textContent = percent;
+                preview.style.fontSize = (Number(slider.value) / (Number(document.body.dataset.fontScale) || 100) * 100) + '%';
             };
-            flow.querySelector('[data-care-next]').addEventListener('click', () => { current = Math.min(steps.length - 1, current + 1); render(); });
-            flow.querySelector('[data-care-back]').addEventListener('click', () => { current = Math.max(0, current - 1); render(); });
-            render();
+            slider.addEventListener('input', resizePreview);
+            resizePreview();
         }
         document.querySelectorAll('[data-incident]').forEach(input => input.addEventListener('change', () => {
             const advice = input.closest('[data-incident-checklist]').querySelector(`[data-advice="${input.dataset.incident}"]`);
@@ -68,38 +58,26 @@
                     const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
                     if (!['http:', 'https:'].includes(candidate.protocol) || !candidate.hostname.includes('.')) throw new Error();
                     normalized = candidate.href;
-                    feedback.textContent = `Address syntax parsed. ${raw.includes('://') ? 'Check the actual destination before proceeding.' : 'HTTPS is suggested; missing a protocol is not a phishing signal.'}`;
+                    feedback.textContent = raw.includes('://') ? labels.format_ready : labels.format_suggested;
                     correction.hidden = normalized === raw;
-                } catch (_) { feedback.textContent = 'This address looks incomplete. Check spelling, spaces, and the domain.'; url.setCustomValidity('Enter a complete domain or HTTP(S) URL.'); }
+                } catch (_) { feedback.textContent = labels.format_failed; url.setCustomValidity(labels.format_failed); }
             };
             url.addEventListener('input', inspect);
             correction.addEventListener('click', () => { url.value = normalized; inspect(); });
         }
-        const speak = (text, codes = false) => {
-            if (!('speechSynthesis' in window)) { alert('Read-aloud is unavailable in this browser.'); return; }
-            let safe = text.slice(0, 6000).replace(/[0-9٠-٩]{3,}/g, value => codes ? value.split('').join(' ') : ' [code hidden] ');
-            const utterance = new SpeechSynthesisUtterance(safe);
-            utterance.lang = /[\u0600-\u06ff]/.test(safe) ? 'ar-SA' : 'en-US';
-            speechSynthesis.cancel(); speechSynthesis.speak(utterance);
-        };
-        const summary = () => document.querySelector('[data-result-summary]')?.textContent || document.querySelector('.workspace-header p')?.textContent || '';
-        document.querySelector('[data-read-result]')?.addEventListener('click', () => speak(summary()));
-        document.querySelector('[data-read-message]')?.addEventListener('click', () => speak(document.querySelector('.message-transcript')?.textContent || '', document.querySelector('[data-read-codes]')?.checked));
-        document.querySelectorAll('[data-speech-stop]').forEach(button => button.addEventListener('click', () => window.speechSynthesis?.cancel()));
-        if (document.body.dataset.autoRead === '1' && document.querySelector('[data-read-result]')) speak(summary());
         const voice = document.querySelector('[data-voice-start]');
         if (voice) {
             const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             const status = document.querySelector('[data-voice-status]');
             let recognition;
             voice.addEventListener('click', () => {
-                if (!Recognition) { status.textContent = 'Speech recognition is unavailable here. Type into the review box instead.'; return; }
-                if (!document.querySelector('[data-voice-consent]').checked) { status.textContent = 'Review the speech-service consent first.'; return; }
+                if (!Recognition) { status.textContent = labels.voice_unavailable; return; }
+                if (!document.querySelector('[data-voice-consent]').checked) { status.textContent = labels.voice_consent; return; }
                 recognition?.abort(); recognition = new Recognition(); recognition.lang = document.querySelector('#voice-language').value; recognition.interimResults = false;
-                recognition.onresult = event => { const field = document.querySelector('#voice-text'); field.value = (field.value + ' ' + event.results[0][0].transcript).trim().slice(0, 10000); status.textContent = 'Review and correct the text before analyzing.'; };
-                recognition.onerror = () => { voice.disabled = false; status.textContent = 'Recognition stopped or permission was unavailable. You can type instead.'; };
+                recognition.onresult = event => { const field = document.querySelector('#voice-text'); field.value = (field.value + ' ' + event.results[0][0].transcript).trim().slice(0, 10000); status.textContent = labels.voice_review; };
+                recognition.onerror = () => { voice.disabled = false; status.textContent = labels.voice_error; };
                 recognition.onend = () => { voice.disabled = false; };
-                try { recognition.start(); voice.disabled = true; status.textContent = 'Listening…'; } catch (_) { voice.disabled = false; status.textContent = 'Could not start the microphone. Try typed input.'; }
+                try { recognition.start(); voice.disabled = true; status.textContent = labels.voice_listening; } catch (_) { voice.disabled = false; status.textContent = labels.voice_start_error; }
             });
             document.querySelector('[data-voice-stop]').addEventListener('click', () => { recognition?.stop(); voice.disabled = false; });
             window.addEventListener('pagehide', () => recognition?.abort());

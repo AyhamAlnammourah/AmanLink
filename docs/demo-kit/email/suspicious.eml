@@ -1,0 +1,13 @@
+From: "support@example.com" <sender@example.org>
+To: Student <student@example.net>
+Subject: URGENT: account suspended
+Reply-To: collector@example.net
+Authentication-Results: mx.example.net; spf=fail smtp.mailfrom=example.org;
+ dkim=fail header.d=example.org; dmarc=fail header.from=example.org
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Synthetic demonstration only. Your account will be suspended today. Provide y=
+our one-time password (OTP) now. Review: https://google.com@attacker.example.=
+org/login/verify

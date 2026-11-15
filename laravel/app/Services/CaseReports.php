@@ -12,6 +12,7 @@ class CaseReports
         if (($result['scan_type'] ?? '') === 'qr') $result = QrPrivacy::snapshot($result);
         if (in_array($result['scan_type'] ?? '', ['sms', 'message'], true)) $result = MessagePrivacy::snapshot($result);
         if (($result['scan_type'] ?? '') === 'breach') $result = BreachPrivacy::snapshot($result);
+        if (($result['scan_type'] ?? '') === 'link') $result = self::withoutRawUrls($result);
         $snapshot = TechnicalResponse::redact(($result['scan_type'] ?? '') === 'email'
             ? EmailScanPrivacy::snapshot($result) : $result);
         if (strlen(json_encode($snapshot, JSON_INVALID_UTF8_SUBSTITUTE)) > 200000) return null;
@@ -48,5 +49,17 @@ class CaseReports
             'added_providers' => array_values(array_diff($providers($after), $providers($before))),
             'removed_providers' => array_values(array_diff($providers($before), $providers($after))),
             'evidence_changed' => self::digest(['details' => $before['details'] ?? []]) !== self::digest(['details' => $after['details'] ?? []])];
+    }
+
+    private static function withoutRawUrls(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (in_array(strtolower((string) $key), ['url', 'original_url'], true)) {
+                unset($value[$key]);
+            } elseif (is_array($item)) {
+                $value[$key] = self::withoutRawUrls($item);
+            }
+        }
+        return $value;
     }
 }

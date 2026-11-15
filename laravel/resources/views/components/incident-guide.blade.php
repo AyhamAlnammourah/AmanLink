@@ -8,6 +8,6 @@ $steps = match($type) {
     default => ['Close the page and do not enter passwords, card details, or verification codes.', 'Open the organization’s official app or a known bookmark to verify the request.', 'If you already entered credentials, change them from a trusted device and enable two-factor authentication. Contact your bank if you shared payment details.'],
 };
 @endphp
-<section class="result-section incident-guide"><span class="eyebrow">ماذا أفعل الآن؟</span><h2>Your next safe steps</h2><ol>@foreach($steps as $step)<li>{{ $step }}</li>@endforeach</ol><p class="field-hint">A red result is a warning, not proof of compromise. These steps help reduce risk.</p><a href="{{ route('family.index') }}">Ask someone you trust · Family Circle →</a></section>
+<section><span>{{ __('What should I do now?') }}</span><h2>{{ __('Your next safe steps') }}</h2><ol>@foreach($steps as $step)<li>{{ $step }}</li>@endforeach</ol><p>{{ __('A red result is a warning, not proof of compromise. These steps help reduce risk.') }}</p><a href="{{ route('family.index') }}">{{ __('Ask someone you trust · Family Circle →') }}</a></section>
 <x-incident-checklist />
 @endif

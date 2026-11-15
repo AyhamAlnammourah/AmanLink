@@ -5,21 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\ScanResult;
 use App\Models\ServiceCredential;
 use App\Models\User;
-use App\Services\EngineClient;
+use App\Services\EngineDiagnostics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
-    public function index(EngineClient $engine)
+    public function index(EngineDiagnostics $engine)
     {
-        $diagnostic=app(\App\Services\EngineDiagnostics::class)->inspect();
-        $engineStatus=$diagnostic['connected']?$diagnostic:null;
+        $diagnostic = $engine->inspect();
         return view('admin.index', [
             'engineDiagnostic'=>$diagnostic,
             'intelligence' => $this->cachedIntelligence(),
             'users' => User::orderByDesc('id')->paginate(15),
-            'credentials' => ServiceCredential::all()->keyBy('provider'), 'engineStatus' => $engineStatus,
+            'providers' => $this->providerCards($diagnostic),
             'stats' => [
                 'users' => User::count(), 'scans' => ScanResult::count(),
                 'threats' => ScanResult::where('threat_level', 'potential_threat')->count(),
@@ -27,6 +26,28 @@ class AdminController extends Controller
             ],
             'events' => DB::table('admin_events')->orderByDesc('id')->limit(12)->get(),
         ]);
+    }
+
+    private function providerCards(array $diagnostic): array
+    {
+        $credentials = ServiceCredential::all()->keyBy('provider');
+        $cards = [];
+        foreach (config('amanlink.providers') as $provider => $definition) {
+            $credential = $credentials->get($provider);
+            $enabled = $credential?->enabled ?? true;
+            $present = $credential?->secret ? true : ($diagnostic['providers'][$definition['setting']] ?? null);
+            $cards[$provider] = [
+                'label' => $definition['label'],
+                'enabled' => $enabled,
+                'state' => match (true) {
+                    !$enabled => 'disabled',
+                    $present === true => 'configured',
+                    $present === false => 'missing',
+                    default => 'unknown',
+                },
+            ];
+        }
+        return $cards;
     }
 
     public function intelligence()
@@ -46,12 +67,12 @@ class AdminController extends Controller
         $validator=\Illuminate\Support\Facades\Validator::make($request->only(['scan_credits','daily_scan_limit','is_suspended']),['scan_credits'=>'required|integer|min:0|max:1000000','daily_scan_limit'=>'required|integer|min:0|max:10000','is_suspended'=>'nullable|boolean']);
         $request->replace([]);$request->query->replace([]);$values=$validator->validate();
         $values['is_suspended'] = (bool)($values['is_suspended']??false);
-        if ($user->isAdmin() && $values['is_suspended']) return back()->with('error', 'The configured administrator cannot be suspended here.');
+        if ($user->isAdmin() && $values['is_suspended']) return back()->with('error', __('The configured administrator cannot be suspended here.'));
         DB::transaction(function () use ($user, $values, $request) {
             $user->forceFill($values)->save();
             $this->audit($request, 'user.limits_updated', (string) $user->id, $values);
         });
-        return back()->with('success', 'Account limits updated.');
+        return back()->with('success', __('Account limits updated.'));
     }
 
     public function updateProvider(Request $request, string $provider)
@@ -68,11 +89,12 @@ class AdminController extends Controller
             $credential->save();
             $this->audit($request, 'provider.updated', $provider, ['enabled' => $credential->enabled, 'key_replaced' => $replaced]);
         });
-        return back()->with('success', 'Provider settings saved. They apply to the next scan; keys are never displayed.');
+        return back()->with('success', __('Provider settings saved. They apply to the next scan; keys are never displayed.'));
     }
 
     private function audit(Request $request, string $action, string $target, array $metadata): void
     {
         DB::table('admin_events')->insert(['actor_id' => $request->user()->id, 'action' => $action, 'target' => $target, 'metadata' => json_encode($metadata, JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Services\SecurityAudit::class)->record($action, 'notice', ['target_type' => $action === 'provider.updated' ? 'provider' : 'user'] + $metadata, $request->user()->id);
     }
 }

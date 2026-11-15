@@ -206,6 +206,9 @@ composer install
 # Copy environment file
 cp .env.example .env
 
+# Replace ENGINE_API_SECRET in both laravel/.env and engine/.env with the same
+# fresh random secret before scanning. The example placeholder intentionally fails closed.
+
 # Generate application key
 php artisan key:generate
 
@@ -223,6 +226,7 @@ php artisan serve --host=127.0.0.1 --port=8080
 > **Ports:** FastAPI engine → `8000`, Laravel app → `8080`.
 > Open the web app at **http://localhost:8080**. The server may bind to `127.0.0.1`, but use the same browser hostname as the OAuth callback so session cookies survive sign-in.
 > `APP_URL` and all OAuth redirect URIs in `.env` must use **8080**.
+> The shared engine secret must be a fresh value configured identically in both `.env` files. Keep the files private; the `.env.example` files contain only placeholders.
 
 ### Step 3: Configure OAuth (Optional)
 
@@ -449,7 +453,7 @@ Fresh results offer optional metadata feedback. A second unchecked consent plus 
 
 ## Optional safe redirect observations
 
-Signed-in users can open `/scan/redirects`, or follow the link from the link scanner. Explicit consent authorizes HTTP/HTTPS destination requests; no cookies/authentication/referer, no rendering/execution, and no raw URL/result storage. A disposable isolated worker follows at most five redirects within five seconds, pins validated public IPs at each hop and verifies TLS. Only headers are read (zero body bytes, below the 64-KiB ceiling). Results show each observed response and final PSL-registered domain when established; partial/blocked/failed checks remain inconclusive and are not safety verdicts. Consent receipts contain no URL. No credit/history/case entry is created. See [design, assumptions and tests](docs/REDIRECT_ANALYSIS_DESIGN.md). Existing owner-managed engine credential setup is still required; no secret was modified.
+Signed-in users can open `/scan/redirects`, or follow the link from the link scanner. Explicit consent authorizes HTTP/HTTPS destination requests and inspection of `Server`/`X-Powered-By` headers; no cookies/authentication/referer, no rendering/execution, and no raw URL/result storage. A disposable isolated worker follows at most five redirects within five seconds, pins validated public IPs at each hop and verifies TLS. Only headers are read (zero body bytes, below the 64-KiB ceiling). Results show each observed response, final PSL-registered domain when established, and small allowlisted version-free technology hints. Header hints are unverified self-reports, not a technology inventory, vulnerability finding or safety verdict. Partial/blocked/failed checks remain inconclusive. Consent receipts contain no URL. No credit/history/case entry is created. See [redirect design](docs/REDIRECT_ANALYSIS_DESIGN.md) and [technology-hint basis and limits](docs/TECHNOLOGY_HINTS_DESIGN.md). Existing owner-managed engine credential setup is still required; no secret was modified.
 
 ## Mobile API v1
 

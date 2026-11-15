@@ -31,7 +31,7 @@ class OfficialDirectoryTest extends TestCase
         $this->assertSame('verified',$entity->refresh()->status);
         $this->get('/directory?q=Fixture&type=bank&country=JO')->assertOk()->assertSee('Fixture Organization')->assertSee('Last verified')->assertDontSee($admin->email);
         $this->get('/directory?type=telecom')->assertOk()->assertDontSee('Fixture Organization');
-        $this->get('/directory?lang=ar')->assertOk()->assertSee('دليل جهات الاتصال الرسمية')->assertSee('dir="rtl"',false);
+        $this->get('/directory?lang=ar')->assertOk()->assertSee('دليل الجهات الرسمية')->assertSee('dir="rtl"',false);
         $this->get('/admin/directory/'.$entity->id)->assertOk();
         app(DirectoryRecords::class)->saveChild($entity,'phones',['number'=>'+96265550123','purpose'=>'support','source_url'=>'https://fixture.example.org/contact']);
         $this->assertSame('needs_review',$entity->refresh()->status);$this->assertSame([],app(OfficialEntities::class)->snapshot()['entities']);

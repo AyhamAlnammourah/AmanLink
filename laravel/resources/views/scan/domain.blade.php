@@ -3,30 +3,23 @@
 @section('title', __('domain.title'))
 
 @section('content')
-<div class="scan-page" lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-    <a href="/scan" class="back-link">{{ __('domain.back') }}</a>
-    <div class="scan-page__header">
-        <div class="scan-page__icon"><x-icon name="globe" /></div>
+<div class="interface-page scan-shell">
+    <header class="interface-heading">
+        <a class="text-link tool-back" href="{{ route('scan.index') }}"><x-icon name="arrow" class="dir-arrow pagination-back" /> {{ __('interface.checks.workspace') }}</a>
         <h1>{{ __('domain.title') }}</h1>
         <p>{{ __('domain.description') }}</p>
-    </div>
+    </header>
 
-    <form method="POST" action="/scan/domain" class="scan-form">
+    <form class="scan-form" method="POST" action="/scan/domain">
         @csrf
-        <div class="form-group">
+        <div>
             <label for="domain">{{ __('domain.domain') }}</label>
-            <input type="text" id="domain" name="domain" value="{{ old('domain') }}" maxlength="255" spellcheck="false" autocapitalize="none" placeholder="example.com" required autofocus>
+            <input type="text" id="domain" name="domain" value="{{ old('domain') }}" maxlength="255" spellcheck="false" autocapitalize="none" dir="ltr" lang="en" class="ltr-data" placeholder="example.com" required autofocus>
         </div>
 
-        <p class="info-note">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
-            </svg>
-            {{ __('domain.consent') }}
-        </p>
-
-        <button type="submit" class="btn btn--primary btn--lg btn--block">{{ __('domain.submit') }}</button>
+        <p class="field-hint">{{ __('domain.consent') }}</p>
+        <button class="button button-primary" type="submit">{{ __('domain.submit') }}</button>
     </form>
-    <p class="scan-help"><x-icon name="lock" /> {{ __('domain.history_notice') }}</p>
+    <p> {{ __('domain.history_notice') }}</p>
 </div>
 @endsection

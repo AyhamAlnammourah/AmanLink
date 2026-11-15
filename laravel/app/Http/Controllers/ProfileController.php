@@ -20,18 +20,25 @@ class ProfileController extends Controller
             'level' => ['nullable', Rule::in(self::LEVELS)],
             'from' => 'nullable|date_format:Y-m-d',
             'to' => $toRules,
+            'q' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(['newest', 'oldest'])],
         ]);
     }
 
     private function history(Request $request, array $filters)
     {
         $timezone = config('amanlink.quota_timezone', 'Asia/Amman');
+        $direction = ($filters['sort'] ?? null) === 'oldest' ? 'asc' : 'desc';
+        $term = $filters['q'] ?? '';
+        $literal = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
+
         return $request->user()->scanResults()
+            ->when($term !== '', fn ($query) => $query->whereRaw("summary LIKE ? ESCAPE '!'", ['%'.$literal.'%']))
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('scan_type', $type))
             ->when($filters['level'] ?? null, fn ($query, $level) => $query->where('threat_level', $level))
             ->when($filters['from'] ?? null, fn ($query, $date) => $query->where('created_at', '>=', \Carbon\Carbon::parse($date, $timezone)->startOfDay()->utc()))
             ->when($filters['to'] ?? null, fn ($query, $date) => $query->where('created_at', '<', \Carbon\Carbon::parse($date, $timezone)->addDay()->startOfDay()->utc()))
-            ->orderByDesc('created_at')->orderByDesc('id');
+            ->orderBy('created_at', $direction)->orderBy('id', $direction);
     }
 
     public function index(Request $request, UsageSummary $usage)

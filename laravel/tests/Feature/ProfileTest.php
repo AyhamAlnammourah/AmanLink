@@ -78,6 +78,25 @@ class ProfileTest extends TestCase
         $this->assertStringNotContainsString('WRONG', $content);
     }
 
+    public function test_history_search_matches_literal_summary_and_can_sort_oldest_first(): void
+    {
+        $user = $this->member();
+        $user->forceFill(['experience_level' => 'expert'])->save();
+        $first = $this->scan($user, '%_ filtered oldest', 'link', 'no_warning', '2026-11-04 12:00:00');
+        $second = $this->scan($user, '%_ filtered newest', 'link', 'no_warning', '2026-11-05 12:00:00');
+        $this->scan($user, 'XY filtered wildcard');
+        $this->scan($this->member('other@example.com'), '%_ other account');
+        $query = '?q=%25_&sort=oldest';
+        $this->actingAs($user)->get('/profile'.$query)->assertOk()
+            ->assertSeeInOrder(['%_ filtered oldest', '%_ filtered newest'])
+            ->assertDontSee('XY filtered wildcard')->assertDontSee('%_ other account');
+        $this->verifiedExportSession($user);
+        $rows = explode("\n", trim($this->get('/profile/history.csv'.$query)->assertOk()->streamedContent()));
+        $this->assertCount(3, $rows);
+        $this->assertSame((string) $first->id, str_getcsv($rows[1], ',', '"', '')[0]);
+        $this->assertSame((string) $second->id, str_getcsv($rows[2], ',', '"', '')[0]);
+    }
+
     public function test_end_date_without_start_date_is_valid_and_uses_amman_boundary(): void
     {
         $user = $this->member();
@@ -97,9 +116,9 @@ class ProfileTest extends TestCase
         $this->scan($user, 'PREVIOUS LOCAL DAY', 'link', 'no_warning', $local->subSecond()->utc()->toDateTimeString());
         $this->actingAs($user)->get('/profile?from=2021-01-15&to=2021-01-15')
             ->assertOk()->assertSee('AMMAN MIDNIGHT')->assertDontSee('PREVIOUS LOCAL DAY')
-            ->assertSee($local->format('M j, Y · H:i'));
+            ->assertSee($local->format('Y-m-d H:i'));
         $this->get('/profile/scans/' . $scan->id)->assertOk()
-            ->assertSee($local->format('M j, Y · H:i'))->assertSee('Asia/Amman');
+            ->assertSee($local->format('Y-m-d H:i'))->assertSee('Asia/Amman');
         $this->verifiedExportSession($user);
         $csv = $this->get('/profile/history.csv?from=2021-01-15&to=2021-01-15')->assertOk()->streamedContent();
         $this->assertStringContainsString('Scanned at (Asia/Amman)', $csv);

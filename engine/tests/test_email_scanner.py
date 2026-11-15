@@ -37,12 +37,18 @@ class EmailScannerTest(unittest.TestCase):
         self.assertTrue(auth['aligned_pass_relaxed'])
         self.assertTrue(auth['aligned_pass_strict'])  # DKIM aligns exactly.
         self.assertFalse(auth['trusted'])
+        assessment = details['authentication_assessment']
+        self.assertEqual('present_untrusted', assessment['header_claims']['status'])
+        self.assertIn('not authenticated', assessment['header_claims']['explanation']['en'])
+        self.assertIn('لم نثبت صدورها', assessment['header_claims']['explanation']['ar'])
+        self.assertEqual('not_performed', assessment['cryptographic_verification']['status'])
+        self.assertIn('not performed', assessment['cryptographic_verification']['explanation']['en'])
         self.assertEqual('not_requested', details['dns']['spf']['status'])
         self.assertEqual(1, len(details['links']))
         for item in result['evidence']:
             self.assertTrue(item['explanation']['ar'])
             self.assertTrue(item['explanation']['en'])
-            self.assertIn(item['basis'], ('verified_by_us', 'reported_by_receiving_server'))
+            self.assertIn(item['basis'], ('local_analysis', 'header_claim'))
             self.assertTrue(item['source'])
 
     def test_spf_pass_for_unaligned_domain_is_not_dmarc_pass(self):
@@ -71,6 +77,8 @@ class EmailScannerTest(unittest.TestCase):
         result = scan_email(b'From: user@example.com\r\n\r\nHello')
         self.assertEqual('inconclusive', result['lookup_status'])
         self.assertEqual([], result['details']['authentication_results'])
+        self.assertEqual('absent', result['details']['authentication_assessment']['header_claims']['status'])
+        self.assertEqual('not_performed', result['details']['authentication_assessment']['cryptographic_verification']['status'])
         self.assertNotIn('DMARC: Not Found', json.dumps(result))
         self.assertEqual('not_requested', result['details']['dns']['dmarc']['status'])
 

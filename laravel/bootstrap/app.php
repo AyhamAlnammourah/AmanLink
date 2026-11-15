@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prepend(\App\Http\Middleware\RequestCorrelation::class);
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,\App\Http\Middleware\MobileApi::class);
         $middleware->web(append: [\App\Http\Middleware\PreventSensitiveCaching::class, \App\Http\Middleware\ApplyWebLanguage::class, \App\Http\Middleware\ApplyPublicContent::class]);
@@ -39,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(fn($request,$error)=>$request->is('api/v1','api/v1/*')||$request->expectsJson());
         $exceptions->report(function (\Throwable $error) {
-            \Illuminate\Support\Facades\Log::warning('Application failure',['exception'=>get_class($error)]);
+            app(\App\Services\SecurityAudit::class)->record('application.failure', 'warning', ['exception_class' => get_class($error)]);
             return false; // Never let default reports serialize SQL bindings, request data or exception text.
         });
         $exceptions->respond(function ($response, $error, $request) {
@@ -53,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             if (!in_array($status, [400,401,403,404,413,419,422,429,500,502,503])) return \App\Http\Middleware\SecurityHeaders::apply($request,$response);
             $reference = strtolower(\Illuminate\Support\Str::random(12));
-            \Illuminate\Support\Facades\Log::notice('Request error reference', ['reference' => $reference, 'status' => $status, 'exception' => get_class($error)]);
+            app(\App\Services\SecurityAudit::class)->record('request.error_reference', 'notice', ['http_status' => $status, 'exception_class' => get_class($error)]);
             $retryAfter = max(1, (int) ($response->headers->get('Retry-After') ?? 45));
             return \App\Http\Middleware\SecurityHeaders::apply($request,response()->view('errors.friendly', compact('status', 'reference', 'retryAfter'), $status,
                 ['Cache-Control' => 'no-store, private'] + ($status === 429 ? ['Retry-After' => $retryAfter] : [])));

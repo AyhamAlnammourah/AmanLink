@@ -25,7 +25,7 @@ function harness({auth=true,clipboard={},language='en',advice=false}={}){
  const permissions=Object.fromEntries(['providers','dns','breach','registration'].map(name=>{const area=new Element();area.input=new Element('input');area.querySelector=()=>area.input;return [name,area];}));
  const checkboxes=[nodes.confirm,...Object.values(permissions).map(p=>p.input)],buttons=[nodes.run,nodes.remove,nodes.reset,nodes.paste,nodes.detect];
  const radios=()=>nodes.options.children.map(label=>label.children[0]);
- const labels={detecting:'Detecting',scanning:'Scanning',detected:'Detected :type, scan :scanner',error:'Unavailable',clipboard:'Use keyboard paste',login:'Sign in first',invalid:'Invalid input',confidence:'Confidence',confidence_note:'Routing only',confidence_values:{high:'High',medium:'Medium',low:'Low'},scanners:{message:'Message check',link:'Link check',breach:'Exposure check',file:'File check',qr:'Picture code',combined:'Combined',domain:'Registration',email:'Email check'},coverage:'Limited coverage',ambiguous:'Choose an interpretation',choose:'Choose',expert:'Detection evidence',again:'Start again'};
+ const labels={detecting:'Detecting',scanning:'Scanning',detected:'Detected :type, scan :scanner',error:'Unavailable',clipboard_hint:'Use keyboard paste',login:'Sign in first',invalid:'Invalid input',confidence:'Confidence',confidence_note:'Routing only',confidence_values:{high:'High',medium:'Medium',low:'Low'},scanners:{message:'Message check',link:'Link check',breach:'Exposure check',file:'File check',qr:'Picture code',combined:'Combined',domain:'Registration',email:'Email check'},coverage:'Limited coverage',ambiguous:'Choose an interpretation',choose:'Choose',expert:'Detection evidence',again:'Start again'};
  if(advice)labels.advice={banner_title:'Never share secrets',banner:'Do not share OTP or passwords',now:'Next steps',lost_title:'Money lost?',bank_first:'Call your bank first',report_second:'Then report',find_bank:'Find official bank',bank_empty:'Use a known number',reporting:'Reporting',reporting_empty:'No verified channel',psd_unavailable:'Channel unavailable',read:'Read advice',stop:'Stop reading',speech_unavailable:'Speech unavailable',speech_url:'/js/fraud-speech.mjs',directory_url:'/directory?type=bank'};
  root.dataset={labels:JSON.stringify(labels),auth:auth?'1':'0',detectUrl:'/scan/auto/detect',runUrl:'/scan/auto'};
  root.querySelector=selector=>{
@@ -72,9 +72,13 @@ test('guest input stays local; missing coverage is visible and pagehide clears e
  const guest=harness({auth:false});guest.text.value='Private draft';await guest.form.emit('submit');assert.equal(guest.calls.length,0);assert.equal(guest.status.textContent,'Sign in first');
  const h=harness();h.text.value='Private draft';h.responses.push({...detected(),coverage_limited:true});await h.form.emit('submit');assert.equal(h.nodes.note.textContent,'Limited coverage');h.windowEvents.pagehide();assert.equal(h.text.value,'');
 });
-test('combined results retain bank-secret warnings, actionable advice and safe speech fallback',async()=>{
+test('combined caution results stay readable and keep response steps in a closed disclosure',async()=>{
  const h=harness({advice:true});h.text.value='Harmless fixture';h.responses.push(detected());await h.form.emit('submit');h.nodes.confirm.checked=true;
- const response=result();response.presentation.fraud_advice={show_banner:true,steps:['Keep the file closed'],reporting:[],psd_available:false};h.responses.push(response);await h.form.emit('submit');
+ const response=result();response.presentation.tone='use_caution';response.presentation.fraud_advice={show_banner:true,steps:['Keep the file closed'],reporting:[],psd_available:false};h.responses.push(response);await h.form.emit('submit');
  assert.ok(h.root.textContent.includes('Never share secrets'));assert.ok(h.root.textContent.includes('Call your bank first'));assert.ok(h.root.textContent.includes('No verified channel'));
- const read=allNodes(h.root).find(n=>n.tag==='button'&&n.textContent==='Read advice');await read.emit('click');assert.ok(h.root.textContent.includes('Speech unavailable'));assert.equal(h.calls.length,2);
+ const guide=allNodes(h.root).find(n=>n.tag==='details'&&n.dataset.fraudAdvice==='');
+ assert.equal(guide.open,false);
+ assert.ok(allNodes(h.root).find(n=>n.tag==='h2').focused);
+ assert.doesNotMatch(h.root.textContent,/account is not frozen|Safe •/i);
+ assert.equal(h.calls.length,2);
 });

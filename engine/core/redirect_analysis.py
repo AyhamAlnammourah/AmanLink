@@ -22,6 +22,29 @@ DEADLINE = 5
 HEADER_LIMIT = 16 * 1024
 _slots = threading.BoundedSemaphore(4)
 _extract = TLDExtract(suffix_list_urls=(), cache_dir=None)
+TECHNOLOGY_SIGNATURES = {
+    'server': (
+        ('apache_http_server', re.compile(r'\bapache(?:/|\b)', re.I)),
+        ('caddy', re.compile(r'\bcaddy(?:/|\b)', re.I)),
+        ('cloudflare', re.compile(r'\bcloudflare\b', re.I)),
+        ('envoy', re.compile(r'\benvoy(?:/|\b)', re.I)),
+        ('gunicorn', re.compile(r'\bgunicorn(?:/|\b)', re.I)),
+        ('iis', re.compile(r'\bmicrosoft-iis(?:/|\b)', re.I)),
+        ('kestrel', re.compile(r'\bkestrel(?:/|\b)', re.I)),
+        ('litespeed', re.compile(r'\blitespeed(?:/|\b)', re.I)),
+        ('nginx', re.compile(r'\bnginx(?:/|\b)', re.I)),
+        ('openresty', re.compile(r'\bopenresty(?:/|\b)', re.I)),
+    ),
+    'x-powered-by': (
+        ('asp_net', re.compile(r'\basp\.net\b', re.I)),
+        ('express', re.compile(r'\bexpress\b', re.I)),
+        ('next_js', re.compile(r'\bnext\.js\b', re.I)),
+        ('php', re.compile(r'\bphp(?:/|\b)', re.I)),
+        ('phusion_passenger', re.compile(r'\bphusion passenger\b', re.I)),
+    ),
+}
+TECHNOLOGY_HEADER = {technology: header for header, signatures in TECHNOLOGY_SIGNATURES.items()
+                     for technology, _ in signatures}
 
 
 class StopLookup(Exception):
@@ -111,7 +134,16 @@ def fetch_headers(url, deadline):
             if not 100 <= response.status <= 599:
                 raise StopLookup('unsupported_response')
             locations = response.headers.get_all('Location', [])
-            return response.status, locations
+            technology_hints = []
+            for header, signatures in TECHNOLOGY_SIGNATURES.items():
+                for value in response.headers.get_all(header.title(), [])[:4]:
+                    if not isinstance(value, str) or len(value) > 512:
+                        continue
+                    for technology, pattern in signatures:
+                        if pattern.search(value):
+                            technology_hints.append({'technology': technology, 'source_header': header})
+            technology_hints = list({(item['technology'], item['source_header']): item for item in technology_hints}.values())
+            return response.status, locations, technology_hints
         finally:
             response.close()  # Do not call read(), even for zero-length or redirect bodies.
     finally:
@@ -132,10 +164,22 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic):
             if str(current) in seen:
                 raise StopLookup('loop')
             seen.add(str(current))
-            status, locations = fetch(current, deadline)
+            response = fetch(current, deadline)
+            # Keep injected/legacy two-field readers usable; they simply have no
+            # technology metadata. The production header reader returns three.
+            if not isinstance(response, (tuple, list)) or len(response) not in (2, 3):
+                raise StopLookup('unsupported_response')
+            status, locations = response[:2]
+            technology_hints = response[2] if len(response) == 3 else []
+            if not isinstance(technology_hints, list) or len(technology_hints) > 10:
+                raise StopLookup('unsupported_response')
+            technology_hints = [item for item in technology_hints if isinstance(item, dict)
+                and item.get('technology') in TECHNOLOGY_HEADER
+                and TECHNOLOGY_HEADER[item['technology']] == item.get('source_header')]
             if clock() >= deadline:
                 raise StopLookup('timeout')
-            out['hops'].append({'url': display_url(current), 'http_status': status, 'registered_domain': registered_domain(current.host)})
+            out['hops'].append({'url': display_url(current), 'http_status': status,
+                'registered_domain': registered_domain(current.host), 'technology_hints': technology_hints})
             if status == 429:
                 raise StopLookup('rate_limited')
             if status not in (301, 302, 303, 307, 308):

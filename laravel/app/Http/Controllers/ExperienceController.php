@@ -8,7 +8,11 @@ final class ExperienceController extends Controller
     {
         $v = $request->validate(['locale' => 'required|in:ar,en'], ['locale.*' => __('experience.invalid_language')]);
         $request->session()->put('web_locale', $v['locale']);
-        return back();
+        $previous = url()->previous();
+        if (!$previous || str_contains($previous, '/alerts') || str_contains($previous, '/detect') || str_contains($previous, '/language')) {
+            return redirect()->route('home');
+        }
+        return redirect()->to($previous);
     }
 
     public function update(Request $request, ExperiencePreferences $preferences)

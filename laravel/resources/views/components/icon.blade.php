@@ -1,5 +1,5 @@
 @props(['name' => 'shield'])
-<svg {{ $attributes->merge(['class' => 'icon']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg {{ $attributes->merge(['class' => 'icon']) }} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @switch($name)
         @case('user') <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/> @break
         @case('link') <path d="M10 13a5 5 0 007 .2l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7-.2l-3 3a5 5 0 007 7l2-2"/> @break
@@ -8,7 +8,13 @@
         @case('qr') <rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h3v3h-6v-3M21 15v.01"/> @break
         @case('globe') <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/> @break
         @case('mail') <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/> @break
+        @case('bell') <path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/> @break
+        @case('chevron-down') <path d="m6 9 6 6 6-6"/> @break
+        @case('close') <path d="m6 6 12 12M18 6 6 18"/> @break
         @case('arrow') <path d="M5 12h14M13 6l6 6-6 6"/> @break
+        @case('external') <path d="M14 4h6v6m0-6-9 9m7-1v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/> @break
+        @case('copy') <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/> @break
+        @case('upload') <path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/> @break
         @case('check') <path d="M5 12l4 4L19 6"/> @break
         @case('lock') <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/> @break
         @case('search') <circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/> @break

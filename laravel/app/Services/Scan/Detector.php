@@ -3,7 +3,7 @@ namespace App\Services\Scan;
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\{Crypt,Log};
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 
 final class Detector {
@@ -75,7 +75,7 @@ final class Detector {
         $evidence=array_map(fn($s)=>$this->finding($s,'Local content/signature/structure routing checks'),array_unique($signals));
         $detection=new DetectionResult($type,$confidence,$evidence,$alternatives,$scanner);
         $capture=['user_id'=>$actor->id,'policy_version'=>config('legal.version'),'expires_at'=>now()->addMinutes(10)->timestamp,'fingerprint'=>$this->fingerprint($text,$file),'detection'=>$detection->toArray(),'material'=>$material,'requires_choice'=>$choice];
-        Log::info('Universal detection',['type'=>$type,'scanner'=>$scanner,'confidence'=>$confidence,'alternative_count'=>count($alternatives)]);
+        app(\App\Services\SecurityAudit::class)->record('input.detected', 'info', ['scan_type' => $type, 'count' => count($alternatives)], auth()->id());
         return ['detection'=>$detection,'auto_receipt'=>Crypt::encryptString(json_encode($capture,JSON_THROW_ON_ERROR)),'requires_choice'=>$choice,'coverage_limited'=>$material['coverage_limited']];
     }
     public function restore(string $receipt,string $text,?UploadedFile $file,User $actor):array {

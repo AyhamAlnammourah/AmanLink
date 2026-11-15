@@ -1,8 +1,86 @@
-document.querySelectorAll('[data-call-wizard]').forEach(form=>{
- const steps=[...form.querySelectorAll('[data-call-step]')],next=form.querySelector('[data-call-next]'),back=form.querySelector('[data-call-back]'),submit=form.querySelector('[data-call-submit]'),status=form.querySelector('[data-call-status]');let index=0;
- function show(focus=false){steps.forEach((s,i)=>{s.hidden=i!==index;s.querySelectorAll('[required]').forEach(c=>c.disabled=i!==index);});back.hidden=index===0;next.hidden=index===steps.length-1;submit.hidden=index!==steps.length-1;form.querySelector('[data-step-counter]').textContent=`${form.dataset.stepLabel} ${index+1} ${form.dataset.ofLabel} ${steps.length}`;form.querySelector('progress').value=index+1;if(focus)steps[index].querySelector('h2').focus();}
- form.querySelector('[data-call-controls]').hidden=false;form.querySelector('[data-call-progress]').hidden=false;
- next.addEventListener('click',()=>{if(!form.reportValidity())return;if(index===1&&!form.querySelector('input[name="asks[]"]:checked')){status.textContent=form.dataset.contradictory;return;}status.textContent='';index++;show(true);});back.addEventListener('click',()=>{index--;show(true);});
- const asks=[...form.querySelectorAll('input[name="asks[]"]')];asks.forEach(box=>box.addEventListener('change',()=>{if(!box.checked)return;for(const other of asks)if(other!==box&&(['none','unknown'].includes(box.value)||['none','unknown'].includes(other.value)))other.checked=false;}));
- form.addEventListener('submit',()=>{steps.forEach(s=>s.querySelectorAll('[disabled]').forEach(c=>c.disabled=false));});show();
+document.querySelectorAll('[data-call-wizard]').forEach(form => {
+    const steps = [...form.querySelectorAll('[data-call-step]')];
+    const stages = [...form.querySelectorAll('[data-call-stage]')];
+    const next = form.querySelector('[data-call-next]');
+    const back = form.querySelector('[data-call-back]');
+    const submit = form.querySelector('[data-call-submit]');
+    const status = form.querySelector('[data-call-status]');
+    const counter = form.querySelector('[data-step-counter]');
+    const progress = form.querySelector('progress');
+    const review = form.querySelector('[data-call-review]');
+    const asks = [...form.querySelectorAll('input[name="asks[]"]')];
+    const exclusive = new Set(['none', 'unknown']);
+    let index = 0;
+
+    function showStep(moveFocus = false) {
+        const reviewing = index === steps.length - 1;
+        steps.forEach((step, position) => {
+            const active = position === index;
+            step.hidden = !active;
+            step.querySelectorAll('[required]').forEach(input => { input.disabled = !active; });
+            stages[position].classList.toggle('is-complete', position < index);
+            if (active) stages[position].setAttribute('aria-current', 'step');
+            else stages[position].removeAttribute('aria-current');
+        });
+
+        status.textContent = '';
+        back.hidden = index === 0;
+        next.hidden = reviewing;
+        submit.hidden = !reviewing;
+        counter.textContent = form.dataset.progressLabel.replace(':current', index + 1).replace(':total', steps.length);
+        progress.max = steps.length;
+        progress.value = index + 1;
+
+        if (reviewing) {
+            const checked = {
+                sector: [...form.querySelectorAll('[name="sector"]:checked')],
+                asks: asks.filter(input => input.checked),
+                pressure: [...form.querySelectorAll('[name="pressure"]:checked')],
+            };
+            for (const [name, inputs] of Object.entries(checked)) {
+                const labels = inputs.map(input => input.closest('label').querySelector('[data-call-answer]').textContent.trim());
+                review.querySelector('[data-call-summary="' + name + '"]').textContent = new Intl.ListFormat(document.documentElement.lang).format(labels);
+            }
+            review.hidden = false;
+        }
+        if (moveFocus) steps[index].querySelector('h2').focus();
+    }
+
+    function advance() {
+        if (!form.reportValidity()) return;
+        if (index === 1 && !asks.some(input => input.checked)) {
+            status.textContent = form.dataset.asksError;
+            asks[0].focus();
+            return;
+        }
+        index++;
+        showStep(true);
+    }
+
+    for (const option of asks) {
+        option.addEventListener('change', () => {
+            status.textContent = '';
+            if (!option.checked) return;
+            for (const other of asks) {
+                if (other !== option && (exclusive.has(option.value) || exclusive.has(other.value))) other.checked = false;
+            }
+        });
+    }
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => {
+        index--;
+        showStep(true);
+    });
+    form.addEventListener('submit', event => {
+        if (index < steps.length - 1) {
+            event.preventDefault();
+            advance();
+            return;
+        }
+        for (const step of steps) {
+            step.querySelectorAll('[required]').forEach(input => { input.disabled = false; });
+        }
+    });
+    form.querySelector('[data-call-progress]').hidden = false;
+    showStep();
 });

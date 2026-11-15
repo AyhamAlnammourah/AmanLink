@@ -53,12 +53,14 @@ class RedirectAnalysisTest(unittest.TestCase):
             wire.assert_not_called()
 
     def test_unbuffered_headers_stop_before_any_large_or_compressed_body(self):
-        header=b'HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 10000000\r\nSet-Cookie: SID=not-forwarded\r\n\r\n'
+        header=b'HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 10000000\r\nServer: nginx/1.24.0\r\nX-Powered-By: PHP/8.2.1\r\nSet-Cookie: SID=not-forwarded\r\n\r\n'
         data=io.BytesIO(header+b'x'*100000)
         wire=Mock();wire.recv.side_effect=lambda n:data.read(n)
         with patch.object(redirects,'resolve_public',return_value=['8.8.8.8']),patch.object(redirects.socket,'socket',return_value=wire):
-            status,locations=redirects.fetch_headers(redirects.validate_url('http://example.com/path?q=ok'),redirects.time.monotonic()+5)
+            status,locations,hints=redirects.fetch_headers(redirects.validate_url('http://example.com/path?q=ok'),redirects.time.monotonic()+5)
         self.assertEqual(200,status);self.assertEqual([],locations);self.assertEqual(len(header),data.tell())
+        self.assertEqual([{'technology':'nginx','source_header':'server'},{'technology':'php','source_header':'x-powered-by'}],hints)
+        self.assertNotIn('1.24.0',json.dumps(hints));self.assertNotIn('8.2.1',json.dumps(hints))
         wire.connect.assert_called_once_with(('8.8.8.8',80))
         sent=wire.sendall.call_args.args[0]
         self.assertIn(b'Host: example.com\r\n',sent)
@@ -95,6 +97,17 @@ class RedirectAnalysisTest(unittest.TestCase):
             self.assertEqual(reason,redirects.observe('https://example.com',True,Mock(return_value=response))['reason'])
         result=redirects.observe('https://example.com?token=PRIVATE_VALUE&x=normal',True,Mock(return_value=(404,[])))
         self.assertEqual('complete',result['status']);self.assertNotIn('PRIVATE_VALUE',json.dumps(result));self.assertIn('normal',result['hops'][0]['url'])
+
+    def test_technology_headers_are_unverified_allowlisted_hints_only(self):
+        hints=[{'technology':'nginx','source_header':'server'},
+               {'technology':'php','source_header':'x-powered-by'},
+               {'technology':'unknown_product','source_header':'server'},
+               {'technology':'express','source_header':'server'}]
+        result=redirects.observe('https://example.com',True,Mock(return_value=(200,[],hints)))
+        self.assertEqual('complete',result['status'])
+        self.assertEqual(hints[:2],result['hops'][0]['technology_hints'])
+        self.assertNotIn('threat_level',result)
+        self.assertNotIn('version',json.dumps(result).lower())
 
     def test_total_deadline_timeout_kills_reaps_and_inherits_no_secrets(self):
         process=Mock();process.communicate.side_effect=[subprocess.TimeoutExpired('worker',5),(b'',b'')];process.poll.return_value=0

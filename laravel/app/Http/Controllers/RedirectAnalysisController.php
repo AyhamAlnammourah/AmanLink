@@ -11,7 +11,7 @@ final class RedirectAnalysisController extends Controller
 
     public function analyze(Request $request, RedirectAnalysis $analyzer)
     {
-        abort_if($request->user()->is_suspended,403);
+        abort_if($request->user()?->is_suspended ?? false,403);
         $validator=Validator::make($request->only(['url','consent']),[
             'url'=>['required','string','max:2000','regex:~^https?://~i'], 'consent'=>'accepted',
         ], ['url.*'=>__('redirects.invalid_url'),'consent.*'=>__('redirects.consent_required')]);

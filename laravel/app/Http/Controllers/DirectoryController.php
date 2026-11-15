@@ -9,8 +9,15 @@ final class DirectoryController extends Controller
     {
         if(in_array($request->query('lang'),['ar','en'],true)) app()->setLocale($request->query('lang'));
         $filters=$request->validate(['lang'=>'nullable|in:ar,en','q'=>'nullable|string|max:100','type'=>'nullable|in:'.implode(',',DirectoryRecords::TYPES),'country'=>'nullable|regex:/^[A-Z]{2}$/D'],['*'=>__('directory.invalid')]);
-        return response()->view('directory.index',['entities'=>$catalog->listing($filters),'filters'=>$filters,
-            'countries'=>Entity::published()->distinct()->orderBy('country')->pluck('country')]);
+        $entities = $catalog->listing($filters);
+        return response()->view('directory.index', [
+            'entities' => $entities,
+            'filters' => $filters,
+            'countries' => Entity::published()->distinct()->orderBy('country')->pluck('country'),
+            'sources' => $entities->getCollection()->mapWithKeys(fn (Entity $entity) => [
+                $entity->id => $catalog->sourceUrls($entity),
+            ]),
+        ]);
     }
     public function report(Request $request,int $entity,DirectoryCatalog $catalog)
     {

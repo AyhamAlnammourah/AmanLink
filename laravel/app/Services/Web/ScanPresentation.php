@@ -1,8 +1,10 @@
 <?php
 namespace App\Services\Web;
 
+use App\Services\DisplayTime;
 use App\Services\TechnicalResponse;
 use App\Services\Scan\ScanRecorder;
+use Illuminate\Support\Facades\Lang;
 
 /** Web projection only: never scans, changes verdicts or enriches API DTOs. */
 final class ScanPresentation
@@ -20,14 +22,39 @@ final class ScanPresentation
         $summaryKey = $incomplete ? ($level === 'potential_threat' ? 'partial_warning' : 'incomplete') : $level;
         $title = __('experience.verdict.'.$level);
         if ($incomplete && $level !== 'potential_threat') $title = __('experience.inconclusive');
-        if ($expert && $type === 'domain' && isset($details['lookup_status'])) $title = __('domain.'.($details['lookup_status'] === 'ok' ? 'available' : 'inconclusive'));
         $summary = __('experience.summary.'.$summaryKey);
         $actionKey = $incomplete && $level !== 'potential_threat' ? 'incomplete' : ($level === 'potential_threat' ? $type : 'verify');
         if (!in_array($actionKey, ['link', 'file', 'sms', 'qr', 'domain', 'email', 'breach', 'message', 'incomplete', 'verify'])) $actionKey = 'verify';
         $safe = TechnicalResponse::redact($result);
+        $tone = $incomplete && $level !== 'potential_threat' ? 'inconclusive' : $level;
+        $registration = null;
+        $fileCoverage = null;
+        if ($type === 'domain') {
+            $available = ($details['lookup_status'] ?? null) === 'ok';
+            $title = __('domain.'.($available ? 'available' : 'inconclusive'));
+            $tone = $available ? 'information' : 'inconclusive';
+            $summary = $available ? __('domain.guidance') : $this->registrationReason($details, $historical);
+            if ($historical && !isset($details['lookup_status'])) {
+                $title = __('domain.title');
+                $tone = 'information';
+            }
+            $actionKey = 'domain';
+            $registration = $this->registration($safe['details'], $available);
+        }
+        if ($type === 'file') {
+            $fileCoverage = $this->fileCoverage($safe['details'], $historical);
+            if ($tone === 'inconclusive') {
+                $reputationUnavailable = in_array($details['reputation']['status'] ?? null, ['inconclusive', 'not_found'], true);
+                $title = __(($details['local_inspection_status'] ?? null) === 'ok' && $reputationUnavailable
+                    ? 'file.reputation_inconclusive_title'
+                    : 'file.inconclusive');
+                $summary = __('file.coverage_summary');
+                $actionKey = 'file';
+            }
+        }
         $view = ['expert' => $expert, 'historical' => $historical, 'title' => $title,
-            'fraud_advice'=>app(FraudAdvice::class)->forResult($result),
-            'tone' => $incomplete && $level !== 'potential_threat' ? 'inconclusive' : $level,
+            'fraud_advice' => $type === 'domain' ? null : app(FraudAdvice::class)->forResult($result),
+            'tone' => $tone, 'registration' => $registration, 'file_coverage' => $fileCoverage,
             'summary' => $summary, 'action' => __('experience.action.'.$actionKey), 'type' => $type,
             'qr_previews' => [], 'signals' => [], 'sections' => [], 'json' => null, 'export_json' => null];
         if ($type === 'qr') {
@@ -39,7 +66,6 @@ final class ScanPresentation
         $view['reasons']=[];
         foreach($safe['evidence']??$safe['details']['evidence']??[] as $item){$reason=$item['explanation'][app()->getLocale()]??null;if(is_string($reason)&&$reason!=='')$view['reasons'][]=$reason;if(count($view['reasons'])>=3)break;}
         if (!$expert) return $view; // No raw or export payload embedded in normal HTML.
-        if ($type === 'domain') $view['tone'] = 'inconclusive'; // Registration data alone is not a safety verdict.
         $findings = $safe['evidence'] ?? $safe['details']['evidence'] ?? $safe['indicators'] ?? [];
         foreach ($findings as $finding) {
             if (!is_array($finding)) continue;
@@ -65,6 +91,73 @@ final class ScanPresentation
         $view['export_json'] = $this->json($this->metadataExport($result, $summary));
         $view['safe_result'] = $safe;
         return $view;
+    }
+
+    private function registrationReason(array $details, bool $historical): string
+    {
+        if ($historical && !isset($details['lookup_status'])) {
+            return __('experience.saved_only');
+        }
+
+        $reason = 'domain.reason.'.($details['lookup_reason'] ?? 'invalid_response');
+
+        return __(Lang::has($reason) ? $reason : 'domain.reason.invalid_response');
+    }
+
+    private function registration(array $details, bool $available): array
+    {
+        $rows = [];
+        if ($available) {
+            foreach (['registered_domain', 'registrar', 'creation_date', 'expiration_date', 'last_changed',
+                'age_days', 'name_servers', 'status', 'lookup_method', 'source', 'fetched_at', 'cache_hit'] as $field) {
+                $value = $details[$field] ?? null;
+                $display = match (true) {
+                    in_array($field, ['creation_date', 'expiration_date', 'last_changed', 'fetched_at']) => DisplayTime::iso8601($value),
+                    is_bool($value) => __('domain.'.($value ? 'yes' : 'no')),
+                    is_array($value) => implode(', ', array_filter($value, 'is_string')),
+                    is_scalar($value) => (string) $value,
+                    default => null,
+                };
+                if ($display !== null && $display !== '') {
+                    $rows[] = ['label' => __('domain.fields.'.$field), 'value' => $display];
+                }
+            }
+        }
+
+        return ['rows' => $rows, 'signals' => $available ? ($details['registration_signals'] ?? []) : [],
+            'retry' => !$available && !empty($details['retry_after_seconds'])
+                ? __('domain.retry', ['seconds' => $details['retry_after_seconds']]) : null];
+    }
+
+    private function fileCoverage(array $details, bool $historical): ?array
+    {
+        $localStatus = $details['local_inspection_status'] ?? $details['inspection_status'] ?? null;
+        if ($localStatus === null) {
+            return null;
+        }
+
+        $reputation = $details['reputation'] ?? [];
+        $status = $reputation['status'] ?? ($historical ? 'unknown' : 'not_requested');
+        $reason = 'file.reason.'.($reputation['reason'] ?? '');
+        $notes = [];
+        if (isset($details['sha256'], $details['file_size_bytes'])) {
+            $notes[] = __('file.local_hash', ['bytes' => $details['file_size_bytes']]);
+        }
+        $mime = $details['detected_mime'] ?? null;
+        if ($mime === 'application/octet-stream' && $localStatus !== 'ok') {
+            $notes[] = __('file.signature_limit');
+        } elseif ($mime !== null && $mime !== 'application/octet-stream') {
+            $notes[] = __('file.local_format', ['mime' => $mime]);
+        }
+
+        return [
+            'local' => __($localStatus === 'ok' ? 'file.ok' : 'file.inconclusive'),
+            'notes' => $notes,
+            'reputation' => __($status === 'inconclusive' ? 'file.reputation_unavailable' : 'file.'.$status),
+            'reason' => Lang::has($reason) ? __($reason) : null,
+            'retry' => !empty($reputation['retry_after_seconds'])
+                ? __('file.retry', ['seconds' => $reputation['retry_after_seconds']]) : null,
+        ];
     }
 
     public function metadataExport(array $result, ?string $summary = null): array

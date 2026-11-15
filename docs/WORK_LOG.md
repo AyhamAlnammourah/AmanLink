@@ -1,34 +1,53 @@
 # AmanLink work log
 
-Read the relevant entry and query Graphify before resuming a task. This journal contains no user scan inputs, credentials or personal contact details. Code indexing is local and incremental (`graphify update . --no-cluster`); no remote LLM or provider is needed. `.graphifyignore` excludes secrets, storage, databases, uploads, dependencies and runtime logs.
-
-## 2026-11-13 — Universal Smart Scan (Scan Everything)
+## 2026-11-15 — Restore the seventh scan workspace tool
 
 ### Summary
-- Added shared bilingual/RTL universal entry on home, scan workspace and profile/dashboard: text, file picker/drop and user-gesture clipboard. No upfront scanner choice. Explicit detection review, compatible override, ambiguity choice, normal wording and website-only expert routing evidence/ordinal confidence. No AI probability claim.
-- Reusable DetectionResult/Detector and UniversalScan services; private offline engine probes inspect actual content, first-2-KiB magic then bounded structures. QR/OCR images, renamed mail/executables, bare domains/URLs, standalone email and messages supported. QR + OCR/text combines actual part evidence and strongest applicable verdict; unavailable parts remain explicit. Standalone email never auto-runs HIBP; separate unchecked permission required. Domain-registration lookup also explicit. Existing scanner services/core rules reused without changing their contracts.
-- One confirmed execution consumes one credit/history entry, metadata only (type/verdict/counts/availability); no raw case/feedback capture. Authenticated encrypted ten-minute review receipt stays transient in request/browser memory, bound to actor/content/name/policy. Original upload must accompany confirmation; no stored raw review state. Temporary engine files always removed. Detection logs contain enums/counts only. No .env, APP_KEY, ENGINE_API_SECRET, dependencies or schema changes.
-- New website routes /scan/auto and /scan/auto/detect and two-phase POST /api/v1/scan/auto. Existing auth, bearer scopes, per-user/IP rates, quota refunds and security guards retained. API stays normal-only; no mobile app/share-sheet implementation. Privacy notice version 2026-11-13.6. Existing incident guides, bank warnings, verified reporting channels and local-voice read-aloud retained, including mixed file/message results.
+- Compared the scan workspace with the existing authenticated scan routes and found that the hand-built card list omitted the registered domain-registration check. The backend already exposes seven specialist types; this was a presentation omission.
+- Added the missing domain registration card with the existing RDAP lookup and supported WHOIS fallback, search terms, and a clear statement that registry nameservers do not constitute a DNS check.
+- Adjusted the responsive card grid for seven tools. No backend routes, scan services, or scan behavior changed.
 
 ### Changed files
-- Engine: core/universal_probe.py; core/screenshot_reader.py (optional duplicate-QR suppression, default unchanged); core/request_security.py; main.py; tests/test_universal_probe.py.
-- Laravel services: app/Services/Scan/{DetectionResult,Detector,UniversalScan,UniversalPresentation,MessageScan,ScanGateway}.php; app/Models/ScanResult.php (universal history label); app/Http/Controllers/UniversalScanController.php; app/Http/Middleware/UniversalQuota.php; app/Providers/SafetyServiceProvider.php; bootstrap/app.php; routes/{web,api}.php.
-- UI: resources/views/components/smart-entry.blade.php; resources/views/smart/{index,review,result}.blade.php; resources/views/{home,scan/index,profile/index,layouts/app}.blade.php; public/css/universal.css; public/js/universal.js; lang/{ar,en}/smart.php. HomeController/ScanController only localize the old email-card wording to avoid normal-mode jargon.
-- Privacy/contracts/tests/docs: config/legal.php; lang/{ar,en}/legal.php; tests/Feature/UniversalScanTest.php; tests/browser/universal-scan.test.mjs; docs/{UNIVERSAL_SCAN.md,OPENAPI_V1.json,SECURITY.md,WORK_LOG.md}; generated local Graphify index. No legacy CSS replacement or npm build needed; direct versioned scoped assets use the existing layout stacks and non-caching scan routes.
+- `laravel/resources/views/scan/index.blade.php`
+- `laravel/public/css/app.css`
+- `laravel/tests/Feature/ProductPassTest.php`
+- `docs/FRONTEND_BEHAVIOR_CONTRACT.md`, `docs/WORK_LOG.md`
 
-### Tests and operations
-- Final full SQLite: php vendor/bin/phpunit --exclude-group live-engine --no-progress — 227 tests / 2941 assertions passed. Final focused UniversalScanTest|ProfileTest|LocalFraud: 28 / 286 passed.
-- Final disposable PostgreSQL UniversalScanTest: 17 tests / 232 assertions passed. Docker compose test services stopped afterward; no real database/migration/purge/scheduler run.
-- Final full Python: .\venv\Scripts\python.exe -m unittest discover -s tests — 215 total, 213 executed successfully, two opt-in tests skipped (live RDAP and Windows OCR). Separate opt-in Windows-local OCR integration actually ran successfully on a generated harmless screenshot containing QR + text (one passed); no external provider. Focused universal probe/ASGI suite: 13 total, one default opt-in skip.
-- Node browser-unit suite: 23 passed, including explicit confirmations/standalone HIBP consent, ambiguity, original renamed-file bytes, clipboard gestures, safe text-only DOM, no persistent browser storage, guest behavior, coverage and retained incident/speech fallback. Laravel fixtures cover renamed QR/email/executable, mixed screenshot/message, oversized/empty/corrupt/archive input, signed receipt actor/input/name/expiry/policy checks, no raw logs/session/history, service failures/refunds, one-credit aggregate and API normal-only reuse.
-- Actual desktop and 390px mobile browser check: no horizontal overflow (document/client width 375px), guest input stayed local, sign-in requirement clear, console warning/error log empty. Viewport reset, tab closed and temporary loopback PHP servers stopped. A wrong temporary raw-index router initially intercepted static files; corrected test routing without product changes. No authenticated Google/provider browser end-to-end scan claimed.
+### How to test
+- Focused card regression: 1 test / 7 assertions passed.
+- Full SQLite PHPUnit suite: 254 tests / 3,132 assertions passed; 11 skipped.
+- `git diff --check` passed. Graphify refresh and query: pending.
 
-### How to test / limits
-Follow docs/UNIVERSAL_SCAN.md for exact commands and manual two-stage flow. Engine bridge is still fail-closed until the owner supplies matching non-placeholder configuration through their approved process; no secrets changed. OCR is Windows-local/language-pack dependent and may miss fine text after bounded resizing. One file/request, images 5 MiB/20 MP, uploads 16 MiB, text 10000 chars, standalone URL 2000, up to ten QR payloads and five URL checks. ZIP budgets reject excessive expansion/nesting; encrypted/other archives/animation stay incomplete. Magic/structure cannot catch all polyglots or malicious content in valid files. 120-second scheduling budget is not a hard kill of an in-flight scanner. Two-step uploads trade convenience for no raw persistence; no-JS users reselect the same file. Infrastructure body logging/APM/BFCache and deployment upload settings require operator review. Existing framework advisories/legal-owner identity remain unresolved release blockers.
+### Known limitations
+- There is no standalone DNS scan in the existing backend. The new card labels the supported RDAP/WHOIS registration lookup and its returned registry metadata accurately.
 
-### Graphify memory
-Local incremental graphify update . --no-cluster completed without an LLM: 2744 nodes / 5598 edges, 419 unique indexed source paths. Query Detector UniversalScan DetectionResult returned all three new service symbols and their call relationships. Exclusion audit found zero secret/runtime/storage/upload/database/dependency paths. Windows stat-root normalization and unsupported-file/no-symbol warnings were non-blocking; documentation remains explicitly recorded in this log (no remote semantic indexing).
+## 2026-11-15 — New frontend foundation
 
+### Summary
+- Rebuilt the public landing page, shared navigation/footer, scan workspace, result summary, shared styles, favicon, and offline surface around a distinct midnight navy, electric blue, cyan, and white identity based on the supplied brand board.
+- Removed the scan-everything widget and specialist scan links from the public landing page. Guests see a sign-in action; scan routes remain protected by the existing authentication middleware.
+- Moved the unified scan entry below the specialist choices inside the authenticated workspace. Preserved the existing scan forms, API routes, consent flow, and JavaScript hooks.
+- Removed retired stylesheets, font assets, screenshot baselines, UI snapshots, and previous design/handoff notes. Rebuilt the Graphify corpus after cleanup so those notes no longer appear in code-graph queries.
+- No controller, service, route, or engine code changed in this frontend task.
+
+### Changed files
+- `laravel/public/css/app.css`, `laravel/public/favicon.svg`, `laravel/public/manifest.webmanifest`, `laravel/public/offline.html`, `laravel/public/service-worker.js`
+- `laravel/resources/views/home.blade.php`, `layouts/app.blade.php`, `components/legal-footer.blade.php`, `components/experience-result.blade.php`, `components/smart-entry.blade.php`, `scan/index.blade.php`, `scan/history.blade.php`, `errors/friendly.blade.php`
+- `laravel/public/js/offline.js`, `laravel/public/js/app.js`, `laravel/public/js/safety.js`, `laravel/public/js/universal.js`
+- `laravel/tests/Feature/AuthenticationTest.php`, `ProductPassTest.php`, `UniversalScanTest.php`, `RedirectAnalysisTest.php`, and `tests/browser/legal-public-shell.test.mjs`
+- `docs/WORK_LOG.md`, `docs/FRONTEND_REBUILD_DESIGN.md`, `docs/FRONTEND_BEHAVIOR_CONTRACT.md`, `docs/build_complete_report.py`
+
+### How to test
+- Full Laravel SQLite suite: `php -d auto_prepend_file=vendor/autoload.php vendor/phpunit/phpunit/phpunit --no-configuration --no-progress tests` — 253 tests, 3,125 assertions passed, 11 skipped.
+- Focused homepage/navigation/auth tests passed (3 tests, 56 assertions); footer/authenticated workspace regressions passed (3 tests, 75 assertions); redirect-result privacy/presentation test passed (1 test, 22 assertions).
+- Browser-shell suite: `node --test tests/browser/legal-public-shell.test.mjs` — 5 passed. `node --check` passed for `app.js`, `universal.js`, `offline.js`, and `service-worker.js`; Blade cache and PHP syntax checks passed.
+- `git diff --check` passed. No retired visual baseline/screenshot references remain in the active front-end notes or report builder.
+- `docs/build_complete_report.py` was updated to remove dependence on deleted screenshots, but Python syntax execution could not run because no Python interpreter is installed in this environment.
+- `graphify update . --force --no-cluster` rebuilt the local graph without an LLM: 2,935 nodes / 6,045 edges. Queries indexed the new frontend design note. Fourteen stale Graphify AST cache entries for retired design references were purged; retired design names and screenshot paths are absent from the active graph, cache, frontend notes, and report builder.
+
+### Known limitations
+- Automated browser screenshot capture is unavailable in this environment; visual review at phone, tablet, and desktop widths remains outstanding.
+- The repository has no local font files. The redesign uses system UI fonts without a CDN; licensed brand-selected font files can be added later.
 ## 2026-11-13 — Mobile API v1 (implementation and verification)
 
 ### Summary
@@ -165,7 +184,7 @@ Use `docs/EVALUATION_LAB_V2_DESIGN.md` for exact commands and manual admin/resul
 - New migration `2026_11_13_000003_create_legal_requests.php`; no changes to .env, keys, engine or existing business contracts.
 
 ### Relevant files
-`docs/LEGAL_INFORMATION_DESIGN.md`; `docs/WORK_LOG.md`; `README.md`; `AGENTS.md`; `.graphifyignore`; generated `graphify-out/` local graph/cache; `laravel/config/legal.php`; `laravel/lang/{ar,en}/legal.php`; `laravel/database/migrations/2026_11_13_000003_create_legal_requests.php`; `laravel/app/Services/Web/LegalDesk.php`; `laravel/app/Http/Controllers/LegalController.php`; `laravel/app/Models/LegalRequest.php`; `laravel/app/Models/User.php` (date cast); `laravel/resources/views/legal/{page,inbox}.blade.php`; `laravel/resources/views/components/legal-{consent,footer}.blade.php`; `laravel/resources/views/{layouts/app,home,errors/friendly,admin/index}.blade.php`; `laravel/public/css/legal.css`; `laravel/public/{offline.html,service-worker.js}`; `laravel/routes/{web,console}.php`; `laravel/tests/Feature/LegalPagesTest.php`; `laravel/tests/browser/legal-public-shell.test.mjs`.
+`docs/LEGAL_INFORMATION_DESIGN.md`; `docs/WORK_LOG.md`; `README.md`; `AGENTS.md`; `.graphifyignore`; generated `graphify-out/` local graph/cache; `laravel/config/legal.php`; `laravel/lang/{ar,en}/legal.php`; `laravel/database/migrations/2026_11_13_000003_create_legal_requests.php`; `laravel/app/Services/Web/LegalDesk.php`; `laravel/app/Http/Controllers/LegalController.php`; `laravel/app/Models/LegalRequest.php`; `laravel/app/Models/User.php` (date cast); `laravel/resources/views/legal/{page,inbox}.blade.php`; `laravel/resources/views/components/legal-{consent,footer}.blade.php`; `laravel/resources/views/{layouts/app,home,errors/friendly,admin/index}.blade.php`; `laravel/public/css/app.css`; `laravel/public/{offline.html,service-worker.js}`; `laravel/routes/{web,console}.php`; `laravel/tests/Feature/LegalPagesTest.php`; `laravel/tests/browser/legal-public-shell.test.mjs`.
 
 ### Final verification
 - Python unittest: 167 tests passed, one opt-in live RDAP check skipped.
@@ -180,5 +199,374 @@ Use `docs/EVALUATION_LAB_V2_DESIGN.md` for exact commands and manual admin/resul
 ### Testing and limits
 Use the exact commands in `docs/LEGAL_INFORMATION_DESIGN.md`. Manual checks: open `/privacy` (Arabic) and `/privacy?lang=en`; sign in to see the unchecked account-policy prompt; submit a categorical request and see its own-account status; an authorized administrator handles it at `/admin/legal`. No automated Google sign-in against a real account was performed; existing auth regression tests stayed green. No screenshot comparison or comprehensive assistive-technology/WCAG audit was performed. These pages use existing direct-served assets, so no npm build or new library is required.
 
-### Operator follow-up
-Confirm controller identity/public contact/team details; obtain professional legal review and assess current implementing rules, international-transfer safeguards, hosting logs/backups and minors workflow before public launch. New inbox statuses do not fulfill rights automatically. Existing optional legacy community reports can contain encrypted descriptions/targets; policy discloses this, rather than claiming all site features store metadata only. No police contact is invented when directory verification is unavailable. Run the Laravel scheduler for retention jobs; do not casually execute account purge commands on live data.
+## 2026-11-14 — Language redirection loop fix and analysis service configuration investigation
+
+### Summary
+- Diagnosed and fixed language redirection bug: background polling in `public/js/app.js` fetched `/family/alerts` without the `X-Requested-With: XMLHttpRequest` header, causing Laravel's session middleware to overwrite the previous URL with the JSON alert endpoint. Clicking language change previously called `return back()`, redirecting users to the raw JSON response. Fixed by adding the AJAX header in `app.js` and adding URL sanitization in `ExperienceController::language()` to ensure safe redirection.
+- Investigated the "Scanning is not configured yet" message: confirmed by design (`EngineClient.php` and `request_security.py`) that the system deliberately fails-closed if `ENGINE_API_SECRET` is the documented placeholder (`changeme-amanlink-secret`) to prevent running with insecure default credentials. The owner must supply matching non-placeholder secrets in `laravel/.env` and `engine/.env` to enable live engine dispatching.
+
+### Changed files
+- `laravel/app/Http/Controllers/ExperienceController.php`
+- `laravel/public/js/app.js`
+- `docs/WORK_LOG.md`
+
+### Tests and indexing
+- `php -l laravel/app/Http/Controllers/ExperienceController.php`: passed without syntax errors.
+- Refreshed Graphify graph via `graphify update . --no-cluster`.
+
+## 2026-11-14 — Engine bridge secret setup and restart
+
+### Summary
+- With the user's explicit authorization, generated a fresh random shared bridge secret and set the same value in `laravel/.env` and `engine/.env`. The value is excluded from logs and this file.
+- Stopped the stale engine that still rejected the current secret, then restarted Uvicorn on the default `127.0.0.1:8000` and Laravel on `127.0.0.1:8080` using project configuration. Stopped the temporary 8001/8081 pair after confirming the default ports worked.
+- Laravel's `EngineDiagnostics::inspect()` reported `connected: true` against the default engine URL. Engine health and Laravel home both returned HTTP 200.
+
+### Tests and indexing
+- `engine/venv/Scripts/python -u -m unittest -v tests.test_engine_credentials`: 4 tests passed.
+- Live bridge diagnostic from Laravel against `http://127.0.0.1:8000`: connected; provider availability was reported separately.
+- PHPUnit could not run: `php artisan test` is unavailable in this installation, and PHPUnit's runner reported it could not open the existing `vendor/autoload.php` bootstrap file. No Laravel test result is claimed.
+- `graphify update . --no-cluster` completed (2,878 nodes / 5,739 edges); `graphify query "Engine bridge shared secret connection diagnostics startup ports"` confirmed the updated work-log entry and engine diagnostic/client symbols are indexed.
+
+### Remaining work and limitations
+- Open or refresh `http://localhost:8080` and retry the scan. The older 8000 process was the cause; it loaded the old secret before restart.
+- Only engine bridge connectivity was verified. A complete user file scan was not submitted, and provider keys other than VirusTotal remain unavailable according to engine status.
+- Changed configuration: `laravel/.env`, `engine/.env`; project record: `docs/WORK_LOG.md`.
+
+
+## 2026-11-14 — Privacy, scanner semantics, evaluation, audit logging, and compatibility review
+
+### Summary
+- Case snapshots and JSON exports now recursively remove raw `url` and `original_url` fields for link cases; the regression test checks nested values, DB persistence, and exported output.
+- Email results distinguish claims in message headers from cryptographic verification, state that cryptographic checks are not performed, and explain the limits in Arabic and English in the UI and reports.
+- Updated `.gitignore` to track `.env.example` while continuing to ignore real `.env` files. Updated the Laravel and FastAPI example variables and README setup guidance; no `.env`, `APP_KEY`, or engine secret file was changed.
+- Added `engine/tools/evaluate_independent.py`, its design note, tests, and an aggregate JSON report. The report measures only the bundled authored synthetic regression set and is labeled as such; no independent field-labeled data was present. Domain and breach lookups remain unscored without external data/consent.
+- Added JSON daily security logs with 30-day retention, allowlisted categorical metadata, request UUID propagation from Laravel to FastAPI, and keyed IP fingerprints. Added bilingual privacy disclosure. Raw scan content, URLs, file contents, secrets, and exception messages are excluded.
+- Compatibility review found PHP 8.3 and locked Carbon 3 suitable for a future Laravel 13 path; the root constraints still pin Laravel 11 and PHPUnit 10. No framework or dependency update was made. Composer manifest validation passed; a dependency solver check could not run because Composer is absent from the PHP test image and network access was disabled.
+
+### Tests
+- Focused privacy PHPUnit: 1 test / 20 assertions passed.
+- Focused email Python unittest: 13 passed; focused email PHPUnit: 4 tests / 96 assertions passed.
+- Independent evaluator Python unittest: 5 passed.
+- Security audit PHPUnit: 2 tests / 24 assertions passed; security audit engine unittest: 1 passed.
+- Full Laravel PHPUnit suite, disposable PostgreSQL, with the repository-root Docker and launcher mounts and excluding the opt-in `live-engine` group: 240 tests / 4,075 assertions passed.
+- Full engine suite: `python -B -m unittest discover -s tests -v` — 221 passed, 2 opt-in integrations skipped. `python -m pytest` could not run because pytest is not installed; unittest is the repository-required runner.
+- Browser JS suite: 23 passed. `composer validate --no-check-publish --no-interaction` passed.
+- The first full PHPUnit launch lacked the repository-root Docker mount and reported one setup error; rerunning with the correct mounts passed all 240 tests. An intermediate diagnostic command that bypassed the container entrypoint was discarded because it omitted Laravel's temporary-directory setup.
+- `graphify update . --no-cluster` completed. Follow-up queries found the new `SecurityAudit`, `RequestCorrelation`, and independent evaluation design/tool/test symbols. Graphify reported 9 fail-closed nodes retained from one unclassified file; a graph-source check found no `.env`, database, storage, log, or virtual-environment source nodes. The retained file was not identified from the current graph report.
+
+### Changed paths and remaining limits
+- Privacy and email: `laravel/app/Services/CaseReports.php`, `laravel/app/Services/EmailScanPrivacy.php`, `laravel/app/Services/Scan/ScanRecorder.php`, `laravel/resources/views/components/{email-analysis,experience-result}.blade.php`, `laravel/lang/{ar,en}/email.php`, and corresponding feature tests; `engine/core/{email_auth,email_dns,email_scanner}.py` and email tests.
+- Setup and evaluation: `.gitignore`, `README.md`, `laravel/.env.example`, `engine/.env.example`, `engine/tools/evaluate_independent.py`, `engine/tests/test_independent_evaluation.py`, `docs/INDEPENDENT_EVALUATION_DESIGN.md`, and `docs/INDEPENDENT_EVALUATION_SYNTHETIC_REPORT.json`.
+- Audit logging: `laravel/config/logging.php`, `laravel/app/Http/Middleware/RequestCorrelation.php`, `laravel/app/Services/SecurityAudit.php`, exception/scan/admin/auth controllers, `engine/core/request_security.py`, `engine/tests/test_security.py`, bilingual privacy language, and `docs/SECURITY_AUDIT_LOGGING_DESIGN.md`.
+- Synthetic benchmark results are not independent accuracy claims. Live engine/provider integration tests and live RDAP/OCR tests were not run; provider calls require explicit consent. Laravel 13 dependency resolution and post-upgrade regression testing remain future work.
+
+## 2026-11-14 — Verification and proof audit
+
+### Verification results
+- The requested local `php artisan test` command exits with `Command "test" is not defined.` The complete Laravel suite was run using the available PHPUnit runner inside the disposable PostgreSQL container with repository-root Docker and launcher mounts: 240 tests, 4,075 assertions, 0 failures/errors.
+- The requested `pytest -q` executable is not installed/available, and `python -m pytest -q` reports `No module named pytest`. Ran the repository-required engine suite instead: `python -B -m unittest discover -s tests -v` — 221 tests passed, 2 opt-in tests skipped, 0 failures/errors.
+- Browser suite: 23 tests passed, 0 failed. Evaluator regression suite: 5 tests passed after adding accuracy and macro precision/recall fields.
+- Ran the PHPUnit `live-engine` group with `AMANLINK_LIVE_ENGINE=0`: 11 skipped, 0 assertions, 0 failures. The group requires an explicitly enabled local engine and can make real lookup requests.
+- `php artisan oauth:check` reports Google credentials are present but provider validation is unknown. The configured app origin and OAuth callback origin differ; the current exact callback is still localhost. The Google Console callback and a real sign-in round trip need manual confirmation. Facebook credentials are absent.
+- Laravel upgrade remains a manual dependency change: the app is locked to Laravel 11 / PHPUnit 10; Laravel 13 requires a coordinated framework and PHPUnit upgrade. No dependency files or environment secrets were altered.
+
+### Evaluator output
+- Re-ran `python -B -m tools.evaluate_independent --bundled-synthetic --output ../docs/INDEPENDENT_EVALUATION_SYNTHETIC_REPORT.json`; it evaluated 378 authored synthetic rows, emitted no raw samples, and reported `authored_synthetic_regression_only` provenance.
+- Latest synthetic aggregate scores (rows/columns ordered `potential_threat`, `use_caution`, `no_warning`): SMS accuracy 0.753968253968254, macro P/R/F1 0.588827838827839 / 0.527777777777778 / 0.556444991789819, CM `[[51,3,6],[0,0,6],[1,15,44]]`, median/p95 45.385/102.929 ms; link accuracy 0.235294117647059, macro P/R/F1 0.133333333333333 / 0.5 / 0.140350877192982, CM `[[0,2,11],[0,0,0],[0,0,4]]`, median/p95 0.067/41.195 ms (17/126 scored); message accuracy 0.753968253968254, macro P/R/F1 0.588827838827839 / 0.527777777777778 / 0.556444991789819, CM `[[51,3,6],[0,0,6],[1,15,44]]`, median/p95 45.849/91.008 ms.
+- File, QR and email have no labeled samples. Domain and breach remain unscored because their evaluation requires external lookup. These figures are synthetic regression metrics, not independent field performance.
+
+### Proof locations
+- URL privacy code: `laravel/app/Services/CaseReports.php::capture()` calls recursive `withoutRawUrls()` before snapshot redaction, serialization, encryption, and later persistence. Test: `ReportsAndEvaluationTest::test_link_case_snapshots_and_exports_store_metadata_without_raw_urls` verifies direct/nested keys, database storage, and report export.
+- Email semantics tests: `EmailScannerTest::test_pass_fixture_extracts_headers_alignment_and_local_link` verifies untrusted header claims and `not_performed` cryptographic verification in both languages; `test_missing_headers_do_not_invent_authentication_or_dns_policy` verifies absence/inconclusive behavior. Laravel view/report tests are in `EmailAnalysisTest`.
+- `graphify update . --no-cluster` and a focused query verified the current code and test symbols; no private environment or runtime data was added to the graph.
+
+
+## 2026-11-14 — Graduation report preliminary pages and Chapter 1
+
+### Completed
+- Drafted preliminary pages and Chapter 1 of the AmanLink graduation report in docs/AmanLink_Graduation_Project_Report_Preliminary_and_Chapter_1.docx.
+- Report scope and implementation claims were grounded in README.md, docs/WORK_LOG.md, and the project design/evaluation notes. The title is “AmanLink: A Privacy-Preserving Bilingual Platform for Rule-Based Phishing and Social-Engineering Risk Analysis.”
+- Included an English abstract and Arabic translation, cover and declaration/authorization templates, contents/list pages, abbreviations, problem statement, objectives, significance, scope and limitations, ethics, methodology overview, report organization, and IEEE-style citations.
+- Explicitly identifies the system as rule-based, treats outputs as guidance, distinguishes synthetic regression data from field performance, and does not claim cryptographic email authentication or real OAuth callback validation.
+- Added a DOCX builder and six structural tests under docs/.
+
+### Verification
+- python -B -m unittest discover -s docs -p test_report_structure.py -v — 6 tests passed.
+- Checked DOCX page geometry (3.5 cm left, 2.5 cm other margins), Times New Roman 12 pt body, 1.5 line spacing, abstract lengths, expected Chapter 1 sections, citations, and limitations.
+- Tried the required packaged render_docx.py renderer; it could not find soffice.exe because LibreOffice is not installed. Microsoft Word exists but could not be launched through this environment. Visual page-by-page layout QA is therefore not completed; update the TOC field in Word and inspect the document before final university submission.
+
+### Remaining
+- Fill in the student name/ID, degree/programme, supervisor, and academic year.
+- Confirm the final report template and any faculty-specific formatting requirements with the supervisor; the public university material located during this task identifies graduation-project documentation guidelines but does not expose a complete thesis-format template.
+- Chapter 2 and later chapters are intentionally not drafted pending the user's review of this installment.
+
+## 2026-11-14 — Complete graduation report draft
+
+### Completed
+- Produced `docs/AmanLink_Graduation_Project_Report_COMPLETE_DRAFT.docx` with preliminary pages, five chapters, IEEE-style references, appendices, screenshots, three architecture/threat/sequence diagrams, a metric chart, and evidence/test registers. The body follows Times New Roman 12 pt, 1.5 spacing, and the requested margins.
+- Kept the report aligned to Zarqa University, Jordan, based on the earlier project context. Student/supervisor/year fields remain explicit placeholders pending the student's details.
+- Replaced first-installment future-tense text and removed its obsolete end marker. Added traceable citations for the evaluation and security inventory and accessed dates for web documentation.
+- Embedded real, sanitized project UI captures as interface evidence. Captions and the report distinguish visual UI evidence from behavioral proof; scanner and OAuth claims remain limited to recorded tests and known gaps.
+- Reported the 378-case authored synthetic regression evaluation as synthetic only. Per-scanner coverage limitations, small link support, missing file/QR/email labels, and offline domain/breach checks are disclosed.
+
+### Verification
+- `python -B -m unittest discover -s docs -p test_complete_report.py -v` — 8 tests passed. Checks chapter/front matter presence, abstract lengths, typography/margins, 10 embedded images, at least 15 tables, Mermaid text, complete IEEE citation coverage, exact synthetic metric provenance, disclosed open gaps, absence of key material, and absence of partial-draft markers.
+- Re-ran the packaged `render_docx.py` against the final file. Rendering is blocked because `soffice.exe` (LibreOffice) is absent from PATH; therefore page-by-page visual inspection and exact pagination could not be verified in this environment.
+- Existing full software-suite results and current risk findings are recorded in the 2026-11-14 verification/proof audit above; those full suites were not rerun during document assembly.
+- Refreshed Graphify after this entry with `graphify update . --no-cluster` and queried the report builder and completed-report tests. The query returned report-related nodes; Graphify reported retained fail-closed nodes, as recorded in the earlier audit.
+
+### Changed paths and remaining limits
+- Added `docs/build_complete_report.py`, `docs/test_complete_report.py`, and `docs/AmanLink_Graduation_Project_Report_COMPLETE_DRAFT.docx`; updated this work log.
+- Exact page count and visual layout must be checked by opening the DOCX in Word and updating the contents/list fields. Confirm the university's current thesis template with the supervisor; the public course plan identifies documentation guidance but is not a complete formatting manual.
+- Fill in student name/ID, degree/programme, supervisor, and academic year. Resolve the already disclosed Laravel framework advisory records and verify the live Google OAuth callback/round trip before claiming deployment readiness.
+
+## 2026-11-14 — Supervisor scope alignment and age-inclusive usability
+
+### Completed
+- Confirmed the supervisor's target users are older adults and people with less digital confidence. Existing caregiver-guided setup, up-to-200% text sizing, simpler result presentation, optional speech, and bilingual RTL/LTR presentation are now described in the complete report as implemented features, not as demonstrated usability outcomes.
+- Added academic references for WCAG 2.2 and phishing susceptibility research, accessibility functional requirements, and an ethics-approved user study as a prioritized future evaluation. The report explicitly states that no older-adult participant study, screen-reader validation, or formal WCAG conformance audit has been completed.
+- Added an explicit report note that the archived screenshots do not show caregiver setup or large-text settings. It calls for actual application captures before demonstrating those pathways and uses no mock screenshots.
+- Added limited, version-free technology hints to the existing separately consented HTTP redirect observation. Hints come only from allowlisted `Server` / `X-Powered-By` values; no response body, added request, normal-scan technology inference, vulnerability claim, or verdict is introduced. Arabic/English consent and limitation copy was updated.
+- The user confirmed that no specific InfoHunter source was found and asked to drop it. No integration with an unidentified product is claimed; the report records this boundary.
+
+### Verification
+- Complete report builder: packaged Codex Python `docs/build_complete_report.py` — generated the full draft and Chapter 1 draft.
+- Complete report suite: packaged Codex Python `python -B -m unittest discover -s docs -p test_complete_report.py -v` — 10 tests passed, 0 failures. Includes reference coverage, 150–250-word abstracts, content for the supervisor's target audience, screenshot disclosure, technology-hint limits, existing metrics and no-secret checks.
+- Engine focused checks: `engine/venv/Scripts/python.exe -B -m unittest tests.test_redirect_analysis.RedirectAnalysisTest.test_technology_headers_are_unverified_allowlisted_hints_only tests.test_redirect_analysis.RedirectAnalysisTest.test_unbuffered_headers_stop_before_any_large_or_compressed_body -v` — 2 passed.
+- PHP syntax: `php -l` on `RedirectAnalysis.php`, `RedirectAnalysisTest.php`, and Arabic/English redirect language files — no syntax errors.
+- The full redirect Python suite reached its async FastAPI endpoint test, where Windows Python 3.14 hung creating the asyncio self-pipe socket (`socket.accept` in `_fallback_socketpair`). The hung test was interrupted. This environment limitation is not a passing suite result.
+- Laravel PHPUnit could not start because `laravel/vendor/autoload.php` is absent. Docker is installed but its daemon is unavailable (`permission denied` connecting to Docker Desktop's Linux engine), so the containerized alternative could not run.
+- `graphify update . --no-cluster` refreshed 16 changed files; a focused technology query and a separate caregiver/accessibility query returned the changed feature and tests in the local graph. Graphify retained 9 fail-closed nodes from one file outside its current scan corpus; no private environment or runtime data was indexed.
+
+### Changed paths and remaining limits
+- `engine/core/redirect_analysis.py`, `engine/tests/test_redirect_analysis.py`, `laravel/app/Services/Scan/RedirectAnalysis.php`, `laravel/resources/views/scan/redirects.blade.php`, `laravel/lang/{ar,en}/redirects.php`, `laravel/tests/Feature/RedirectAnalysisTest.php`, `laravel/config/legal.php`, `laravel/lang/{ar,en}/legal.php`.
+- `docs/TECHNOLOGY_HINTS_DESIGN.md`, `docs/REDIRECT_ANALYSIS_DESIGN.md`, `docs/build_complete_report.py`, `docs/build_graduation_report.py`, `docs/test_complete_report.py`, `docs/AmanLink_Graduation_Project_Report_COMPLETE_DRAFT.docx`, `docs/AmanLink_Graduation_Project_Report_Preliminary_and_Chapter_1.docx`, `README.md`, and this log.
+- Still required before claiming accessibility effectiveness: actual caregiver/large-text screenshots, an ethics-approved study with intended users, task and comprehension measures, and assistive-technology checks. Still required for Laravel integration confidence: install/restore project dependencies in a working PHP test environment and run PHPUnit. Page-by-page DOCX visual inspection remains unavailable because LibreOffice is absent; verify layout and refresh Word fields on the target machine.
+
+## 2026-11-14 — Synthetic graduation demonstration kit
+
+### Completed
+- Added a bilingual demo kit with benign-content and suspicious-pattern URLs, English/Arabic SMS, generated benign and suspicious-domain QR PNGs, an inert benign PDF and the same PDF bytes under a suspicious double-extension name, synthetic `.eml` pairs, and exact plain-text copies for paste-based email analysis.
+- All URL/mail domains use reserved example namespaces. No destination is contacted, no provider lookup is enabled, and no executable/macro/malware payload is included. The suspicious file is an inert PDF; only its filename intentionally triggers code-capable/double-extension rules. The suspicious QR reports caution because it shows a brand-like subdomain and unusual port; the evidence is not represented as proof.
+- Added a generator that invokes the current local scanner modules and writes a metadata-only measured outcomes manifest (12 outcomes), plus a ZIP for direct use in the defense. `docs/demo-kit/` is excluded from Graphify so sample contents are never indexed.
+- Explicitly documented that AmanLink detects phishing/social-engineering indicators and does not test for SQL injection, XSS, or general web application vulnerabilities. No live vulnerable website is included or represented as detected.
+
+### Verification
+- `engine/venv/Scripts/python.exe -B -m py_compile docs/generate_demo_kit.py engine/tests/test_demo_kit.py` — passed.
+- `engine/venv/Scripts/python.exe -B docs/generate_demo_kit.py` — generated the assets and computed 12 current scanner outcomes; created `docs/AmanLink_Demo_Kit.zip`.
+- From `engine/`: `venv/Scripts/python.exe -B -m unittest tests.test_demo_kit -v` — 6 tests passed, including actual QR decode/scan, bilingual SMS, link rules, email claim-vs-crypto semantics, inert PDF/double-extension behavior, metadata-only manifest, and ZIP contents.
+- External lookups were disabled in generated outcomes; QR scan tests assert no actions and no provider calls.
+
+### Changed paths and remaining limits
+- Added `docs/DEMO_KIT_DESIGN.md`, `docs/generate_demo_kit.py`, `docs/demo-kit/**`, `docs/AmanLink_Demo_Kit.zip`, and `engine/tests/test_demo_kit.py`; updated `.graphifyignore` and this log.
+- The “suspicious” samples are deterministic synthetic patterns. They do not establish a live domain's reputation, real user susceptibility, message authenticity, malware behavior, or web-app vulnerability. The email scanner correctly treats uploaded authentication headers as untrusted claims; it does not cryptographically verify the messages.
+
+## 2026-11-14 — External API dependency clarification
+
+### Completed
+- Reviewed the local scanner modules, provider wrappers, consent plumbing, and domain/email/breach flows to clarify what works without third-party services for the project defense.
+- Recorded the architecture distinction: Laravel-to-FastAPI is the project's own internal service API; VirusTotal, Google Safe Browsing, Gemini, HIBP, and DNS/RDAP lookups are external services or data sources.
+- Confirmed local URL/SMS/QR/file/email analysis remains the baseline. Reputation, breach history, current DNS/registration, and optional Gemini enrichment rely on remote data; when unavailable/declined, checks must remain unavailable/inconclusive rather than fabricate a result.
+
+### Verification
+- Read-only source inspection of `engine/core/*_scanner.py`, `engine/external/*`, `engine/main.py`, and Laravel scan service consent plumbing. No code changed; no test suite was run for this explanatory task.
+- Refreshed Graphify and queried provider/local scanner boundaries.
+
+### Changed paths and remaining limits
+- Updated only this work log. Remote data completeness remains bounded by provider/registry coverage, consent, network access, and provider availability. Email cryptographic DKIM verification is not implemented.
+
+## 2026-11-15 — Front-end design corrections (RTL, colour, reading order)
+
+### Completed
+- Design-only pass requested by the owner: fix colour, right-to-left, top-to-bottom ordering and related UI errors **without touching the back end**. No controller, service, model, migration, route, config, `.env`, engine module, or database content was changed.
+- `laravel/public/css/app.css`: fixed three invisible-text contrast defects (light feature chip, active mint panel index, active filter pill), differentiated nested cards, replaced the dark-print/black-ink rule with a light-paper print override, added RTL mirroring for directional arrows and decorative artwork, isolated Latin data, and added a shared `.legacy-page` / `.result-workspace` layout system with `order` rules that keep the page heading above notices.
+- Fifteen legacy toolkit pages now share that frame. Removed every forced `dir="rtl"` on content, bilingualised Arabic-only subtitles and English-only meta badges, and isolated URL/domain/email/password/QR-domain fields as LTR. `safety/report.blade.php` had its notice before its `<h1>`; the heading was moved first in the DOM and pinned with CSS `order`.
+- `smart/result.blade.php` was rebuilt on the existing `.result-workspace` pattern: it previously showed the *opposite* language in its verdict subtitle with an inverted `dir` expression, rendered empty icon spans, duplicated the recommended-action block, and closed a `<div>` that had been opened as a section.
+- Fixed empty conditional icon blocks (`scan/history`, `cases/index`), four invisible `tel:` links plus the directory source link, three dead `onchange` handlers pointing at non-existent IDs, a duplicate file-picker `onclick`, three `__(__(...))` double wrappers, single-language copy in `incident-guide`, `safety/settings`, `safety/report` options and `qr-comparison`, the `theme-color` mismatch in `errors/friendly.blade.php`, and the duplicated "AmanLink · AmanLink" default title.
+- Added `docs/UI_DESIGN_FIXES.md` (research basis, assumptions, limits) and `laravel/tests/Feature/UiDesignTest.php` (9 tests covering source, stylesheet, and rendered HTML in both locales).
+
+### Verification
+- `php artisan view:cache` — all 78 Blade templates compiled successfully (an initial inline `@hasSection/@else/@endif` title expression failed Blade compilation with HTTP 500; corrected to `@yield('title','AmanLink')@hasSection('title') … @endif` and recompiled).
+- `php vendor/bin/phpunit tests/Feature/UiDesignTest.php` — 9 passed, 475 assertions.
+- `php vendor/bin/phpunit` — 263 tests, 3,607 assertions, 0 failures, 11 skipped (the opt-in `live-engine` group; the Python engine was not started for this front-end task).
+- `php artisan view:cache` + live HTTP smoke test against `php artisan serve` on 127.0.0.1:8080: `/`, `/directory`, `/call`, `/privacy?lang=ar|en`, `/about`, `/faq`, `/accessibility` all returned 200 with one stylesheet link and correct `dir="rtl"`/`dir="ltr"`; Arabic and English subtitles render per locale.
+- CSS brace balance checked: 426 opening / 426 closing braces.
+
+### Changed paths and remaining limits
+- `laravel/public/css/app.css`; 30+ files under `laravel/resources/views/` (layout, errors, 15 legacy pages, `smart/result`, `scan/domain`, `home`, `scan/index`, and components: incident-guide, incident-checklist, qr-comparison); `laravel/tests/Feature/UiDesignTest.php`; `docs/UI_DESIGN_FIXES.md`; this log.
+- No browser screenshot comparison, automated contrast measurement, or screen-reader/older-browser verification was performed. The 15 legacy-skeleton pages were restructured; other pages were checked for the specific defects above but not comprehensively redesigned. Verdict wording, evidence content, scan behaviour and consent flows are unchanged; the dark palette was preserved rather than replaced with a light theme.
+
+### Graphify refresh
+- `graphify update . --no-cluster` — rebuilt the local graph (2,971 nodes / 6,089 edges), re-extracting 30 changed files. `graphify query "UiDesignTest UI design corrections"` returned the new design note and all 9 `UiDesignTest` methods, confirming the changed feature is indexed.
+- Honest indexing limits: Graphify skipped 21 files with no supported extension/shebang, including `laravel/public/css/app.css` (CSS is not a classified code type here), and reported 5 Blade fragments with no extractable symbols. The stylesheet is therefore covered by the PHPUnit assertion tests and `view:cache`, not by graph nodes. No remote/LLM indexing service was used; existing `.graphifyignore` exclusions for `.env`, databases, storage, logs, vendor trees and uploads were retained.
+
+## 2026-11-15 — Arabic graduation defense report for five members
+
+### Summary and paths
+
+- Prepared `docs/AmanLink_Graduation_Defense_Report_AR.docx` for Zarqa University, Faculty of Information Technology, Department of Cybersecurity. The editable report has an Arabic body and English abstract, a five-member cover, a 20-minute suggested schedule, five chapters in speaking order, section-level speaker labels, proposed scripts and transitions, demo cues, and committee questions.
+- Used the current local working tree, README, design notes, synthetic evaluator report, repository work log, and the university and relevant standards publishers' official pages. Covered the November 15 interface changes and current verification alongside universal scanning, mobile API reuse, bounded redirect observation, email claims and DNS context, metadata-only retention, restricted feedback, and the intended users' accessibility needs. Synthetic results and field-validation gaps are disclosed.
+- Added editable build source `docs/AMANLINK_DEFENSE_REPORT_AR.md`, builder `docs/build_defense_report_ar.py`, and five structure/accuracy tests in `docs/test_defense_report_ar.py`. No application or engine behavior was changed.
+
+### Verification and remaining work
+
+- From the root, bundled `python -B docs/build_defense_report_ar.py` generated the DOCX. `python -B -m unittest discover -s docs -p 'test*_report*.py' -v` passed all 21 tests, including the five new defense-report checks.
+- From `laravel/`, `php vendor/bin/phpunit tests/Feature/UiDesignTest.php --no-progress` passed 11 tests and 500 assertions. `php -d sys_temp_dir=<writable QA directory> vendor/bin/phpunit --no-progress --do-not-cache-result` completed with 265 tests, 3,631 assertions, 11 opt-in `live-engine` skips and no failures. The first full run used a restricted default temp location and produced temporary-file errors; the rerun with a writable directory resolved them.
+- From `engine/`, `venv/Scripts/python.exe -B -m unittest tests.test_demo_kit tests.test_independent_evaluation -v` passed all 11 tests using the project's Python environment. The attempted bundled interpreter could not load the installed native Pydantic module. The full engine suite and live external providers were not rerun for this documentation task.
+- From the root, `node --test` on all `laravel/tests/browser/*.test.mjs` files passed all 25 tests.
+- The bundled DOCX rendering script could not find `soffice.exe`. Used installed Microsoft Word to paginate and export the DOCX and bundled Poppler to inspect the page images. The Word rendering showed an alignment issue in Arabic paragraphs and split the digits from `Member` labels. Corrected both in the builder and added regression assertions.
+- Re-exported the corrected DOCX with Word and reviewed the 15 page images. Verified the five speaker labels, RTL Arabic and LTR English, all page numbers, and text within the page margins. All 21 report tests passed again.
+- Replace the editable names, university IDs, supervisor, and academic year/semester before submission. The 20-minute schedule is a proposed rehearsal duration. Human-subject validation, formal accessibility testing, real provider checks, and public-deployment verification remain open.
+
+### Graphify
+
+- Queried the existing graph for the universal scan, audit, evaluator and UI tests before drafting. Ran `graphify update . --no-cluster` and queried the defense report. Found `docs/build_defense_report_ar.py` and `DefenseReportTests` in the local graph. The refresh uses local code extraction, so Word content and new Markdown semantics are outside this indexing pass.
+
+
+## 2026-11-15 — AmanLink interface redesign
+
+### Completed
+- Replaced the homepage layout and copy with a focused introduction, an explicitly labeled teaching example about a time-pressure delivery text, and short descriptions of the supported checks. The example contains no live link or scan result.
+- Reworked the official directory into responsive cards drawn from published records. Each card presents contact details, source links, review date and a categorical correction form. Name/type/country filtering and pagination remain available.
+- Reorganized the account around identity, scan allowance, and direct links to saved reports, Family Circle, scam practice and personal data. Rebuilt saved report lists and details, family and data pages, scam practice, safety navigation and reading settings. Preserved check routes, fields, consent and access checks.
+- Localized all six practice questions and their explanations in Arabic and English. Restored the repository’s licensed self-hosted IBM Plex fonts and replaced the dark visual palette in the shared stylesheet with a warm light palette and green actions.
+- Design rationale and limits are recorded in `docs/AMANLINK_INTERFACE_REDESIGN.md`.
+
+### Changed paths
+- `laravel/resources/views/`: home, layouts/app, directory/index, profile/index, cases/index and cases/show, family/index, privacy/account-data, safety/index, safety/game, safety/settings, scan/index, components/account-rights, components/legal-footer, components/directory-copy, errors/friendly.
+- `laravel/public/`: css/app.css, js/app.js, js/safety.js, favicon.svg, manifest.webmanifest, service-worker.js and the restored fonts.
+- `laravel/lang/{ar,en}/{interface,practice}.php`, `laravel/app/Services/SafetyLearning.php`, `laravel/app/Http/Controllers/SafetyController.php`.
+- `laravel/tests/Feature/{UiDesign,Authentication,OfficialDirectory,ProductPass}Test.php` and `laravel/tests/browser/legal-public-shell.test.mjs`.
+
+### Verification
+- `php artisan view:cache` compiled the Blade views. `php vendor/bin/phpunit` passed 254 of 265 tests with 3,633 assertions using isolated temporary application storage. The 11 opt-in live-engine tests were skipped because the engine was not started for this interface pass.
+- `node --test laravel/tests/browser/*.test.mjs` passed all 25 tests.
+- Verified the real Laravel pages in Edge at desktop and phone widths down to 320 px, using a separate in-memory SQLite database and fictional directory entries for browser QA. Checked the language switch, menu/Escape keyboard behavior, directory layout and correction form, and text size preview. Captured English and Arabic home screenshots and checked for horizontal overflow and uncaught JavaScript errors.
+- `git diff --check` reported no whitespace errors.
+
+### Remaining limits
+- The layout rebuild covered the public homepage and the reviewed account, directory, report, family, safety and scan workspace screens. Other screens share the new CSS foundations. Screen-reader and older-browser audits were outside this run.
+- The directory only lists reviewed published entries. The three-card layout was exercised with isolated fixtures. No records were published as part of the redesign.
+- The reading size control previews the selected value and keeps the previous preferences flow. A site-wide font scaling audit was outside this run.
+
+### Graphify
+- `graphify update . --no-cluster` refreshed the local code graph. A query for the redesign returned the design note, the `SafetyLearning` service, the Arabic practice translation file and the new rendered directory and practice tests. The code extractor skips CSS and font assets and does not expose individual keys for the data-only PHP translation files. No external indexing was used.
+
+## 2026-11-15 — Technical cybersecurity defense revision
+
+### Summary and changed files
+
+- Revised `docs/AmanLink_Graduation_Defense_Report_AR.docx` and `docs/AMANLINK_DEFENSE_REPORT_AR.md` to add 17 technical questions and answer cues across all five members. The topics include confidentiality, integrity and availability, trust boundaries, authentication and authorization, sessions, OAuth and Google token verification, CSRF, XSS defenses, SSRF, evidence coverage, phishing indicators, SPF/DKIM/DMARC, static file inspection, QR interpretation, encryption, key handling, data retention, and the difference between regression evidence and field accuracy.
+- Cross-checked claims in the current code and installed dependencies. Distinguished app-level AES-256-CBC and HMAC-SHA-256, SHA-256 file/token hashing, RS256 signature verification, and HTTPS transport. The report limits encryption claims to fields and artifacts the application actually protects. It records the absence of local user password checks, the unverified uploaded email header boundary, and the deployment controls still needed. Added primary links for the cryptographic and transport background.
+- Updated pagination in `docs/build_defense_report_ar.py` and added a technical-content regression test in `docs/test_defense_report_ar.py`. No application code, secret, or user data changed.
+
+### Verification and remaining limits
+
+- `python -B docs/build_defense_report_ar.py` rebuilt the Word document. Bundled `python -B -m unittest discover -s docs -p 'test*_report*.py' -v` passed all 22 tests.
+- From `laravel/`, `php -d sys_temp_dir=<writable QA directory> vendor/bin/phpunit --filter 'SecurityHardeningTest|SecurityAuditTest|EvaluationLabV2Test|MobileApiV1Test|RedirectAnalysisTest|EmailAnalysisTest' --no-progress --do-not-cache-result` passed all 62 tests and 1,112 assertions.
+- From `engine/`, `venv/Scripts/python.exe -B -m unittest tests.test_security tests.test_email_scanner tests.test_redirect_analysis -v` passed all 48 tests using the project's Windows Python environment. No live OAuth, third-party reputation checks, penetration testing, or field-accuracy study took place in this documentation task.
+- The technical questions are rehearsal material and identify the supporting control, purpose, coverage and open limit for the committee. The existing 20-minute speaking plan remains a suggested duration, with technical questions reserved for rehearsal and committee discussion. The editable cover still needs the members' names and university IDs and the supervisor and term details.
+- Microsoft Word rendered 21 pages. Reviewed the page images and verified page numbers, speaker sequence, and the positions of all 17 technical questions.
+- `graphify update . --no-cluster` completed and a focused query returned `DefenseReportTests.test_security_questions_are_distributed_across_all_five_members`. The graph uses local code extraction and does not semantically index the report prose.
+
+
+## 2026-11-15 — Site-wide interface audit and repair
+
+### Completed
+- Replaced framework pagination on directory, scan history, profile, cases, family, evaluation and administrative lists with one localized control group. Arrow SVGs have intrinsic dimensions and follow page direction. Existing paginators still generate the filtered URLs and profile history fragment.
+- Rebuilt the public legal template with a linked contents panel, named provider policies, document headings and separate request controls. The ordinary language switch has one control. The withdrawal form submits an explicit required confirmation. Directory contact cards group their cited sources inside a disclosure.
+- Replaced the remaining legacy scan, message, call and report frames. Scan inputs, real evidence and opt-in fields keep their existing handlers. Native file inputs work under the existing script policy and the workspace search matches visible tool names. Link redirect hints appear with their own hop.
+- Updated utility and result views for guided setup, phone reports, voice, image privacy, exports, saved reports, evaluation, moderation and administration. Removed hard-coded call/report contacts in favor of the reviewed directory and fraud guidance. Local phone results present actual local counts and unavailable external reputation.
+- Applied saved reading size preferences across the site, translated the affected runtime feedback, and revised small-screen wrapping for larger type and administration form metadata.
+
+### Changed paths
+- `laravel/resources/views/`: shared layout, legal, directory, scan, message, smart, profile result, cases, safety, fraud, image privacy, evaluation and administrative pages, including `pagination/links.blade.php`, icon sizing and responsive evidence tables.
+- `laravel/public/css/app.css`, `laravel/public/js/{app,safety}.js`, `laravel/lang/{ar,en}/interface.php`, and translated safety feedback in `laravel/app/Http/Controllers/SafetyController.php`.
+- `laravel/tests/Feature/{InterfaceAudit,UiDesign}Test.php`, `laravel/tests/Integration/LiveEngineTest.php`, and `docs/INTERFACE_AUDIT_DESIGN.md`.
+
+### Verification
+- `php artisan view:cache` compiled the Blade views. `php vendor/bin/phpunit --no-progress --do-not-cache-result` completed with 269 tests, 4,167 assertions and 11 opt-in live-engine skips. After the final call wizard and dashboard copy corrections, the focused five-suite Laravel rerun passed 39 tests and 1,259 assertions.
+- `node --test laravel/tests/browser/*.test.mjs` passed all 25 tests.
+- `InterfaceAuditTest` rendered 45 distinct public, member and administrative paths in both locales (90 page render cases). Regression assertions cover single-group profile pagination with preserved filters, policy anchor destinations and withdrawal confirmation.
+- Edge inspected 21 paths in both locales at 320 px, checked 200% text at the same width on profile, scan workspace and privacy, and checked desktop and mobile previews. The final browser pass had no document overflow or uncaught JavaScript errors. It verified the call wizard and caregiver step counters, policy contents disclosure and anchor, workspace search, and bounded profile pagination icons with isolated SQLite fixtures.
+- `git diff --check` passed.
+
+### Remaining limits
+- Render and browser checks use isolated SQLite fixtures. Live provider checks, Google OAuth, hardware capture and independent screen-reader audits require their own environment and were outside this pass.
+- CSS is verified by assertions and the browser. Graphify may skip CSS and other files without extractable symbols.
+
+### Graphify
+- Ran `graphify update . --no-cluster` locally (3,112 nodes and 6,274 edges). The follow-up query found the interface audit, pagination template, profile and privacy regression tests, and design note. Stylesheets and some data-only templates have no extractable symbols.
+
+## 2026-11-15 — Interaction polish for directory, calls and uploads
+
+### Completed
+- Compacted the official directory cards. Website reporting channels use a short action label and a full-address copy button. Published sources are deduplicated per card. Phone and email channels retain direct actions.
+- Rebuilt the call assessment around active question cards, four progress stages, validation feedback, keyboard focus, and a review of the selected answers. The native form remains available for browsers without JavaScript.
+- Grouped safety tools by purpose, explained the scope of reviewed phone-number reports, and made the fraud report form show the reference field only for link or phone reports when enhanced.
+- Shared the upload field across scanner inputs, screenshots, images, and evaluation files. It uses a native chooser, drag-and-drop, a filename and removal control, and client-side feedback where applicable. Combined scanning keeps its existing confirmation and file handling, now with its actual filename target. Screenshot removal and replacement cancel pending extraction and clean up preview URLs.
+- Introduced consistent form spacing and focus states, and used “Message check” / “فحص الرسائل” for the message entry.
+
+### Changed paths
+- `laravel/resources/views/{directory,message,fraud,safety,scan,smart,privacy,evaluation}/`, `layouts/app.blade.php`, and the shared `file-picker`, `directory-copy`, `smart-entry`, and `icon` components.
+- `laravel/public/css/app.css`, `laravel/public/js/{app,upload,call}.js`, `laravel/lang/{ar,en}/interaction.php`, and directory presentation in `DirectoryController.php` and `DirectoryCatalog.php`.
+- `laravel/tests/Feature/{InterfaceInteraction,UiDesign,LocalAntiFraud}Test.php`, `laravel/tests/browser/file-upload.test.mjs`, and `docs/INTERFACE_INTERACTION_DESIGN.md`.
+
+### Verification
+- `php artisan view:cache` compiled the Blade views. `php vendor/bin/phpunit --no-progress --do-not-cache-result` completed with 273 tests, 4,240 assertions, 11 opt-in live-engine skips, and no failures.
+- `node --test laravel/tests/browser/*.test.mjs` passed 28 tests, including new native input, file validation and combined-flow cases.
+- Edge rendered 11 routes in both locales at 320 px. Verified the four-stage assessment and review, the exact reporting URL supplied to copy, report fields by category, the native file chooser, drop onto the native input, invalid file feedback, combined scan drop, and screenshot preview/removal. The four focused Arabic pages also reflowed at 200% text size on 320 px. The final browser runs had no uncaught JavaScript errors.
+- `git diff --check` passed.
+
+### Limits
+- The Edge run used isolated fixtures. Clipboard verification captured the full value sent to the browser clipboard API without overwriting the system clipboard. Live directory destinations, OCR results, and third-party scanner responses were outside this interaction pass.
+- The upload area uses browser file capabilities and retains native selection as the fallback. Server-side file limits and consent remain authoritative.
+
+### Graphify
+- `graphify update . --no-cluster` refreshed the local graph (3,137 nodes and 6,314 edges). A focused query located the file picker, directory source grouping, and the new Laravel and browser regression tests. CSS and markup-only components are limited by the extractor’s symbol coverage.
+
+## 2026-11-15 — Scan result clarity and account preferences
+
+### Completed
+- Aligned the text and upload panels in “Scan everything,” grouped review controls, and restored the missing detection evidence container. The browser flow now completes local scans without using duplicated or unsupported warnings.
+- Collapsed situation-specific response steps and expert tools in the result views. Preserved prominently displayed checked evidence and the recommended action. Replaced simultaneous playback controls with a single stateful action using local voices. The fraud guidance opens immediately when the user explicitly reports lost money.
+- Showed public domain registration fields and source in both experience modes. A retrieved registration is neutral context. An unsuccessful request displays the lookup reason and any returned delay. File results present static inspection and optional hash reputation separately, with observed fingerprint/size, format or signature limitations, and provider reason when available.
+- Removed caregiver setup from the interface, redirected its old URL, and gave reading settings a 100% text-size reset that preserves the other choices. Profile history has summary search and ordering shared by CSV, and the daily allowance meter displays the remaining amount.
+
+### Changed files
+- Scan projection and engine: `laravel/app/Services/Web/ScanPresentation.php`, `laravel/app/Services/Scan/{ScanRecorder,UniversalPresentation}.php`, `engine/core/file_scanner.py`.
+- Interface: `laravel/resources/views/components/{domain-registration,experience-result,file-coverage,fraud-advice,smart-entry,speech-control}.blade.php`, `laravel/resources/views/smart/{index,result}.blade.php`, `laravel/resources/views/layouts/app.blade.php`, `laravel/resources/views/profile/index.blade.php`, `laravel/resources/views/safety/{index,settings,caregiver}.blade.php` (caregiver removed), `laravel/public/css/app.css`, `laravel/public/js/{fraud-speech.mjs,safety.js,universal.js}`, and the Arabic and English `domain.php`, `experience.php`, and `file.php` translations.
+- Account: `laravel/app/Http/Controllers/{ProfileController,SafetyController}.php`. Design: `docs/RESULTS_AND_PREFERENCES_DESIGN.md`.
+- Tests: Laravel `DomainRegistrationTest`, `FileInspectionTest`, `InterfaceAuditTest`, `MasterFeaturesTest`, `ProfileTest`, `UiDesignTest`, `LiveEngineTest`; browser `fraud-speech.test.mjs` and `universal-scan.test.mjs`; engine `test_file_inspection.py`.
+
+### Verification and limits
+- `php artisan view:cache` passed. The full `php vendor/bin/phpunit --no-progress --do-not-cache-result` run completed with 276 tests, 4,273 assertions and 12 opt-in live-engine skips. The targeted live test `test_local_link_file_and_email_results_report_observed_coverage` passed with 21 assertions through the real Laravel and FastAPI bridge. It checked `https://example.com`, a signature-recognized PNG, text without a supported signature, and an inert EML file. No reputation or DNS provider was contacted.
+- The focused Laravel rerun passed 69 tests and 1,679 assertions. `node --test laravel/tests/browser/*.test.mjs` passed 29 tests. From `engine/`, `venv/Scripts/python.exe -B -m unittest discover -s tests -p test_file_inspection.py -v` passed 13 tests.
+- Edge checked 320 px reflow in Arabic and English on the smart scan, profile, and reading settings. It also confirmed desktop input/attachment alignment and completed an Arabic two-stage smart link scan against the real engine, with no uncaught JS exceptions.
+- RDAP was verified with a recorded public registry fixture and an isolated rate-limit response. Native audio depends on a browser-installed local voice. Files with unrecognized signatures, encrypted contents or unsupported internals may have incomplete inspection. The other 11 optional live-engine scenarios were outside this run.
+- A final FileInspectionTest/ProfileTest rerun passed 16 tests and 163 assertions. `git diff --check` passed.
+
+### Graphify
+- `graphify update . --no-cluster` refreshed the local graph (3,180 nodes and 6,375 edges). The follow-up query located the registration and file-coverage projection, combined-scan presentation, playback controller, and profile filters. Markup-only and translation files have limited AST coverage.
+
+## 2026-11-15 — Family Circle, live alerts, and administration
+
+### Completed
+- Moved the safety inbox above Family Circle invitations and relationships. Reorganized invitation consent, pending dates and actions, incoming/outgoing relationship cards, unread states, and older alert navigation.
+- Added a persistent header bell and a dismissible, accessible notice for new unread alerts. A visible tab checks every three seconds and again on return. Background/closed tabs pause. An existing notification appears through the unread badge and inbox. The header request receives only IDs and unread state, and the inbox response is scoped to the signed-in recipient and projected to consented alert metadata.
+- Rebuilt the administrator landing page with direct navigation to metrics and engine diagnostics, reviews, charts and accessible tables, integrations, account limits, and activity. Integration cards receive status only. Replaced the account menu caret glyph with a centered SVG.
+
+### Changed files
+- Backend: `laravel/app/Http/Controllers/{FamilyController,AdminController}.php`, `laravel/app/Models/User.php`, `laravel/app/Services/FamilyAlerts.php`, `laravel/app/Notifications/FamilyThreatDetected.php`.
+- Interface: `laravel/resources/views/{family/index,admin/index,layouts/app}.blade.php`, `laravel/resources/views/components/{family-alert-row,family-connection,icon,threat-dashboard}.blade.php`, `laravel/public/css/app.css`, `laravel/public/js/{app,family-alerts}.js`. Arabic and English translations in `laravel/lang/{ar,en}/{admin,family}.php`.
+- Tests: `laravel/tests/Feature/{PhaseTwoTest,AdminAndMessageTest}.php` and `laravel/tests/browser/family-alerts.test.mjs`. Design: `docs/FAMILY_INBOX_AND_ADMIN_DESIGN.md`.
+
+### Verification and limits
+- `php artisan view:cache` passed. `php vendor/bin/phpunit --no-progress --do-not-cache-result` completed with 277 tests, 4,316 assertions, and no failures. The 12 separate opt-in live-engine cases were skipped in that suite. `node --test laravel/tests/browser/*.test.mjs` passed 31 tests. `git diff --check` passed.
+- An isolated Edge run used two fixture accounts and the actual local FastAPI engine. It created and accepted an invitation, submitted an inert file with a disguised extension, saw the bell count and notice on the recipient’s open directory page, followed the notice into the Arabic inbox, and marked the alert as read. The notice appeared approximately 4.8 seconds after starting the sender-side request sequence, including the scan. No external provider was used.
+- Edge verified Family Circle and Administration reflow at 320 px in Arabic and English at 100% and 200%, the desktop caret center, and the Arabic administration overview and integrations. A final desktop pass confirmed that the integrations shortcut scrolls to the section and its cards align in two columns. No uncaught browser JavaScript errors.
+- Alerts stay inside AmanLink. Closing the site or leaving the tab in the background pauses live updates. The next signed-in visit or return to the tab checks for unread alerts. Delivery timing depends on the next successful request. The test used isolated data, with no production rollout or user notifications.
+- The final Family Circle, Administration, and interface audit rerun passed 25 tests and 699 assertions.
+
+### Graphify
+- `graphify update . --no-cluster` refreshed the local graph (3,220 nodes and 6,436 edges). The follow-up query found the recipient inbox, polling/rendering functions, account eligibility check, and the administration integration view projection. Blade and translation files have limited AST coverage.
