@@ -579,14 +579,14 @@ Use the exact commands in `docs/LEGAL_INFORMATION_DESIGN.md`. Manual checks: ope
 
 ### Changed files
 - `.gitignore`
-- The previously pending project changes included in commit `fc47e3b` (244 files across the Laravel app, engine, docs, and tests).
+- The previously pending project changes included in commit `fc47e3b` (244 files across the Laravel app, engine, docs, and tests); this work-log update was committed as `21d63c4`.
 - `docs/WORK_LOG.md`
 
 ### How to test
 - No application test suite was run for this Git publication task.
 - Push verification: `git ls-remote origin HEAD refs/heads/fix/full-product-pass refs/heads/main` returned commit `fc47e3b` for `HEAD` and `fix/full-product-pass`.
 - Repository status confirmed the local branch tracks `origin/fix/full-product-pass`.
-- `graphify update . --no-cluster` completed and reported no changed code files among 519 scanned files. A local graph query completed against 3,220 nodes.
+- `graphify update . --no-cluster` completed; the post-log refresh re-extracted the updated work log and rebuilt the graph to 3,225 nodes / 6,440 edges. A query returned the new GitHub publication entry.
 
 ### Known limitations
 - The changes are on `fix/full-product-pass`; the repository's default branch was not changed.
