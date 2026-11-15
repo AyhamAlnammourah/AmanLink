@@ -570,3 +570,24 @@ Use the exact commands in `docs/LEGAL_INFORMATION_DESIGN.md`. Manual checks: ope
 
 ### Graphify
 - `graphify update . --no-cluster` refreshed the local graph (3,220 nodes and 6,436 edges). The follow-up query found the recipient inbox, polling/rendering functions, account eligibility check, and the administration integration view projection. Blade and translation files have limited AST coverage.
+
+## 2026-11-16 — Publish project to GitHub
+
+### Summary
+- Added the GitHub remote and pushed the current `fix/full-product-pass` branch. GitHub reports commit `fc47e3b75e9b536f03f0415af556b83dae57d617` at that branch.
+- Added ignore rules for local `.agents/` configuration and temporary Office lock files. Existing `.env` files, local databases, logs, dependency trees, and Graphify output remain excluded; `.env.example` templates remain publishable.
+
+### Changed files
+- `.gitignore`
+- The previously pending project changes included in commit `fc47e3b` (244 files across the Laravel app, engine, docs, and tests).
+- `docs/WORK_LOG.md`
+
+### How to test
+- No application test suite was run for this Git publication task.
+- Push verification: `git ls-remote origin HEAD refs/heads/fix/full-product-pass refs/heads/main` returned commit `fc47e3b` for `HEAD` and `fix/full-product-pass`.
+- Repository status confirmed the local branch tracks `origin/fix/full-product-pass`.
+- `graphify update . --no-cluster` completed and reported no changed code files among 519 scanned files. A local graph query completed against 3,220 nodes.
+
+### Known limitations
+- The changes are on `fix/full-product-pass`; the repository's default branch was not changed.
+- Graphify did not rebuild because it detected no changed code files. Its attempt to refresh the globally installed skill was denied by filesystem permissions, but graph refresh and query completed.
