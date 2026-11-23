@@ -30,6 +30,40 @@ class LinkScannerTest(unittest.TestCase):
         self.assertEqual(result['threat_level'], 'no_warning')
         self.assertFalse(result['details']['scheme_inferred'])
 
+    def test_ordinary_authentication_and_long_query_are_not_warning_proof_alone(self):
+        # Authored lexical cases, never visited; no live service safety is asserted.
+        addresses = [
+            'https://accounts.google.com/v3/signin/identifier',
+            'https://accounts.google.com/v3/signin/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&flowName=GlifWebSignIn&service=mail&state=' + 'a' * 250,
+            'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=synthetic-client&response_type=code&redirect_uri=https%3A%2F%2Fexample.test%2Fcallback&scope=openid&state=' + 'b' * 150,
+            'https://login.example.com/login',
+        ]
+        with patch('socket.create_connection', side_effect=AssertionError('No networking')):
+            for address in addresses:
+                with self.subTest(address=address):
+                    result = scan_link(address)
+                    self.assertEqual('no_warning', result['threat_level'])
+                    self.assertEqual('ok', result['details']['analysis_status'])
+                    self.assertEqual('Not performed', result['details']['connection_check'])
+                    self.assertTrue(result['evidence'])
+                    self.assertIn('do not guarantee safety', result['summary'])
+
+    def test_official_name_does_not_override_actual_foreign_authority(self):
+        cases = [
+            ('https://accounts.google.com@attacker.example.org/login', 'potential_threat', 'userinfo'),
+            ('https://accounts.google.com.attacker.example.org/login', 'use_caution', 'brand_subdomain'),
+        ]
+        for address, verdict, signal in cases:
+            with self.subTest(address=address):
+                result = scan_link(address)
+                if '@' in address:
+                    self.assertEqual('attacker.example.org', result['details']['host'])
+                else:
+                    self.assertTrue(result['details']['host'].endswith('.attacker.example.org'))
+                self.assertEqual('example.org', result['details']['registered_domain'])
+                self.assertEqual(verdict, result['threat_level'])
+                self.assertIn(signal, [item['signal'] for item in result['evidence']])
+
     def test_explicit_http_warns_about_connection_without_claiming_phishing(self):
         result = scan_link('http://google.com')
         self.assertEqual(result['threat_level'], 'use_caution')

@@ -1,0 +1,70 @@
+{% extends "studio.html" %}
+{% from "upload_field.html" import upload_field with context %}
+{% block title %}{{ title }} · AmanLink{% endblock %}
+{% block scripts %}
+{% if file_input or name == 'message' %}<script defer src="/js/upload.js?v={{ asset_version }}"></script>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="interface-page flask-tool {{ 'message-page' if name == 'message' }}">
+  <header class="interface-heading">
+    <a class="text-link tool-back" href="/tools">{{ nav_copy.tools }}</a>
+    <h1>{{ title }}</h1>
+    {% if description %}<p>{{ description }}</p>{% endif %}
+  </header>
+  <div class="{{ 'tool-columns message-layout' if name == 'message' }}">
+    <section class="flask-panel">
+      <form class="form-stack" method="post" enctype="multipart/form-data" data-native>
+        <input type="hidden" name="csrf" value="{{ token }}">
+        {% if file_input %}
+          {% set allowed = 'image/jpeg,image/png,image/webp' if name == 'image' else '.eml,message/rfc822' if name == 'email' else '' %}
+          {% set limit = 104857600 if name == 'image' else 5242880 if name == 'email' else 16777216 %}
+          {{ upload_field('tool-file', 'file', ('Choose a file' if locale == 'en' else 'اختر ملفًا'),
+                          ('Maximum ' ~ (limit // 1048576) ~ ' MiB') if locale == 'en' else ('الحد الأقصى ' ~ (limit // 1048576) ~ ' ميبيبايت'),
+                          allowed, limit, true) }}
+        {% else %}
+          <div class="form-field">
+            <label for="tool-value">{{ ('Review or paste the message' if locale == 'en' else 'راجع الرسالة أو ألصقها') if name == 'message' else copy.value }}</label>
+            <textarea id="tool-value" name="value" rows="7" dir="auto" maxlength="10000" required></textarea>
+          </div>
+          {% if name == 'message' %}
+          <div class="form-field">
+            <label for="message-source">{{ 'Message source' if locale == 'en' else 'مصدر الرسالة' }}</label>
+            <select id="message-source" name="source">
+              <option value="other">{{ 'Other source' if locale == 'en' else 'مصدر آخر' }}</option>
+              <option value="whatsapp">WhatsApp</option><option value="sms">SMS</option><option value="messenger">Messenger</option>
+            </select>
+          </div>
+          {% endif %}
+        {% endif %}
+        {% if name != 'image' %}
+          <label class="consent-label"><input type="checkbox" name="external_consent" value="yes">
+          {% if name == 'message' %}{{ 'I allow sending up to 2,000 characters of this message to Google Gemini for an additional opinion.' if locale == 'en' else 'أوافق على إرسال ما يصل إلى ٢٠٠٠ حرف من الرسالة إلى Google Gemini للحصول على رأي إضافي.' }}
+          {% elif name == 'file' %}{{ 'I allow checking the file hash with VirusTotal. The file itself is not sent.' if locale == 'en' else 'أوافق على التحقق من بصمة الملف عبر VirusTotal. لا يُرسل الملف نفسه.' }}
+          {% elif name == 'email' %}{{ 'I allow DNS lookups for the sender’s domain. The email file is not sent to a provider.' if locale == 'en' else 'أوافق على استعلامات DNS لنطاق المرسل. لا يُرسل ملف البريد إلى مزوّد خارجي.' }}
+          {% else %}{{ copy.external }}{% endif %}</label>
+        {% endif %}
+        <div class="action-row">
+          <button type="submit" class="button button-primary">{{ copy.submit }}</button>
+          {% if name == 'image' %}<button type="submit" class="button button-secondary" formaction="/tools/image/scrub">{{ 'Download clean PNG' if locale == 'en' else 'تنزيل صورة PNG منظّفة' }}</button>{% endif %}
+        </div>
+      </form>
+    </section>
+    {% if name == 'message' %}
+      <section class="flask-panel" data-message-ocr>
+        <h2>{{ 'Start with a screenshot' if locale == 'en' else 'ابدأ بلقطة شاشة' }}</h2>
+        <p class="field-hint">{{ 'Extract text locally and correct any errors before running the scan.' if locale == 'en' else 'استخرج النص محليًا وصحّح أي أخطاء قبل إجراء الفحص.' }}</p>
+        {{ upload_field('message-image', 'image', ('Screenshot' if locale == 'en' else 'لقطة الشاشة'),
+                        public_copy.upload.formats_image, 'image/png,image/jpeg,image/webp', 5242880) }}
+        <button class="button button-secondary" type="button" data-extract-message
+          data-pending="{{ 'Reading the screenshot…' if locale == 'en' else 'جارٍ قراءة لقطة الشاشة…' }}"
+          data-ready="{{ 'Review the extracted text, then run the check.' if locale == 'en' else 'راجع النص المستخرج ثم شغّل الفحص.' }}"
+          data-edited="{{ 'Your edits were kept. Extract again to replace the text.' if locale == 'en' else 'حُفظت تعديلاتك في المحرر. استخرج النص مرة أخرى لاستبداله.' }}"
+          data-error="{{ 'Choose a supported image or paste the text manually.' if locale == 'en' else 'اختر صورة مدعومة أو ألصق النص يدويًا.' }}">
+          {{ 'Extract text' if locale == 'en' else 'استخرج النص' }}
+        </button>
+        <p class="field-hint" role="status"></p>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

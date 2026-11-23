@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 import httpx
 from tldextract import TLDExtract
@@ -20,6 +21,7 @@ from core.public_http import resolve_public
 MAX_REDIRECTS = 5
 DEADLINE = 5
 HEADER_LIMIT = 16 * 1024
+HEAD_PREFIX_LIMIT = 8192
 _slots = threading.BoundedSemaphore(4)
 _extract = TLDExtract(suffix_list_urls=(), cache_dir=None)
 TECHNOLOGY_SIGNATURES = {
@@ -107,7 +109,74 @@ class HeaderSocket:
         return HeaderReader(self.connection)
 
 
-def fetch_headers(url, deadline):
+class RefreshParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values = []
+        self.in_head = True
+        self.base_href_present = False
+        self.inert_depth = 0
+
+    def handle_endtag(self, tag):
+        if tag in ('template', 'noscript') and self.inert_depth:
+            self.inert_depth -= 1
+            return
+        if self.inert_depth:
+            return
+        if tag == 'head':
+            self.in_head = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('template', 'noscript'):
+            self.inert_depth += 1
+            return
+        if self.inert_depth:
+            return
+        if tag == 'body':
+            self.in_head = False
+        if self.in_head and tag == 'base' and dict(attrs).get('href'):
+            self.base_href_present = True
+        if self.in_head and tag == 'meta':
+            attributes = dict(attrs)
+            if (attributes.get('http-equiv') or '').strip().casefold() == 'refresh':
+                self.values.append(attributes.get('content') or '')
+
+
+def parse_refresh(values):
+    if len(values) != 1 or len(values[0]) > 2048:
+        return None
+    match = re.fullmatch(r'\s*(\d{1,4})(?:\.\d{1,3})?\s*;\s*url\s*=\s*(.+?)\s*', values[0], re.I)
+    if not match:
+        return None
+    return match[2].strip('"\'') or None
+
+
+def inspect_refresh(response):
+    values = response.headers.get_all('Refresh', [])
+    if values:
+        destination = parse_refresh(values)
+        return ('http_refresh', destination, 0) if destination else ('inconclusive', None, 0)
+    content_type = response.headers.get_content_type()
+    if content_type != 'text/html':
+        return 'not_applicable', None, 0
+    if response.headers.get('Content-Encoding', 'identity').lower() != 'identity':
+        return 'inconclusive', None, 0
+    try:
+        # The worker deadline still covers reads. Leave room for chunk framing.
+        response.fp.remaining = HEAD_PREFIX_LIMIT + 4096
+        content = response.read(HEAD_PREFIX_LIMIT)
+    except (OSError, http.client.HTTPException, StopLookup):
+        return 'unavailable', None, None
+    parser = RefreshParser()
+    parser.feed(content.decode('utf-8', errors='replace'))
+    destination = parse_refresh(parser.values)
+    if destination and not parser.base_href_present:
+        return 'meta_refresh', destination, len(content)
+    status = 'inconclusive' if parser.values or (parser.in_head and len(content) == HEAD_PREFIX_LIMIT) else 'not_found'
+    return status, None, len(content)
+
+
+def fetch_headers(url, deadline, *, include_details=False):
     try:
         addresses = resolve_public(url.host)
     except Exception:
@@ -122,8 +191,21 @@ def fetch_headers(url, deadline):
     try:
         connection.settimeout(remaining)
         connection.connect((address, url.port or (443 if url.scheme == 'https' else 80)))
+        tls = {'status': 'not_applicable'}
         if url.scheme == 'https':
-            connection = ssl.create_default_context().wrap_socket(connection, server_hostname=url.host)
+            try:
+                connection = ssl.create_default_context().wrap_socket(connection, server_hostname=url.host)
+            except ssl.SSLCertVerificationError:
+                if include_details:
+                    raise StopLookup('certificate_verification_failed') from None
+                raise
+            if include_details:
+                certificate = connection.getpeercert()
+                tls = {'status': 'completed', 'version': connection.version(),
+                       'not_before': certificate.get('notBefore'), 'not_after': certificate.get('notAfter')}
+                for key in ('subject', 'issuer'):
+                    tls[key] = next((value[:200] for row in certificate.get(key, ()) for name, value in row
+                                     if name == 'commonName'), None)
         connection.settimeout(max(.001, deadline - time.monotonic()))
         host = url.netloc.decode('ascii')
         request = b'GET ' + url.raw_path + b' HTTP/1.1\r\nHost: ' + host.encode('ascii') + b'\r\nUser-Agent: AmanLink-Redirect-Observer/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n'
@@ -143,6 +225,16 @@ def fetch_headers(url, deadline):
                         if pattern.search(value):
                             technology_hints.append({'technology': technology, 'source_header': header})
             technology_hints = list({(item['technology'], item['source_header']): item for item in technology_hints}.values())
+            if include_details:
+                allowed = ('Content-Type', 'Strict-Transport-Security', 'X-Content-Type-Options',
+                           'X-Frame-Options', 'Referrer-Policy')
+                headers = {name.lower(): response.headers[name][:256] for name in allowed if name in response.headers}
+                details = {'headers': headers, 'tls': tls, 'connected_ip': address,
+                           'content_security_policy_present': 'Content-Security-Policy' in response.headers}
+                if 200 <= response.status < 300 and response.status != 204 and response.fp is not None:
+                    refresh, destination, size = inspect_refresh(response)
+                    details.update(refresh_status=refresh, refresh_destination=destination, body_bytes_read=size)
+                return response.status, locations, technology_hints, details
             return response.status, locations, technology_hints
         finally:
             response.close()  # Do not call read(), even for zero-length or redirect bodies.
@@ -150,7 +242,7 @@ def fetch_headers(url, deadline):
         connection.close()
 
 
-def observe(url, consent, fetch=fetch_headers, clock=time.monotonic):
+def observe(url, consent, fetch=fetch_headers, clock=time.monotonic, *, include_details=False):
     out = {'status': 'inconclusive', 'reason': 'consent_required', 'hops': [], 'final_registered_domain': None, 'body_bytes_read': 0}
     if consent is not True:
         return out
@@ -164,13 +256,13 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic):
             if str(current) in seen:
                 raise StopLookup('loop')
             seen.add(str(current))
-            response = fetch(current, deadline)
+            response = fetch(current, deadline, include_details=True) if include_details else fetch(current, deadline)
             # Keep injected/legacy two-field readers usable; they simply have no
             # technology metadata. The production header reader returns three.
-            if not isinstance(response, (tuple, list)) or len(response) not in (2, 3):
+            if not isinstance(response, (tuple, list)) or len(response) not in (2, 3, 4):
                 raise StopLookup('unsupported_response')
             status, locations = response[:2]
-            technology_hints = response[2] if len(response) == 3 else []
+            technology_hints = response[2] if len(response) >= 3 and not include_details else []
             if not isinstance(technology_hints, list) or len(technology_hints) > 10:
                 raise StopLookup('unsupported_response')
             technology_hints = [item for item in technology_hints if isinstance(item, dict)
@@ -178,20 +270,40 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic):
                 and TECHNOLOGY_HEADER[item['technology']] == item.get('source_header')]
             if clock() >= deadline:
                 raise StopLookup('timeout')
-            out['hops'].append({'url': display_url(current), 'http_status': status,
-                'registered_domain': registered_domain(current.host), 'technology_hints': technology_hints})
+            hop = {'url': str(current.copy_with(query=None)) if include_details else display_url(current),
+                   'http_status': status, 'registered_domain': registered_domain(current.host),
+                   'technology_hints': technology_hints}
+            if include_details and len(response) == 4:
+                hop.update({key: value for key, value in response[3].items() if key != 'refresh_destination'})
+                read = response[3].get('body_bytes_read', 0)
+                out['body_bytes_read'] = (out['body_bytes_read'] + read
+                                          if read is not None and out['body_bytes_read'] is not None else None)
+            out['hops'].append(hop)
             if status == 429:
                 raise StopLookup('rate_limited')
-            if status not in (301, 302, 303, 307, 308):
+            http_redirect = status in (301, 302, 303, 307, 308)
+            refresh_target = response[3].get('refresh_destination') if include_details and len(response) == 4 else None
+            if not http_redirect and not refresh_target:
                 if 300 <= status < 400 or status < 200:
                     raise StopLookup('unsupported_response')
+                if hop.get('refresh_status') in ('inconclusive', 'unavailable'):
+                    raise StopLookup('refresh_inconclusive')
                 out.update(status='complete', reason='observed', final_registered_domain=registered_domain(current.host))
+                if include_details:
+                    out['final_url'] = hop['url']
                 return out
-            if len(locations) != 1 or not locations[0].strip() or len(locations[0]) > 2000:
-                raise StopLookup('invalid_location')
+            if http_redirect:
+                if len(locations) != 1 or not locations[0].strip() or len(locations[0]) > 2000:
+                    raise StopLookup('invalid_location')
+                destination = locations[0].strip()
+                if include_details:
+                    hop['redirect_type'] = 'http_status'
+            else:
+                destination = refresh_target
+                hop['redirect_type'] = hop['refresh_status']
             if index == MAX_REDIRECTS:
                 raise StopLookup('hop_limit')
-            current = validate_url(urljoin(str(current), locations[0].strip()))
+            current = validate_url(urljoin(str(current), destination))
     except StopLookup as error:
         out['reason'] = str(error)
     except (TimeoutError, socket.timeout):
@@ -201,7 +313,7 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic):
     return out
 
 
-def isolated_redirects(url, consent):
+def isolated_redirects(url, consent, *, include_details=False):
     """No URL in argv/env, no credentials inherited, no files or shared worker state."""
     fallback = {'status': 'inconclusive', 'reason': 'consent_required', 'hops': [], 'final_registered_domain': None, 'body_bytes_read': 0}
     if consent is not True:
@@ -227,12 +339,13 @@ def isolated_redirects(url, consent):
             process.communicate()
             return {**fallback, 'reason': 'timeout'}
         try:
-            output, _ = process.communicate(json.dumps({'url': url, 'consent': True}).encode(), timeout=remaining)
+            output, _ = process.communicate(json.dumps({'url': url, 'consent': True,
+                **({'include_details': True} if include_details else {})}).encode(), timeout=remaining)
         except subprocess.TimeoutExpired:
             process.kill()
             process.communicate()
             return {**fallback, 'reason': 'timeout'}
-        if process.returncode != 0 or len(output) > 20000:
+        if process.returncode != 0 or len(output) > (50000 if include_details else 20000):
             return {**fallback, 'reason': 'worker_unavailable'}
         return json.loads(output)
     except Exception:

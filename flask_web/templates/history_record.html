@@ -1,0 +1,11 @@
+{% extends "studio.html" %}
+{% block content %}<article class="interface-page profile-page">
+<header class="interface-heading"><a href="/profile#history">{{ nav_copy.cases }}</a>
+<h1>{{ 'Saved scan metadata' if locale == 'en' else 'بيانات الفحص المحفوظة' }}</h1></header>
+<section class="content-panel"><dl class="result-facts__grid">
+<div><dt>{{ 'Tool' if locale == 'en' else 'الأداة' }}</dt><dd><a href="{{ '/scan/link' if row.scan_type in ('link', 'redirects') else '/tools/' ~ row.scan_type }}">{{ history_titles.get(row.scan_type, row.scan_type) }}</a></dd></div>
+<div><dt>{{ 'Time in Amman' if locale == 'en' else 'الوقت في عمّان' }}</dt><dd><time dir="ltr">{{ row.created_at[:19]|replace('T',' ') }}</time></dd></div>
+<div><dt>{{ 'Result' if locale == 'en' else 'النتيجة' }}</dt><dd>{% include 'history_status.html' %}</dd></div>
+<div><dt>{{ 'Evidence count' if locale == 'en' else 'عدد الأدلة' }}</dt><dd>{{ row.evidence_count }}</dd></div>
+</dl><p>{{ 'The saved record contains metadata only. Run a new check to see current evidence.' if locale == 'en' else 'يحتوي السجل المحفوظ على البيانات الوصفية فقط. شغّل فحصًا جديدًا للاطلاع على الأدلة الحالية.' }}</p></section>
+</article>{% endblock %}

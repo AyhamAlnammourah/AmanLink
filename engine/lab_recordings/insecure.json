@@ -1,0 +1,116 @@
+{
+  "schema": "amanlink-lab-recording-v1",
+  "fixture_id": "insecure",
+  "fixture_sha256": "b86dd3935f822b7c4454926675c35a54ce9d4d12bf41a62491784216b7cb15a3",
+  "policy_sha256": "c289f252d467275b4fd30157967945964c2419dc74657cf067bca75f9a9dd388",
+  "policy_version": "controlled_forms_v1",
+  "capture_origin": "controlled_simulation",
+  "captured_at": "2026-11-17T21:38:10.075438+03:00",
+  "result": {
+    "scan_type": "message",
+    "threat_level": "potential_threat",
+    "summary": "Controlled laboratory findings provide guidance for this authored fixture.",
+    "summary_ar": "تقدّم نتائج المختبر المضبوط إرشادًا لهذه العينة المؤلفة.",
+    "indicators": [],
+    "evidence": [
+      {
+        "signal": "controlled_insecure_sensitive_submission",
+        "stage": "destination",
+        "kind": "controlled_form",
+        "severity": "use_caution",
+        "explanation": {
+          "en": "The inspected form requests submission outside the controlled destination or sensitive-data policy.",
+          "ar": "يطلب النموذج المفحوص إرسالًا يتجاوز سياسة الوجهة أو البيانات الحساسة في المختبر المضبوط."
+        },
+        "source": "controlled_forms_v1",
+        "origin": "controlled_simulation"
+      }
+    ],
+    "analysis": {
+      "schema_version": "amanlink-x-lab-v1",
+      "rules_sha256": "b86dd3935f822b7c4454926675c35a54ce9d4d12bf41a62491784216b7cb15a3"
+    },
+    "details": {
+      "analysis_status": "ok",
+      "analysis_mode": "controlled_lab",
+      "fixture_id": "insecure",
+      "origin": "controlled_simulation",
+      "policy_version": "controlled_forms_v1",
+      "evidence": [
+        {
+          "signal": "controlled_insecure_sensitive_submission",
+          "stage": "destination",
+          "kind": "controlled_form",
+          "severity": "use_caution",
+          "explanation": {
+            "en": "The inspected form requests submission outside the controlled destination or sensitive-data policy.",
+            "ar": "يطلب النموذج المفحوص إرسالًا يتجاوز سياسة الوجهة أو البيانات الحساسة في المختبر المضبوط."
+          },
+          "source": "controlled_forms_v1",
+          "origin": "controlled_simulation"
+        }
+      ],
+      "timeline": [
+        {
+          "event": "form_inspected",
+          "form": 1,
+          "field_count": 1,
+          "destination_relation": "same_origin"
+        },
+        {
+          "event": "identity_fields_filled",
+          "form": 1,
+          "field_count": 1
+        },
+        {
+          "event": "submission_blocked",
+          "form": 1,
+          "reason": "insecure_sensitive_submission",
+          "sensitive_fields": true
+        }
+      ],
+      "ghost_identity": {
+        "exercised": true,
+        "generated_field_count": 1
+      },
+      "protection": {
+        "dispatch_count": 0,
+        "received_field_count": 0,
+        "blocked_count": 1
+      },
+      "isolated_browser": {
+        "status": "unavailable",
+        "reason": "isolation_not_qualified"
+      },
+      "external_apis_used": [],
+      "reasoning": {
+        "version": "stage_rules_v1",
+        "observed": [
+          {
+            "stage": "destination",
+            "signal": "controlled_insecure_sensitive_submission",
+            "status": "observed_indicator"
+          }
+        ],
+        "possible_next_steps": [
+          {
+            "stage": "destination",
+            "status": "hypothetical",
+            "basis_signals": [
+              "controlled_insecure_sensitive_submission"
+            ],
+            "explanation": {
+              "en": "An unexpected destination may receive submitted information.",
+              "ar": "قد تتلقى وجهة غير متوقعة المعلومات المرسلة."
+            },
+            "advice": {
+              "en": "Verify the destination before submitting sensitive information.",
+              "ar": "تحقّق من الوجهة قبل إرسال معلومات حساسة."
+            }
+          }
+        ]
+      }
+    }
+  },
+  "recording_sha256": "7e99a69abdf153a541cdbe4fcc86b8c16d59ca80838dcc42508672425c5ce0d9"
+}

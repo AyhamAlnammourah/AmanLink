@@ -40,7 +40,7 @@ def decode_pixels(data):
     from core.image_privacy import open_image
     cv2.setNumThreads(1)
     start = time.monotonic()
-    with open_image(data) as original:
+    with open_image(data, max_bytes=MAX_IMAGE_BYTES) as original:
         oriented = ImageOps.exif_transpose(original)
         try:
             rgb = oriented.convert('RGB')

@@ -1,0 +1,73 @@
+{% from 'report_components.html' import report_hero, report_evidence, report_facts %}
+{% set heading = verdicts[report.tone][locale] if report.tone in verdicts else scan_labels.no_verdict %}
+{% set details = result.get('details', {}) %}
+{% set tool = studio_context['copy'].tools.get(result.get('scan_type'), {}) %}
+{% set warnings_first = report.tone in ('potential_threat', 'use_caution') %}
+<article class="interface-page link-report" aria-labelledby="scan-report-title">
+  {% if tool_path %}<div class="link-report-bar"><a class="link-report-back" href="{{ tool_path }}">{{ scan_labels.back }}</a></div>{% endif %}
+  {{ report_hero(report.tone, heading, scan_labels.status ~ (' · ' ~ tool.title if tool.title else ''),
+     result.get('summary_ar' if locale == 'ar' else 'summary'), copy.guidance) }}
+
+  {% if report.incomplete or report.automatic_limit %}
+  <aside class="link-report-panel scan-coverage-note" role="status">
+    {% if report.incomplete %}<p>{{ scan_labels.incomplete }}</p>{% endif %}
+    {% if report.automatic_limit %}<p>{{ scan_labels.automatic_limit }}</p>{% endif %}
+  </aside>
+  {% endif %}
+
+  {% if warnings_first and report.evidence %}<section class="scan-evidence-panel" data-report-section="evidence">
+    {{ report_evidence(scan_labels.evidence, report.evidence, locale) }}
+  </section>{% endif %}
+
+  {% if result.get('scan_type') == 'qr' %}
+    {% set qr = public_copy.qr %}
+    {% set codes = details.get('codes', [result] if details.get('qr_type') and details.qr_type != 'UNKNOWN' else []) %}
+    <section class="link-report-panel" data-report-section="qr" aria-labelledby="scan-qr-title">
+      <header class="link-report-panel-head"><div><h2 id="scan-qr-title">{{ qr.results }}</h2><p class="link-report-muted">{{ qr.limits }}</p></div></header>
+      {% if codes %}<ul class="scan-qr-grid" role="list">
+        {% for code in codes %}<li class="link-coverage-card">
+          <h3>{{ scan_labels.code }} {{ loop.index }}{% if code.details.get('qr_type') %} · <bdi>{{ code.details.qr_type }}</bdi>{% endif %}</h3>
+          {% if code.details.get('full_url') %}<p>{{ qr.full_url }}</p><p><bdi dir="ltr">{{ code.details.full_url }}</bdi></p>
+          {% elif code.details.get('credential_redacted') %}<p>{{ qr.redacted }}</p>{% endif %}
+          {% if code.details.get('host') %}<p>{{ qr.host }} · <bdi dir="ltr">{{ code.details.host }}</bdi></p>{% endif %}
+        </li>{% endfor %}
+      </ul>{% else %}<p>{{ qr.none }}</p>{% endif %}
+    </section>
+  {% endif %}
+
+  {% for section in report.sections %}
+  <section class="link-report-panel" data-report-section="{{ section.key }}" aria-labelledby="scan-{{ section.key }}-title">
+    <header class="link-report-panel-head"><h2 id="scan-{{ section.key }}-title">{{ section.title }}</h2></header>
+    {{ report_facts(section.facts) }}
+    {% if section.note %}<p class="link-report-muted">{{ section.note }}</p>{% endif %}
+    {% if section.entries %}<ul class="scan-hosts" role="list">{% for entry in section.entries %}<li><bdi dir="ltr">{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% endfor %}
+
+  {% if report.checks %}<section class="link-report-panel" data-report-section="coverage" aria-labelledby="scan-coverage-title">
+    <header class="link-report-panel-head"><h2 id="scan-coverage-title">{{ scan_labels.coverage }}</h2></header>
+    <ul class="link-coverage-grid scan-checks" role="list">
+      {% for check in report.checks %}<li class="link-coverage-card" data-state="{{ check.state }}">
+        <h3><bdi>{{ check.source }}</bdi>{% if check.code %} · {{ scan_labels.code }} {{ check.code }}{% endif %}</h3>
+        <p class="link-coverage-state"><span aria-hidden="true"></span>{{ check.status }}</p>
+        {% if check.ratio is not none %}<p class="link-vendor-count"><bdi dir="ltr">{{ check.ratio.flagged }}/{{ check.ratio.total }}</bdi> {{ scan_labels.flagged }}</p>{% endif %}
+      </li>{% endfor %}
+    </ul>
+  </section>{% endif %}
+
+  {% if not warnings_first and report.evidence %}<section class="scan-evidence-panel" data-report-section="evidence">
+    {{ report_evidence(scan_labels.evidence, report.evidence, locale) }}
+  </section>{% endif %}
+
+  {% if report.schema is not none or report.evidence or details.get('sha256') %}
+  <details class="link-technical"{% if studio_context.expert %} open{% endif %}>
+    <summary>{{ scan_labels.technical }}</summary>
+    <div class="link-technical-body"><dl class="target-facts">
+      {% if report.evidence %}<div><dt>{{ scan_labels.counts }}</dt><dd>{{ report.evidence|length }}</dd></div>{% endif %}
+      {% if report.schema is not none %}<div><dt>{{ scan_labels.schema }}</dt><dd><bdi>{{ report.schema }}</bdi></dd></div>{% endif %}
+      {% if result.get('scan_type') == 'file' and details.get('sha256') %}<div class="scan-hash"><dt>SHA-256</dt><dd><bdi dir="ltr">{{ details.sha256 }}</bdi></dd></div>{% endif %}
+    </dl></div>
+  </details>
+  {% endif %}
+  {% if save_receipt %}{% include 'scan_save.html' %}{% endif %}
+</article>

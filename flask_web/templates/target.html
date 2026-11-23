@@ -1,0 +1,39 @@
+{% extends "studio.html" %}
+{% block title %}{{ labels.title }} · AmanLink{% endblock %}
+{% macro status(value) %}{{ states.get(value, states.unavailable)[locale] }}{% endmacro %}
+{% macro fact(label, value, fallback=true) %}
+  {% if value is not none or fallback %}<div><dt>{{ label }}</dt><dd><bdi>{{ value if value is not none else status('unavailable') }}</bdi></dd></div>{% endif %}
+{% endmacro %}
+{% macro lookup(report) %}
+  <p><strong>{{ status(report.status) }}</strong>{% if report.source %} · <bdi>{{ report.source }}</bdi>{% endif %}
+  {% if report.reason in labels.reason %} · {{ labels.reason[report.reason] }}{% endif %}</p>
+{% endmacro %}
+{% macro reputation(report) %}
+  {{ lookup(report) }}
+  {% if report.vendor_counts or report.analysis_time %}<dl class="target-facts">
+    {% for key, count in report.vendor_counts|default({})|items %}{{ fact(labels.counts[key], count) }}{% endfor %}
+    {{ fact(labels.provider_time, report.analysis_time|default(none), false) }}
+  </dl>{% endif %}
+{% endmacro %}
+{% block content %}
+{% if result %}
+  {% include "target_result.html" %}
+{% else %}
+<article class="interface-page flask-tool target-page">
+  <header class="interface-heading"><a class="text-link tool-back" href="/tools">{{ nav_copy.tools }}</a>
+    <h1>{{ labels.title }}</h1><p>{{ labels.intro }}</p></header>
+  <section class="flask-panel">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/scan/link" class="form-stack" data-native>
+      <input type="hidden" name="csrf" value="{{ nav_token }}">
+      <div class="form-field"><label for="target-input">{{ labels.input }}</label>
+        <input id="target-input" name="target" dir="ltr" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://example.org" required></div>
+      {% for key in ('dns_consent', 'http_consent', 'reputation_consent') %}
+      <label class="consent-label"><input type="checkbox" name="{{ key }}" value="yes"><span>{{ labels[key] }}</span></label>
+      {% endfor %}
+      <button class="button button-primary">{{ labels.submit }}</button>
+    </form>
+  </section>
+</article>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+  <section class="content-panel target-summary" aria-labelledby="target-detected">
+    <h2 id="target-detected">{{ labels.input_type }} · {{ labels.input_types[result.input_type] }}</h2>
+    <dl class="target-facts">
+      {{ fact(labels.host, result.target.host) }}{{ fact(labels.root, result.target.registered_domain, false) }}
+      {% if result.target.scheme %}{{ fact(labels.scheme, result.target.scheme ~ (' · ' ~ labels.inferred if result.target.scheme_inferred else '')) }}{% endif %}
+      {{ fact(labels.port, result.target.port, false) }}
+      {% if result.input_type == 'url' %}{{ fact(labels.parameters, result.target.query_parameters) }}{% endif %}
+    </dl>
+    {% if result.target.credentials_present %}<p>{{ labels.credentials }}</p>{% endif %}
+  </section>
+  <div class="target-modules">
+    {% set analysis = result.url_analysis %}
+    <section class="content-panel target-module"><h3>{{ labels.url }}</h3>
+      <p><strong>{{ verdicts[analysis.verdict][locale] if analysis.verdict in verdicts else labels.verdict_missing }}</strong></p>
+      {% if analysis.summary %}<p>{{ analysis.summary[locale] }}</p>{% endif %}
+      <h3>{{ labels.reputation }}</h3>{{ lookup(analysis.reputation) }}
+      {% if analysis.reputation.providers %}<ul>{% for provider in analysis.reputation.providers.values() %}
+        <li>{{ reputation(provider) }}{% for finding in provider.findings|default([]) %}<p>{{ verdicts[finding.severity][locale] }}</p>{% endfor %}</li>
+      {% endfor %}</ul>{% endif %}
+    </section>
+    {% set trace = result.redirect_chain %}
+    <section class="content-panel target-module"><h2>{{ labels.redirect }}</h2>{{ lookup(trace) }}
+      {% if trace.final_url %}<p><strong>{{ labels.final }}</strong> <bdi dir="ltr">{{ trace.final_url }}</bdi></p>{% endif %}
+      {% if trace.hops %}<ol>{% for hop in trace.hops %}
+        <li><details {% if loop.last %}open{% endif %}><summary><bdi>{{ hop.http_status }} · {{ hop.url }}</bdi></summary>
+          <dl class="target-facts">
+            {{ fact(labels.connected_ip, hop.connected_ip|default(none), false) }}
+            {% if hop.redirect_type %}{{ fact(labels.redirect_type, labels.redirect_types.get(hop.redirect_type)) }}{% endif %}
+            {% if hop.tls %}{{ fact(labels.tls, status(hop.tls.status) ~ (' · ' ~ hop.tls.version if hop.tls.version else '')) }}
+            {{ fact(labels.issuer, hop.tls.issuer|default(none), false) }}{{ fact(labels.subject, hop.tls.subject|default(none), false) }}
+            {{ fact(labels.starts, hop.tls.not_before|default(none), false) }}{{ fact(labels.ends, hop.tls.not_after|default(none), false) }}{% endif %}
+            {% if hop.content_security_policy_present is defined %}{{ fact(labels.policy, labels.yes if hop.content_security_policy_present else labels.no) }}{% endif %}
+          </dl>
+          {% if hop.headers %}<h3>{{ labels.headers }}</h3><dl class="target-facts">{% for key, value in hop.headers.items() %}{{ fact(key, value) }}{% endfor %}</dl>{% endif %}
+        </details></li>
+      {% endfor %}</ol>{% endif %}
+      <p class="field-hint">{{ labels.redirect_limit }}</p>
+    </section>
+    {% set domain = result.domain_info %}
+    <section class="content-panel target-module"><h2>{{ labels.domain }}</h2>
+      <h3>{{ labels.registration }}</h3>{{ lookup(domain.registration) }}
+      {% if domain.registration.status == 'completed' %}<dl class="target-facts">
+        {% for key in ('registrar', 'creation_date', 'expiration_date') %}{{ fact(labels[key], domain.registration[key]) }}{% endfor %}
+        {{ fact(labels.method, domain.registration.lookup_method|upper) }}
+      </dl>{% endif %}
+      <h3>{{ labels.dns }}</h3>{{ lookup(domain.dns) }}
+      {% for type, record in domain.dns.records|default({})|items %}<details><summary>{{ type }} · {{ status(record.status) }}</summary>
+        {% for value in record.records %}<p><bdi dir="ltr">{{ value }}</bdi></p>{% endfor %}
+        {% if record.limited %}<p>{{ labels.record_limited }}</p>{% endif %}</details>{% endfor %}
+      <h3>{{ labels.reputation }}</h3>{{ reputation(domain.reputation) }}
+    </section>
+    {% set ips = result.ip_info %}
+    <section class="content-panel target-module"><h2>{{ labels.ip }}</h2>{{ lookup(ips) }}
+      {% if ips.limited %}<p>{{ labels.limited }}</p>{% endif %}
+      {% for row in ips.addresses %}<details {% if loop.first %}open{% endif %}><summary><bdi dir="ltr">{{ row.address }}</bdi></summary>
+        <dl class="target-facts">{{ fact(labels.scope, labels.scopes[row.scope]) }}
+          {% if row.reputation.network %}{{ fact(labels.country, row.reputation.network.country) }}{{ fact(labels.asn, row.reputation.network.asn) }}{{ fact(labels.owner, row.reputation.network.as_owner) }}{% endif %}
+        </dl>
+        <h3>{{ labels.ptr }}</h3>{{ lookup(row.reverse_dns) }}
+        {% if row.reverse_dns.records %}<ul>{% for record in row.reverse_dns.records %}<li><bdi>{{ record }}</bdi></li>{% endfor %}</ul>{% endif %}
+        <h3>{{ labels.reputation }}</h3>{{ reputation(row.reputation) }}
+      </details>{% endfor %}
+      <p>{{ labels.ports }} · {{ status(ips.open_ports.status) }}</p>
+    </section>
+  </div>

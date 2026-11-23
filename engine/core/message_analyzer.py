@@ -246,5 +246,7 @@ def _analyze(text, source, qr_urls, config, qr_coverage_limited=False):
     })
     result.update(summary_ar=ar, evidence=evidence or [{'signal': 'scope', 'explanation': {'en': en, 'ar': ar}, 'source': 'Local rule evaluation'}])
     result['indicators'] = indicators
+    from core.attack_reasoning import reason_from_evidence
+    result['details']['reasoning'] = reason_from_evidence(result['evidence'])
     return result
 

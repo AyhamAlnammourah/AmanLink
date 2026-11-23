@@ -1,0 +1,49 @@
+{% extends "studio.html" %}
+{% macro text(en, ar) %}{{ en if locale == 'en' else ar }}{% endmacro %}
+{% block content %}
+<div class="interface-page profile-page">
+  <header class="interface-heading"><span class="studio-kicker">AmanLink</span><h1>{{ nav_copy.profile }}</h1>
+    <p>{{ text('Your account, saved scan metadata and preferences in one place.', 'حسابك وبيانات الفحوص المحفوظة وتفضيلاتك في مكان واحد.') }}</p></header>
+  <div class="account-grid"><section class="content-panel"><span class="studio-avatar">{{ user.name[:1] }}</span>
+    <h2><bdi>{{ user.name }}</bdi></h2><p><bdi>{{ user.email }}</bdi></p>
+    <p>{{ text('Administrator', 'مسؤول') if user.is_admin else text('Member', 'عضو') }}</p>
+    <p>{{ text('Member since', 'عضو منذ') }} <time dir="ltr">{{ user.created_at[:10] }}</time></p>
+  </section><section class="content-panel"><h2>{{ text('Scanning is open to everyone', 'الفحص متاح للجميع') }}</h2>
+    <p>{{ text('No account or scan credits are needed to run a check. Choose Save on a result to keep its metadata in your history.', 'لا يلزم حساب أو رصيد لتشغيل الفحص. اختر الحفظ من صفحة النتيجة للاحتفاظ ببياناتها الوصفية في سجلك.') }}</p>
+    <a class="button button-primary" href="/tools/auto">{{ text('Start comprehensive scan', 'ابدأ الفحص الشامل') }}</a></section></div>
+  <nav class="account-shortcuts" aria-label="{{ nav_copy.profile }}">
+    <a href="#history">{{ nav_copy.cases }}</a><a href="#settings">{{ nav_copy.settings }}</a><a href="#privacy">{{ nav_copy.privacy }}</a>
+    {% if user.is_admin %}<a href="/admin">{{ nav_copy.admin }}</a>{% endif %}
+  </nav>
+  <section class="content-panel" id="history">
+    <header class="interface-heading"><h2>{{ nav_copy.cases }}</h2><p>{{ text('Only records you explicitly save appear here. Times use Asia/Amman. Up to 100 matching records are displayed; export includes up to 10,000.', 'تظهر السجلات التي تحفظها صراحةً فقط. الأوقات بتوقيت عمّان. تُعرض حتى ١٠٠ نتيجة مطابقة ويشمل التصدير حتى ١٠٠٠٠ سجل.') }}</p></header>
+    <form method="get" action="/profile#history" class="account-filters">
+      <label>{{ text('Scan type', 'نوع الفحص') }}<select name="type"><option value="">{{ text('All', 'الكل') }}</option>{% for kind in scan_types|sort %}<option value="{{ kind }}"{% if filters.get('type') == kind %} selected{% endif %}>{{ history_titles.get(kind, kind) }}</option>{% endfor %}</select></label>
+      <label>{{ text('Verdict', 'النتيجة') }}<select name="level"><option value="">{{ text('All', 'الكل') }}</option>{% for level in levels|sort %}<option value="{{ level }}"{% if filters.get('level') == level %} selected{% endif %}>{{ account_verdicts[level][locale] }}</option>{% endfor %}</select></label>
+      <label>{{ text('From', 'من') }}<input type="date" name="from" value="{{ filters.get('from','') }}"></label><label>{{ text('To', 'إلى') }}<input type="date" name="to" value="{{ filters.get('to','') }}"></label>
+      <label>{{ text('Order', 'الترتيب') }}<select name="sort"><option value="newest">{{ text('Newest', 'الأحدث') }}</option><option value="oldest"{% if filters.get('sort') == 'oldest' %} selected{% endif %}>{{ text('Oldest', 'الأقدم') }}</option></select></label>
+      <button class="button button-primary">{{ text('Apply', 'تطبيق') }}</button><a href="/profile#history">{{ text('Reset', 'إعادة ضبط') }}</a>
+    </form>
+    <a class="button button-secondary" href="/profile/history.csv?{{ filters.to_dict()|urlencode }}" data-native download>{{ text('Download CSV', 'تنزيل CSV') }}</a>
+    {% if records %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>{{ text('Time', 'الوقت') }}</th><th>{{ text('Tool', 'الأداة') }}</th><th>{{ text('Verdict', 'النتيجة') }}</th><th>{{ text('Evidence count', 'عدد الأدلة') }}</th><th>{{ text('Actions', 'الإجراءات') }}</th></tr></thead><tbody>
+      {% for row in records %}<tr><td><time dir="ltr">{{ row.created_at[:19]|replace('T',' ') }}</time></td><td>{{ history_titles.get(row.scan_type, row.scan_type) }}</td>
+      <td>{% include 'history_status.html' %}</td><td>{{ row.evidence_count }}</td>
+      <td><div class="action-row"><a href="/profile/scans/{{ row.id }}">{{ text('Details', 'التفاصيل') }}</a><form method="post" action="/profile/history/delete" data-native><input type="hidden" name="csrf" value="{{ nav_token }}"><input type="hidden" name="record" value="{{ row.id }}"><button class="button button-secondary">{{ text('Delete', 'حذف') }}</button></form></div></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><h3>{{ text('No saved scans match these filters.', 'لا توجد فحوص محفوظة تطابق هذه الفلاتر.') }}</h3><a href="/tools/auto">{{ text('Start a scan', 'ابدأ فحصًا') }}</a></div>{% endif %}
+  </section>
+  <section id="settings" class="content-panel"><h2>{{ nav_copy.settings }}</h2>
+    <form method="post" action="/profile/settings" class="form-stack" data-native><input type="hidden" name="csrf" value="{{ nav_token }}">
+      <label>{{ text('Display name', 'الاسم الظاهر') }}<input name="name" value="{{ user.name }}" maxlength="100" required></label>
+      <label>{{ text('Language', 'اللغة') }}<select name="locale"><option value="ar"{% if user.locale == 'ar' %} selected{% endif %}>العربية</option><option value="en"{% if user.locale == 'en' %} selected{% endif %}>English</option></select></label>
+      <label>{{ text('Result view', 'عرض النتائج') }}<select name="experience"><option value="normal">{{ text('Normal', 'عادي') }}</option><option value="expert"{% if user.experience == 'expert' %} selected{% endif %}>{{ text('Expert', 'خبير') }}</option></select></label>
+      <p class="field-hint">{{ text('Both views use the same analysis; Expert expands technical details.', 'يستخدم العرضان التحليل نفسه؛ يفتح عرض الخبير التفاصيل التقنية.') }}</p><button class="button button-primary">{{ text('Save settings', 'حفظ الإعدادات') }}</button>
+    </form>
+  </section>
+  <section id="privacy" class="content-panel account-danger"><h2>{{ nav_copy.privacy }}</h2>
+    <p>{{ text('History stores the tool, verdict, evidence count and time. It never stores messages, files, images, email content, QR payloads or evidence text.', 'يحفظ السجل الأداة والنتيجة وعدد الأدلة والوقت فقط. لا يحفظ الرسائل أو الملفات أو الصور أو محتوى البريد أو رموز QR أو نصوص الأدلة.') }}</p>
+    <div class="account-grid"><form method="post" action="/profile/history/delete" class="form-stack" data-native><input type="hidden" name="csrf" value="{{ nav_token }}"><label class="consent-label"><input type="checkbox" name="confirm" value="yes" required>{{ text('Delete all my saved scan metadata', 'حذف كل بيانات فحوصي المحفوظة') }}</label><button class="button button-secondary">{{ text('Clear history', 'مسح السجل') }}</button></form>
+    <form method="post" action="/profile/delete" class="form-stack" data-native><input type="hidden" name="csrf" value="{{ nav_token }}"><label class="consent-label"><input type="checkbox" name="confirm" value="yes" required>{{ text('Delete my account and saved history', 'حذف حسابي والسجل المحفوظ') }}</label><button class="button button-secondary">{{ text('Delete account', 'حذف الحساب') }}</button></form></div>
+  </section>
+  <form action="/auth/logout" method="post" data-native><input type="hidden" name="csrf" value="{{ nav_token }}"><button class="button button-secondary">{{ studio_context['copy'].logout }}</button></form>
+</div>
+{% endblock %}

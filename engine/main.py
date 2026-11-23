@@ -41,10 +41,14 @@ from core.domain_scanner import scan_domain as _scan_domain
 from core.email_scanner import scan_email as _scan_email
 from core.message_analyzer import analyze_message
 from core.screenshot_reader import extract_screenshot
+from core.image_privacy import ImagePrivacyError, inspect_image, scrub_image
+from core.resource_limits import ResourceUnavailable, execute as execute_bounded
+from core.local_model import apply_optional_model
 from external.apis import (
     check_safe_browsing, check_virustotal_url, check_virustotal_file_hash,
     check_gemini_sms, check_hibp,
 )
+from external.cloudflare_messages import check_cloudflare_message
 
 settings = get_settings()
 
@@ -54,6 +58,69 @@ app = FastAPI(
     version="1.0.0",
     description="Privacy-first threat intelligence engine for the AmanLink platform.",
 )
+
+
+@app.exception_handler(ResourceUnavailable)
+async def resource_failure(request, error):
+    status = 422 if error.code == 'invalid_input' else 503
+    return JSONResponse({'detail': error.detail}, status_code=status,
+                        headers={'Cache-Control': 'no-store', 'Retry-After': '5'})
+
+
+class ControlledLabRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+    fixture_id: Literal['legitimate', 'cross_origin', 'insecure']
+    consent: bool = False
+    exercise_identity: bool = False
+    mode: Literal['controlled', 'recorded', 'isolated_controlled'] = 'controlled'
+    worker_consent: bool = False
+
+
+@app.post('/internal/lab/controlled')
+async def controlled_lab_endpoint(req: ControlledLabRequest):
+    if not req.consent:
+        raise HTTPException(status_code=422, detail={'en': 'Controlled lab consent is required.',
+                                                    'ar': 'تلزم الموافقة على المختبر المضبوط.'})
+    if req.mode == 'isolated_controlled':
+        from core.isolated_worker import run_controlled
+        return await run_in_threadpool(run_controlled, req.fixture_id, req.exercise_identity, req.worker_consent)
+    execution = await run_in_threadpool(execute_bounded, 'controlled_lab', req.model_dump())
+    return {**execution.data, 'resource_metrics': execution.metrics}
+
+
+class ModelRow(BaseModel):
+    model_config = {'extra': 'forbid'}
+    url: str = Field(min_length=1, max_length=2000)
+    label: Literal[0, 1]
+
+
+class ModelTrainRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+    rows: list[ModelRow] = Field(min_length=20, max_length=10000)
+    provenance: dict
+
+
+class ModelCompareRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+    candidate: dict
+    previous: Optional[dict] = None
+    rows: list[ModelRow] = Field(min_length=2, max_length=10000)
+    minimum_class_count: int = Field(default=2, ge=2, le=5000)
+    max_false_positive_rate: float = Field(default=.05, ge=0, le=1)
+    min_recall: float = Field(default=.8, ge=0, le=1)
+    max_benign_regression_warnings: int = Field(default=0, ge=0, le=5)
+
+
+@app.post('/internal/models/train')
+async def train_model_endpoint(req: ModelTrainRequest):
+    outcome = await run_in_threadpool(execute_bounded, 'train_model', req.model_dump())
+    return {**outcome.data, 'resource_metrics': outcome.metrics}
+
+
+@app.post('/internal/models/compare')
+async def compare_model_endpoint(req: ModelCompareRequest):
+    outcome = await run_in_threadpool(execute_bounded, 'compare_model', req.model_dump())
+    return {**outcome.data, 'resource_metrics': outcome.metrics}
 
 
 @app.middleware('http')
@@ -69,7 +136,8 @@ async def protect_engine_and_apply_credentials(request, call_next):
         try:
             if len(encoded) > 8192: raise ValueError('Oversized config')
             overrides = json.loads(base64.b64decode(encoded, validate=True))
-            allowed = {'virustotal_api_key', 'safe_browsing_api_key', 'gemini_api_key', 'hibp_api_key'}
+            allowed = {'virustotal_api_key', 'safe_browsing_api_key', 'gemini_api_key', 'hibp_api_key',
+                       'cloudflare_workers_ai_credential'}
             if not isinstance(overrides, dict) or any(key not in allowed or not isinstance(value, str) or len(value) > 1024 for key, value in overrides.items()):
                 raise ValueError('Invalid config')
         except (ValueError, TypeError):
@@ -96,7 +164,9 @@ async def protect_engine_and_apply_credentials(request, call_next):
 
 @app.get('/internal/status')
 async def internal_status():
-    return {'status': 'ok', 'providers': {name: bool(getattr(provider_settings, name)) for name in ('virustotal_api_key', 'safe_browsing_api_key', 'gemini_api_key', 'hibp_api_key')}}
+    names = ('virustotal_api_key', 'safe_browsing_api_key', 'gemini_api_key', 'hibp_api_key',
+             'cloudflare_workers_ai_credential')
+    return {'status': 'ok', 'providers': {name: bool(getattr(provider_settings, name)) for name in names}}
 
 
 class DirectoryMatchRequest(BaseModel):
@@ -146,11 +216,33 @@ def verify_secret(x_engine_secret: Optional[str] = Header(None)):
 class LinkRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
     user_consent: bool = False
+    model_artifact: Optional[dict] = None
 
 
 class RedirectRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
     user_consent: bool = False
+
+
+class TargetRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+
+    target: str = Field(min_length=1, max_length=2000)
+    dns_consent: bool = False
+    http_consent: bool = False
+    reputation_consent: bool = False
+
+
+@app.post('/scan/target')
+async def target_endpoint(req: TargetRequest):
+    from core.target_analyzer import analyze_target
+
+    try:
+        result = await analyze_target(req.target, dns_consent=req.dns_consent, http_consent=req.http_consent,
+                                      reputation_consent=req.reputation_consent)
+    except ValueError:
+        raise HTTPException(422, detail='Invalid target / هدف غير صالح') from None
+    return JSONResponse(result, headers={'Cache-Control': 'no-store'})
 
 
 @app.post('/extract/redirects')
@@ -162,6 +254,7 @@ async def redirect_endpoint(req: RedirectRequest):
 class SMSRequest(BaseModel):
     message: str = Field(min_length=1, max_length=5000)
     user_consent: bool = False
+    model_artifact: Optional[dict] = None
 
 
 class AutoTextRequest(BaseModel):
@@ -226,23 +319,21 @@ async def scan_qr_payload(req: QRPayloadRequest):
 
 @app.post('/extract/image-inspect')
 async def inspect_image_endpoint(image: UploadFile = File(...)):
-    from core.image_privacy import inspect_image
     try:
-        return await run_in_threadpool(inspect_image, await image.read(5 * 1024 * 1024 + 1))
-    except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
+        return await run_in_threadpool(inspect_image, image.file)
+    except ImagePrivacyError as error:
+        raise HTTPException(status_code=413 if error.detail['code'] == 'size' else 422, detail=error.detail) from None
     finally:
         await image.close()
 
 
 @app.post('/extract/image-scrub')
 async def scrub_image_endpoint(image: UploadFile = File(...)):
-    from core.image_privacy import scrub_image
     try:
-        clean = await run_in_threadpool(scrub_image, await image.read(5 * 1024 * 1024 + 1))
+        clean = await run_in_threadpool(scrub_image, image.file)
         return BinaryResponse(content=clean, media_type='image/png', headers={'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="amanlink-clean.png"'})
-    except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
+    except ImagePrivacyError as error:
+        raise HTTPException(status_code=413 if error.detail['code'] == 'size' else 422, detail=error.detail) from None
     finally:
         await image.close()
 
@@ -262,11 +353,9 @@ class EvaluationRequest(BaseModel):
 
 @app.post('/internal/evaluate')
 async def evaluate_endpoint(req: EvaluationRequest):
-    from core.evaluation import evaluate_dataset
-    try:
-        return await run_in_threadpool(evaluate_dataset, [row.model_dump() for row in req.samples], req.name, req.source)
-    except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
+    execution = await run_in_threadpool(execute_bounded, 'evaluate',
+        {'samples': [row.model_dump() for row in req.samples], 'name': req.name, 'source': req.source})
+    return execution.data
 
 
 class DomainRequest(BaseModel):
@@ -284,18 +373,15 @@ class EvaluationRequestV2(BaseModel):
 
 @app.post('/internal/evaluate-v2')
 async def evaluate_endpoint_v2(req:EvaluationRequestV2):
-    from core.evaluation_v2 import evaluate_v2
-    try:return await run_in_threadpool(evaluate_v2,[r.model_dump() for r in req.samples])
-    except ValueError:raise HTTPException(status_code=422,detail='Invalid evaluation data / بيانات تقييم غير صالحة') from None
+    execution = await run_in_threadpool(execute_bounded, 'evaluate_v2',
+                                       {'samples': [row.model_dump() for row in req.samples]})
+    return execution.data
 
 
 @app.post('/internal/evaluate/messages-benchmark')
 async def evaluate_messages_benchmark():
-    from core.evaluation import evaluate_bundled_messages
-    try:
-        return await run_in_threadpool(evaluate_bundled_messages)
-    except (OSError, ValueError):
-        raise HTTPException(status_code=503, detail='Bundled synthetic benchmark unavailable / مجموعة التقييم الاصطناعية غير متاحة') from None
+    execution = await run_in_threadpool(execute_bounded, 'benchmark', {})
+    return execution.data
 
 
 class BreachRequest(BaseModel):
@@ -305,6 +391,8 @@ class BreachRequest(BaseModel):
 
 class MessageRequest(BaseModel):
     user_consent: bool = False
+    model_artifact: Optional[dict] = None
+    cloudflare_consent: Annotated[bool, Field(strict=True)] = False
     qr_coverage_limited: bool = False
     text: str = Field(default='', max_length=10000)
     source: str = 'other'
@@ -321,7 +409,14 @@ async def scan_message_endpoint(req: MessageRequest):
     if req.user_consent:
         from core.message_ai import merge_gemini
         result = merge_gemini(result, req.text, await check_gemini_sms(req.text, True))
-    return result
+    if req.cloudflare_consent:
+        opinion = await check_cloudflare_message(req.text, req.cloudflare_consent)
+        result['details']['cloudflare_workers_ai'] = opinion
+        if opinion['attempted']:
+            result['details'].setdefault('external_apis_used', []).append('cloudflare_workers_ai')
+    from core.message_analyzer import URLS
+    urls = list(dict.fromkeys(match.group().rstrip('.,،؛;!?؟)]}') for match in URLS.finditer(req.text)))[:5]
+    return await run_in_threadpool(apply_optional_model, result, req.model_artifact, urls)
 
 
 @app.post('/extract/message')
@@ -343,7 +438,7 @@ async def extract_message_endpoint(image: UploadFile = File(...)):
 @app.get("/health")
 async def health():
     return {"status": "ok", "engine": "AmanLink v1.0.0", "endpoints": [
-        "/scan/link", "/scan/file", "/scan/sms", "/scan/qr",
+        "/scan/link", "/scan/target", "/scan/file", "/scan/sms", "/scan/qr",
         "/scan/domain", "/scan/email", "/scan/breach",
     ]}
 
@@ -361,9 +456,17 @@ async def scan_link_endpoint(req: LinkRequest):
     indicators = [Indicator.model_validate(item) for item in result["indicators"]]
 
     # Step 2: External APIs (only with consent)
+    provider_checks = []
     if req.user_consent:
         url = result.get("details", {}).get("url", req.url)
         sb_indicators, vt_indicators = await asyncio.gather(check_safe_browsing(url), check_virustotal_url(url))
+        for source, findings in [('safe_browsing', sb_indicators), ('virustotal', vt_indicators)]:
+            coverage = getattr(findings, 'coverage', {'source': source, 'status': 'unavailable',
+                'attempted': False, 'completed': False, 'requested': True})
+            provider_checks.append(coverage)
+            for item in findings:
+                result.setdefault('evidence', []).append({'signal': source + '_reputation', 'source': source,
+                    'explanation': {'en': item.detail, 'ar': 'نتيجة من مزود السمعة؛ راجع حالة اكتمال الفحص. النتيجة إرشادية ولا تضمن الأمان.'}})
         indicators.extend(sb_indicators)
 
         indicators.extend(vt_indicators)
@@ -375,10 +478,12 @@ async def scan_link_endpoint(req: LinkRequest):
     result["indicators"] = result['indicators'] + [item.model_dump(mode="json") for item in indicators[local_count:]]
     result["threat_level"] = threat.value
     result["details"]["user_consent"] = req.user_consent
-    result["details"]["external_apis_used"] = ["safe_browsing", "virustotal"] if req.user_consent else []
+    result['details']['reputation_checks'] = provider_checks
+    result['details']['providers_requested'] = ['safe_browsing', 'virustotal'] if req.user_consent else []
+    result['details']['external_apis_used'] = [check['source'] for check in provider_checks if check['completed']]
 
     summaries = {
-        ThreatLevel.POTENTIAL_THREAT: "This link shows strong indicators of malicious activity.",
+        ThreatLevel.POTENTIAL_THREAT: "Completed checks returned potential-threat signals. Review the evidence and verify independently.",
         ThreatLevel.USE_CAUTION: "This link has suspicious characteristics — proceed with caution.",
         ThreatLevel.NO_WARNING: "No immediate red flags detected.",
     }
@@ -390,7 +495,7 @@ async def scan_link_endpoint(req: LinkRequest):
             ThreatLevel.NO_WARNING: 'لم تظهر تحذيرات في الفحوص المنفّذة؛ لا يضمن ذلك الأمان.',
         }[threat]
     result['details']['final_verdict_source'] = 'local_rules_and_consented_providers' if req.user_consent else 'local_rules'
-    return result
+    return await run_in_threadpool(apply_optional_model, result, req.model_artifact, [req.url])
 
 
 # ──────────────────────────────────────────────
@@ -436,7 +541,9 @@ async def scan_sms_endpoint(req: SMSRequest):
     if req.user_consent:
         from core.message_ai import merge_gemini
         result = merge_gemini(result, req.message, await check_gemini_sms(req.message, True))
-    return result
+    from core.message_analyzer import URLS
+    urls = list(dict.fromkeys(match.group().rstrip('.,،؛;!?؟)]}') for match in URLS.finditer(req.message)))[:5]
+    return await run_in_threadpool(apply_optional_model, result, req.model_artifact, urls)
 
 
 # ──────────────────────────────────────────────

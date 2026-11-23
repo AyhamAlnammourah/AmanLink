@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ 'rtl' if locale == 'ar' else 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ nav_token }}">
+  <meta name="theme-color" content="#060c07">
+  <title>{% block title %}AmanLink{% endblock %}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  {% for stylesheet in ('app', 'studio', 'cyber', 'interior', 'result', 'flask-studio') %}
+  <link rel="stylesheet" href="/css/{{ stylesheet }}.css?v={{ asset_version }}">
+  {% endfor %}
+  <script defer src="/js/page-lifecycle.js?v={{ asset_version }}"></script>
+  <script defer src="/js/retire-legacy-shell.js?v={{ asset_version }}"></script>
+  {% block scripts %}{% endblock %}
+  {% if asset_version %}<script type="module" src="/build/amanlink.js?v={{ asset_version }}"></script>{% endif %}
+</head>
+<body class="is-guest">
+  <div id="amanlink-app" data-context="{{ studio_context|tojson|forceescape }}">
+    <a class="skip-link" href="#main">{{ studio_context['copy'].skip }}</a>
+    <header class="studio-header"><div class="studio-header-inner">
+      <a class="studio-brand" href="/">AmanLink<span class="brand-period">.</span></a>
+      {% for item in studio_context.nav if item.pinned %}<a href="{{ item.url }}" class="studio-directory-pinned">{{ item.label }}</a>{% endfor %}
+      <div class="studio-navigation is-fallback">
+        <nav aria-label="{{ studio_context['copy'].menu }}">
+          {% for item in studio_context.nav if not item.pinned %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+        </nav>
+        {% include 'language_form.html' %}
+        {% if studio_context.user %}{% for item in studio_context.account %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}{% else %}<a href="/login">{{ 'Sign in' if locale == 'en' else 'تسجيل الدخول' }}</a>{% endif %}
+      </div>
+    </div></header>
+    <main id="main" class="main studio-main {{ 'studio-main--native' if screen else 'studio-page-main' }}" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="studio-footer">
+      <div class="studio-footer-top">
+        <div><a class="studio-brand" href="/">AmanLink.</a><p>{{ studio_context['copy'].footer_note }}</p></div>
+        <nav aria-label="{{ nav_copy.about }}">
+        {% for link in studio_context.footer %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+        </nav>
+      </div>
+      <div class="studio-footer-bottom"><small>© {{ studio_context.year }} AmanLink</small><small>{{ studio_context['copy'].footer_guidance }}</small></div>
+    </footer>
+  </div>
+</body>
+</html>

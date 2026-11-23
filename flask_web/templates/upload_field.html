@@ -1,0 +1,20 @@
+{% macro upload_field(id, name, label, hint, accept, limit, required=false) %}
+<div class="upload-field" data-upload-field data-upload-messages="{{ public_copy.upload|tojson|forceescape }}">
+  <label class="upload-zone" data-upload-zone for="{{ id }}">
+    <span class="upload-zone__icon" aria-hidden="true">↑</span>
+    <span class="upload-zone__content">
+      <strong>{{ label }}</strong>
+      <span>{{ public_copy.upload.drop }} <span class="upload-zone__browse">{{ public_copy.upload.action }}</span></span>
+      <small id="{{ id }}-hint">{{ hint }}</small>
+    </span>
+    <input class="upload-zone__input" id="{{ id }}" name="{{ name }}" type="file" accept="{{ accept }}"
+           aria-label="{{ label }}" aria-describedby="{{ id }}-hint {{ id }}-error" data-upload-limit="{{ limit }}"
+           {% if required %}required{% endif %}>
+  </label>
+  <div class="upload-selection" aria-live="polite">
+    <span class="upload-filename" dir="auto" data-upload-filename></span>
+    <button class="button button-secondary button-small" type="button" data-upload-remove hidden>{{ public_copy.upload.remove }}</button>
+  </div>
+  <p class="field-error" id="{{ id }}-error" data-upload-error role="status"></p>
+</div>
+{% endmacro %}

@@ -1,0 +1,9 @@
+<section class="content-panel scan-save-panel">
+  {% if save_receipt %}
+  <form method="post" action="/profile/history/save" data-native>
+    <input type="hidden" name="csrf" value="{{ nav_token }}"><input type="hidden" name="receipt" value="{{ save_receipt }}">
+    <button class="button button-secondary">{{ 'Save scan metadata to history' if locale == 'en' else 'حفظ بيانات الفحص الوصفية في السجل' }}</button>
+  </form>
+  {% elif not studio_context.user %}<a href="/login">{{ 'Sign in for future saved scans and account settings' if locale == 'en' else 'سجّل الدخول لحفظ الفحوص القادمة وإعدادات الحساب' }}</a>{% endif %}
+  <p class="field-hint">{{ 'Scan inputs, evidence text and files are never saved.' if locale == 'en' else 'لا تُحفظ مدخلات الفحص أو نصوص الأدلة أو الملفات.' }}</p>
+</section>

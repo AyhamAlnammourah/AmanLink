@@ -1,5 +1,7 @@
 # AmanLink — Threat Intelligence Platform
 
+**Current website:** Flask and React, with the Python FastAPI scanner. See the [Flask setup guide](flask_web/README.md) to install and run the application on Windows with `start.ps1`. The Laravel instructions and earlier implementation notes below document the archived website.
+
 A web-based threat intelligence platform that detects phishing and social engineering indicators in Links, SMS messages, Files, QR codes, Emails, and checks for Data Breaches.
 
 **Master blueprint status:** see [MASTER_IMPLEMENTATION.md](MASTER_IMPLEMENTATION.md) for the full implemented checklist, operating limits, and verification. Open `/safety` for image privacy, phone reports, voice input, caregiver setup, learning exercises, and account settings. The current installation is local; automatic cleanup of explicitly deleted accounts after a 14-day restoration window was enabled with the user's separate approval.

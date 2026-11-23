@@ -1,0 +1,31 @@
+{% macro report_hero(tone, title, badge, summary=none, guidance=none, heading_id='scan-report-title') %}
+<header class="link-verdict" data-result-hero data-tone="{{ tone }}">
+  <div class="link-verdict-mark" aria-hidden="true">
+    <svg viewBox="0 0 100 112" fill="none" focusable="false">
+      <path class="link-shield-shell" d="M50 5C37 14 21 21 7 24v31c0 21 17 41 43 52 26-11 43-31 43-52V24C79 21 63 14 50 5Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
+      <path class="link-shield-half" d="M50 8v96C25 94 10 75 10 55V26C24 23 38 16 50 8Z" fill="currentColor"/>
+      {% if tone == 'no_warning' %}<path d="m31 55 13 13 25-28" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      {% elif tone in ('inconclusive', 'observation') %}<path d="M35 56h30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+      {% else %}<path d="M50 36v25m0 12v2" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>{% endif %}
+    </svg>
+  </div>
+  <div class="link-verdict-copy">
+    <span class="link-report-pill">{{ badge }}</span>
+    <h1 id="{{ heading_id }}">{{ title }}</h1>
+    {% if summary %}<p>{{ summary }}</p>{% endif %}
+    {% if guidance %}<p class="link-report-muted">{{ guidance }}</p>{% endif %}
+  </div>
+</header>
+{% endmacro %}
+
+{% macro report_evidence(title, evidence, locale) %}
+  {% if evidence %}<div class="link-evidence"><h3>{{ title }}</h3><ul>
+    {% for item in evidence %}<li>{{ item.explanation[locale] }} <small><bdi>{{ item.source }}</bdi></small></li>{% endfor %}
+  </ul></div>{% endif %}
+{% endmacro %}
+
+{% macro report_facts(facts) %}
+  {% if facts %}<dl class="target-facts">
+    {% for name, value in facts %}<div><dt>{{ name }}</dt><dd><bdi>{{ value }}</bdi></dd></div>{% endfor %}
+  </dl>{% endif %}
+{% endmacro %}

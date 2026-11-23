@@ -1,0 +1,8 @@
+{
+  "frontend/app.jsx": {
+    "file": "amanlink.js",
+    "name": "app",
+    "src": "frontend/app.jsx",
+    "isEntry": true
+  }
+}

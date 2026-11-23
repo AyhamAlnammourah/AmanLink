@@ -1,0 +1,43 @@
+{% extends "studio.html" %}
+{% from 'report_components.html' import report_hero, report_facts %}
+{% set labels = tool_details.image %}
+{% block title %}{{ labels.overview }} · AmanLink{% endblock %}
+{% block content %}
+<article class="interface-page image-report link-report" aria-labelledby="scan-report-title">
+  <div class="link-report-bar"><a class="link-report-back" href="/tools/image">{{ scan_labels.back }}</a></div>
+  {{ report_hero('observation', scan_labels.image_title, scan_labels.status, scan_labels.image_explanation) }}
+
+  {% if result.get('metadata_issues') %}<aside class="link-report-panel scan-coverage-note" role="status">
+    {% for issue in result.metadata_issues %}<p>{{ labels.issues.get(issue, labels.inspect_failed) }}</p>{% endfor %}
+  </aside>{% endif %}
+
+  <section class="link-report-panel" aria-labelledby="scan-image-facts" data-report-section="image">
+    <header class="link-report-panel-head"><h2 id="scan-image-facts">{{ scan_labels.image_info }}</h2></header>
+    {{ report_facts([(scan_labels.format, result.format), (scan_labels.dimensions, result.width ~ ' × ' ~ result.height ~ ' ' ~ labels.pixels)]) }}
+    <p class="link-report-muted">{{ scan_labels.clean }}</p>
+    {% if not result.metadata_fields %}<p>{{ scan_labels.image_empty }}</p>{% endif %}
+  </section>
+
+  {% if result.metadata_fields %}<details class="link-technical" open>
+    <summary>{{ scan_labels.technical }}</summary>
+    <div class="link-technical-body">
+    {% set groups = result.metadata_fields|groupby('group') %}
+    {% set location_groups = groups|selectattr('grouper', 'equalto', 'gps')|list %}
+    {% set other_groups = groups|rejectattr('grouper', 'equalto', 'gps')|list %}
+    {% for group, rows in location_groups + other_groups %}
+    <details class="image-report__card" {% if group in ('ifd0','exif','gps') %}open{% endif %}>
+      <summary>{{ labels.groups.get(group, group) }} <bdi>({{ rows|length }})</bdi></summary>
+      <dl class="image-report__rows">
+      {% for row in rows %}
+        <div><dt>{{ labels.fields.get(row.name, row.name) }}</dt><dd><bdi>
+        {% if row.status == 'value' %}{{ row.value }}{% elif row.status == 'binary' %}{{ labels.binary|replace(':bytes', row.get('bytes', 0)|string) }}{% else %}{{ labels.statuses.get(row.status, labels.statuses.unavailable) }}{% endif %}
+        </bdi></dd></div>
+      {% endfor %}
+      </dl>
+    </details>
+    {% endfor %}
+    </div>
+  </details>{% endif %}
+  {% if save_receipt %}{% include 'scan_save.html' %}{% endif %}
+</article>
+{% endblock %}

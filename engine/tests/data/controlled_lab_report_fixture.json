@@ -1,0 +1,115 @@
+{
+  "scan_type": "message",
+  "threat_level": "potential_threat",
+  "summary": "Controlled laboratory findings provide guidance for this authored fixture.",
+  "summary_ar": "تقدّم نتائج المختبر المضبوط إرشادًا لهذه العينة المؤلفة.",
+  "indicators": [],
+  "evidence": [
+    {
+      "signal": "controlled_unexpected_destination",
+      "stage": "destination",
+      "kind": "controlled_form",
+      "severity": "use_caution",
+      "explanation": {
+        "en": "The inspected form requests submission outside the controlled destination or sensitive-data policy.",
+        "ar": "يطلب النموذج المفحوص إرسالًا يتجاوز سياسة الوجهة أو البيانات الحساسة في المختبر المضبوط."
+      },
+      "source": "controlled_forms_v1",
+      "origin": "controlled_simulation"
+    }
+  ],
+  "analysis": {
+    "schema_version": "amanlink-x-lab-v1",
+    "rules_sha256": "c2bc69038ae6ce1e6f4757559be106638e95708fd9904050e320abe15f88ec42"
+  },
+  "details": {
+    "analysis_status": "ok",
+    "analysis_mode": "controlled_lab",
+    "fixture_id": "cross_origin",
+    "origin": "controlled_simulation",
+    "policy_version": "controlled_forms_v1",
+    "evidence": [
+      {
+        "signal": "controlled_unexpected_destination",
+        "stage": "destination",
+        "kind": "controlled_form",
+        "severity": "use_caution",
+        "explanation": {
+          "en": "The inspected form requests submission outside the controlled destination or sensitive-data policy.",
+          "ar": "يطلب النموذج المفحوص إرسالًا يتجاوز سياسة الوجهة أو البيانات الحساسة في المختبر المضبوط."
+        },
+        "source": "controlled_forms_v1",
+        "origin": "controlled_simulation"
+      }
+    ],
+    "timeline": [
+      {
+        "event": "form_inspected",
+        "form": 1,
+        "field_count": 2,
+        "destination_relation": "cross_origin"
+      },
+      {
+        "event": "identity_fields_filled",
+        "form": 1,
+        "field_count": 2
+      },
+      {
+        "event": "submission_blocked",
+        "form": 1,
+        "reason": "unexpected_destination",
+        "sensitive_fields": true
+      }
+    ],
+    "ghost_identity": {
+      "exercised": true,
+      "generated_field_count": 2
+    },
+    "protection": {
+      "dispatch_count": 0,
+      "received_field_count": 0,
+      "blocked_count": 1
+    },
+    "isolated_browser": {
+      "status": "unavailable",
+      "reason": "isolation_not_qualified"
+    },
+    "external_apis_used": [],
+    "reasoning": {
+      "version": "stage_rules_v1",
+      "observed": [
+        {
+          "stage": "destination",
+          "signal": "controlled_unexpected_destination",
+          "status": "observed_indicator"
+        }
+      ],
+      "possible_next_steps": [
+        {
+          "stage": "destination",
+          "status": "hypothetical",
+          "basis_signals": [
+            "controlled_unexpected_destination"
+          ],
+          "explanation": {
+            "en": "An unexpected destination may receive submitted information.",
+            "ar": "قد تتلقى وجهة غير متوقعة المعلومات المرسلة."
+          },
+          "advice": {
+            "en": "Verify the destination before submitting sensitive information.",
+            "ar": "تحقّق من الوجهة قبل إرسال معلومات حساسة."
+          }
+        }
+      ]
+    }
+  },
+  "resource_metrics": {
+    "peak_commit_bytes": 23048192,
+    "cpu_seconds": 0.65625,
+    "processes": 3,
+    "elapsed_seconds": 1.342928,
+    "memory_limit_bytes": 67108864,
+    "available_before_bytes": 541265920,
+    "sampled_peak_tree_rss_bytes": 32112640
+  }
+}

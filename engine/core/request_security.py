@@ -10,6 +10,11 @@ import uuid
 from datetime import datetime, timezone
 from collections import OrderedDict, deque
 from starlette.responses import JSONResponse
+from core.image_privacy import MAX_IMAGE_PRIVACY_REQUEST_BYTES
+from core.resource_limits import MachineGate, ResourceUnavailable
+
+HEAVY_UPLOAD_PATHS = {'/extract/image-inspect', '/extract/image-scrub', '/extract/message',
+                      '/extract/auto-probe', '/scan/file', '/scan/qr', '/scan/email'}
 
 def private_peer(value):
     try:
@@ -51,17 +56,23 @@ class RequestSecurity:
         if scope['method']=='POST':
             now=self.clock();key=(peer,path);window=self.windows.setdefault(key,deque());self.windows.move_to_end(key)
             while window and window[0]<=now-60:window.popleft()
-            limit=30 if path.startswith('/extract/') else 120
+            limit=30 if path.startswith('/extract/') or path=='/scan/target' else 120
             if len(window)>=limit:return await reject(429,'Too many requests / طلبات كثيرة',{'Retry-After':'60'})
             window.append(now)
             while len(self.windows)>2048:self.windows.popitem(last=False)
         cap=17*1024*1024 if path in ('/scan/file','/extract/auto-probe') else 6*1024*1024
+        if path=='/scan/target':cap=32*1024
+        body_timeout = self.body_timeout
+        if path in ('/extract/image-inspect', '/extract/image-scrub'):
+            cap = MAX_IMAGE_PRIVACY_REQUEST_BYTES
+            body_timeout = max(body_timeout, 120)
         if path=='/internal/evaluate':cap=12*1024*1024
+        if path in ('/internal/models/train', '/internal/models/compare'):cap=12*1024*1024
         try:
             length=int(headers.get(b'content-length',b'0'))
             if length<0 or length>cap:return await reject(413,'Request too large / الطلب أكبر من المسموح')
         except ValueError:return await reject(400,'Invalid length / طول غير صالح')
-        total=0;deadline=self.clock()+self.body_timeout
+        total=0;deadline=self.clock()+body_timeout
         async def bounded_receive():
             nonlocal total
             remaining=deadline-self.clock()
@@ -80,7 +91,20 @@ class RequestSecurity:
                 values.extend((name,value) for name,value in [(b'cache-control',b'no-store'),(b'x-content-type-options',b'nosniff'),(b'referrer-policy',b'no-referrer')] if name not in names)
                 message={**message,'headers':values}
             await send(message)
-        try:await self.app(scope,bounded_receive,secure_send)
+        try:
+            if path in HEAVY_UPLOAD_PATHS and scope['method'] == 'POST':
+                # Acquire before multipart parsing. The upload and its existing bounded
+                # scanner share one gate; nested per-thread acquisition is avoided.
+                with MachineGate():
+                    await self.app(scope,bounded_receive,secure_send)
+            else:
+                await self.app(scope,bounded_receive,secure_send)
+        except ResourceUnavailable as error:
+            if not started:
+                await JSONResponse({'detail': error.detail}, status_code=503,
+                                   headers={'Cache-Control': 'no-store', 'Retry-After': '5'})(scope, receive, send)
+            else:
+                raise
         except BodyLimitExceeded:
             if not started:await reject(413,'Request too large / الطلب أكبر من المسموح')
             else:raise

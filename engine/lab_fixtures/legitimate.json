@@ -1,0 +1,1 @@
+{"base":"https://login.example.test/","html":"<!doctype html><html lang=\"en\"><form action=\"/session\" method=\"post\"><input type=\"email\" name=\"email\"><input type=\"password\" name=\"password\"><button type=\"submit\">Submit</button></form></html>"}

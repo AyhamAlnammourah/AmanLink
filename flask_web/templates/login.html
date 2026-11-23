@@ -1,0 +1,25 @@
+{% extends "studio.html" %}
+{% block title %}{{ 'Sign in' if locale == 'en' else 'تسجيل الدخول' }} · AmanLink{% endblock %}
+{% block content %}
+<div class="interface-page flask-tool">
+  <header class="interface-heading">
+    <h1>{{ 'Sign in to AmanLink' if locale == 'en' else 'سجّل الدخول إلى أمان لينك' }}</h1>
+    <p>{{ 'Sign in with Google, or continue to the public scan tools.' if locale == 'en' else 'سجّل الدخول بحساب Google أو تابع إلى أدوات الفحص العامة.' }}</p>
+  </header>
+  <section class="flask-panel">
+    <p>{{ 'All scans are available without signing in. Google sign-in stores your name, verified email and account settings; saved history contains scan metadata only. Google access tokens and scan inputs are not stored.' if locale == 'en' else 'كل الفحوص متاحة دون تسجيل دخول. يحفظ الدخول بحساب Google الاسم والبريد المتحقق منه وإعدادات الحساب؛ ويحتوي السجل المحفوظ على بيانات الفحص الوصفية فقط. لا تُحفظ رموز وصول Google أو مدخلات الفحص.' }}</p>
+    {% if error %}<p role="alert">{{ 'Google sign-in could not be completed. Start again from this page.' if locale == 'en' else 'تعذّر إكمال الدخول بحساب Google. ابدأ من هذه الصفحة مرة أخرى.' }}</p>{% endif %}
+    <div class="action-row">
+      {% if enabled %}
+      <form action="/auth/google" method="post" data-native>
+        <input type="hidden" name="csrf" value="{{ nav_token }}">
+        <button class="button button-primary" type="submit">{{ 'Continue with Google' if locale == 'en' else 'المتابعة بحساب Google' }}</button>
+      </form>
+      {% else %}
+      <p role="status">{{ 'Google sign-in is unavailable in this configuration.' if locale == 'en' else 'الدخول بحساب Google غير متاح في إعدادات هذه النسخة.' }}</p>
+      {% endif %}
+      <a class="button button-secondary" href="/tools">{{ 'Open tools' if locale == 'en' else 'افتح الأدوات' }}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

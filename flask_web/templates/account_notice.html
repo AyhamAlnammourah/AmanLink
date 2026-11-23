@@ -1,0 +1,5 @@
+{% extends "studio.html" %}
+{% block content %}<div class="interface-page"><section class="content-panel"><h1>{{ message }}</h1>
+<div class="action-row"><a class="button button-secondary" href="/tools">{{ nav_copy.tools }}</a><a class="button button-primary" href="/profile">{{ nav_copy.profile }}</a>
+{% if reauth %}<form method="post" action="/auth/google" data-native><input type="hidden" name="csrf" value="{{ nav_token }}"><button class="button button-primary">{{ 'Verify with Google' if locale == 'en' else 'تحقّق بحساب Google' }}</button></form>{% endif %}</div>
+</section></div>{% endblock %}

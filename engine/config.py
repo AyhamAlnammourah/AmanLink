@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     safe_browsing_api_key: str = ""
     gemini_api_key: str = ""
     hibp_api_key: str = ""
+    cloudflare_workers_ai_credential: str = ""
 
     # Security
     engine_api_secret: str = "changeme-amanlink-secret"

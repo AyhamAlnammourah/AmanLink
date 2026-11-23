@@ -17,10 +17,21 @@ async def check_qr_reputation(result, providers, timeout=18):
             findings = await asyncio.wait_for(callback(url), timeout=timeout)
         except Exception:
             findings = []  # Failure becomes explicit unavailable evidence below, never a clean result.
-        unavailable = not findings or any(any(word in item.label.lower() for word in
-            ('error', 'not configured', 'pending', 'no analysis', 'unavailable')) for item in findings)
-        status = 'unavailable' if unavailable else 'reported'
-        checks.append({'code_index': index, 'source': source, 'status': status})
+        coverage = getattr(findings, 'coverage', None)
+        if isinstance(coverage, dict):
+            status = coverage.get('status', 'unavailable')
+            completed = status == 'reported' and coverage.get('completed') is True and bool(findings)
+            attempted = coverage.get('attempted') is True
+        else:
+            completed = bool(findings) and not any(any(word in item.label.lower() for word in
+                ('error', 'not configured', 'pending', 'no analysis', 'unavailable')) for item in findings)
+            status = 'reported' if completed else 'unavailable'
+            attempted = True
+        unavailable = not completed
+        if not completed and status == 'reported':
+            status = 'unavailable'
+        checks.append({'code_index': index, 'source': source, 'status': status,
+                       'attempted': attempted, 'completed': completed})
         if unavailable:
             evidence = [{'signal': 'reputation_unavailable', 'label': source + ': unavailable',
                 'label_ar': source + ': غير متاح', 'severity': 'use_caution', 'source': source,
@@ -48,7 +59,8 @@ async def check_qr_reputation(result, providers, timeout=18):
         code.update(qr_response(code['evidence'], code['details']))
         result['evidence'].extend({**item, 'code_index': index} for item in evidence)
         if unavailable: result['details']['analysis_status'] = 'inconclusive'
-    result['details'].update(reputation_checks=checks, external_apis_used=list(providers) if jobs else [],
+    result['details'].update(reputation_checks=checks,
+        external_apis_used=sorted({item['source'] for item in checks if item['completed']}),
         reputation_coverage_limited=len(checked) > 5)
     result.update(qr_response(result['evidence'], result['details']))
     return result

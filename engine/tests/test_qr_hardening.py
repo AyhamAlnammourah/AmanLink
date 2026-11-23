@@ -119,6 +119,19 @@ class HardenedQRTest(unittest.TestCase):
 
 
 class QRUploadCleanupTest(unittest.IsolatedAsyncioTestCase):
+    async def test_reputation_preserves_pending_without_marking_provider_complete(self):
+        from external.url_reputation import unavailable
+
+        with patch("core.qr_scanner.decode_image", return_value={"status": "ok",
+                   "payloads": [{"text": "https://example.org"}]}):
+            result = scan_qr(b"decoder fixture")
+        provider = AsyncMock(return_value=unavailable("virustotal", attempted=True, status="pending"))
+        result = await check_qr_reputation(result, {"virustotal": provider})
+        self.assertEqual([], result["details"]["external_apis_used"])
+        self.assertEqual([{"code_index": 1, "source": "virustotal", "status": "pending",
+                           "attempted": True, "completed": False}], result["details"]["reputation_checks"])
+        self.assertEqual("inconclusive", result["details"]["analysis_status"])
+
     async def test_reputation_timeout_is_bounded_bilingual_and_inconclusive(self):
         import asyncio
         async def slow(url):

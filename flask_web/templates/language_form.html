@@ -1,0 +1,5 @@
+<form action="/language" method="post" data-native>
+  <input type="hidden" name="csrf" value="{{ nav_token }}">
+  <input type="hidden" name="return_to" value="{{ nav_return }}">
+  <button class="studio-language" type="submit" name="locale" value="{{ 'en' if locale == 'ar' else 'ar' }}">{{ 'English' if locale == 'ar' else 'العربية' }}</button>
+</form>

@@ -1,0 +1,61 @@
+{% from 'report_components.html' import report_hero, report_evidence %}
+{% set assessment = report_view.assessment %}
+{% set tone = assessment.verdict if assessment.verdict in verdicts else 'inconclusive' %}
+{% set scope = assessment.coverage|default(['local'] if assessment.verdict else []) %}
+{% set trace = result.redirect_chain %}
+<article class="interface-page link-report" aria-labelledby="link-report-title">
+  <div class="link-report-bar"><a href="/scan/link" class="link-report-back">{{ labels.back }}</a></div>
+  {{ report_hero(tone, verdicts[tone][locale] if tone in verdicts else labels.no_verdict,
+      labels.scan_status, labels.scope_provider if 'url_reputation' in scope else labels.scope_connection
+      if 'connection' in scope else labels.scope_local if 'local' in scope else labels.scope_no_verdict,
+      labels.guidance, 'link-report-title') }}
+
+  <section class="link-report-panel" aria-labelledby="link-route-title">
+    <header class="link-report-panel-head">
+      <div><h2 id="link-route-title">{{ labels.route_title }}</h2><p class="link-report-muted">{{ labels.input_type }} · {{ labels.input_types[result.input_type] }}</p></div>
+      <span class="link-report-pill" data-state="{{ trace.status }}">{{ status(trace.status) }}</span>
+    </header>
+    <ol class="link-route">
+      <li class="link-route-node">
+        <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.submitted }}</span>
+        <p class="link-node-target"><bdi dir="ltr">{{ result.target.display_url or result.target.host }}</bdi></p>
+        {% if result.target.registered_domain %}<p>{{ labels.root }} · <bdi>{{ result.target.registered_domain }}</bdi></p>{% endif %}
+        {% set resolved = result.domain_info.dns.records|default({}) %}
+        {% set addresses = resolved.get('A', {}).get('records', []) + resolved.get('AAAA', {}).get('records', []) %}
+        {% if addresses %}<p>{{ labels.resolved_ip }} · <bdi>{{ addresses[:2]|join(' · ') }}</bdi></p>{% endif %}
+      </li>
+      {% for hop in report_view.hops %}
+      {% set final = loop.last and trace.status == 'complete' and trace.final_url == hop.url %}
+      <li class="link-route-node"{% if final %} data-final="true"{% endif %}>
+        <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.final if final else labels.hop ~ ' ' ~ loop.index }}</span>
+        <p class="link-node-target"><bdi dir="ltr">{{ hop.url }}</bdi></p>
+        <p><bdi>HTTP {{ hop.http_status }}</bdi>{% if hop.redirect_type %} · {{ labels.redirect_types.get(hop.redirect_type) }}{% endif %}</p>
+        {% if hop.connected_ip %}<p>{{ labels.connected_ip }} · <bdi>{{ hop.connected_ip }}</bdi></p>{% endif %}
+        {% if hop.country %}<p>{{ labels.country }} · <bdi>{{ hop.country.flag }} {{ hop.country.code }}</bdi></p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if trace.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[trace.reason] }}</p>{% endif %}
+    {% if trace.status != 'complete' and trace.status != 'not_applicable' %}<p class="link-report-muted">{{ labels.final_unobserved }}</p>{% endif %}
+  </section>
+
+  <section class="link-report-panel" aria-labelledby="link-coverage-title">
+    <header class="link-report-panel-head"><h2 id="link-coverage-title">{{ labels.coverage_title }}</h2></header>
+    <ul class="link-coverage-grid" role="list">
+      {% for card in report_view.coverage %}
+      <li class="link-coverage-card" data-state="{{ card.check.status }}"{% if card.ratio is not none %} data-has-counts="true"{% endif %}>
+        <h3>{{ labels.coverage_cards[card.key] }}</h3>
+        <p class="link-coverage-state"><span aria-hidden="true"></span>{{ status(card.check.status) }}</p>
+        {% if card.ratio is not none %}<p class="link-vendor-count"><bdi dir="ltr">{{ card.ratio.flagged }}/{{ card.ratio.total }}</bdi> {{ labels.flagged }}</p>{% endif %}
+        {% if card.check.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[card.check.reason] }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {{ report_evidence(labels.evidence, assessment.evidence, locale) }}
+    <details class="link-technical"{% if studio_context.expert %} open{% endif %}>
+      <summary>{{ labels.technical }}</summary>
+      <div class="link-technical-body">{% include 'target_details.html' %}</div>
+    </details>
+  </section>
+  {% if result.input_type in ('url', 'domain') and save_receipt %}{% include 'scan_save.html' %}{% endif %}
+</article>

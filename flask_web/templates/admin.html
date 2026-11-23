@@ -1,0 +1,42 @@
+{% extends "studio.html" %}
+{% macro text(en, ar) %}{{ en if locale == 'en' else ar }}{% endmacro %}
+{% block content %}
+<div class="interface-page admin-page">
+  <header class="interface-heading"><h1>{{ nav_copy.admin }}</h1><p>{{ text('Accounts, service integrations and reviewed public content.', 'الحسابات وتكاملات الخدمات والمحتوى العام المُراجع.') }}</p></header>
+  <nav class="admin-section-nav"><a href="#overview">{{ text('Overview', 'نظرة عامة') }}</a><a href="#review">{{ text('Review', 'المراجعة') }}</a><a href="#analytics">{{ text('Scan activity', 'نشاط الفحوص') }}</a><a href="#integrations">{{ text('Integrations', 'التكاملات') }}</a><a href="#accounts">{{ text('Accounts', 'الحسابات') }}</a><a href="#events">{{ text('Activity', 'النشاط') }}</a></nav>
+  <section id="overview" class="content-panel"><h2>{{ text('Overview', 'نظرة عامة') }}</h2>
+    <dl class="admin-stats">{% for key, en, ar in [('accounts','Accounts','الحسابات'),('history','Saved scans','الفحوص المحفوظة'),('today','Saved scans from today','فحوص محفوظة من اليوم'),('threats','Saved potential threats','تهديدات محتملة محفوظة')] %}<div><dt>{{ text(en,ar) }}</dt><dd>{{ overview.counts[key] }}</dd></div>{% endfor %}</dl>
+    <p role="status">{{ text('Engine connected', 'المحرك متصل') if diagnostic is not none else text('Engine status unavailable; no successful connection confirmed', 'حالة المحرك غير متاحة؛ لم يُؤكّد اتصال ناجح') }}</p>
+    <p class="field-hint">{{ text('These counts cover saved metadata only, not all guest scans. Times use Asia/Amman.', 'تشمل الأعداد البيانات المحفوظة فقط، ولا تشمل كل فحوص الزوار. الأوقات بتوقيت عمّان.') }}</p>
+  </section>
+  <section id="review" class="content-panel"><h2>{{ text('Review public information', 'مراجعة المعلومات العامة') }}</h2><div class="account-shortcuts">
+    <a href="/admin/directory">{{ text('Manage trusted directory', 'إدارة دليل الجهات الموثوقة') }}</a><a href="/admin/content">{{ text('Edit public pages', 'تحرير الصفحات العامة') }}</a><a href="/tools/learn">{{ text('Awareness videos', 'فيديوهات التوعية') }}</a>
+  </div></section>
+  <section id="analytics" class="content-panel"><h2>{{ text('Saved scan activity by tool', 'نشاط الفحوص المحفوظة حسب الأداة') }}</h2>
+    {% if overview.by_tool %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>{{ text('Tool', 'الأداة') }}</th><th>{{ text('Saved scans', 'الفحوص المحفوظة') }}</th><th>{{ text('Potential threats', 'تهديدات محتملة') }}</th></tr></thead><tbody>
+    {% for row in overview.by_tool %}<tr><td>{{ history_titles.get(row.scan_type, row.scan_type) }}</td><td>{{ row.scans }}</td><td>{{ row.warnings or 0 }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p>{{ text('No scans have been saved yet.', 'لم يُحفظ أي فحص بعد.') }}</p>{% endif %}
+  </section>
+  <section id="integrations" class="content-panel"><h2>{{ text('Service integrations', 'تكاملات الخدمات') }}</h2>
+    <p>{{ text('Keys are encrypted and never shown. Leave the key blank to retain it. Saving settings does not contact a provider or grant consent for a scan.', 'تُشفّر المفاتيح ولا تُعرض. اترك المفتاح فارغًا للاحتفاظ به. حفظ الإعدادات لا يتصل بالمزوّد ولا يمنح موافقة لإجراء الفحص.') }}</p>
+    <div class="admin-editor-grid">{% for provider in providers %}<form class="admin-editor form-stack" method="post" action="/admin/providers/{{ provider.key }}" data-native>
+      <input type="hidden" name="csrf" value="{{ nav_token }}"><h3><bdi>{{ provider.label }}</bdi></h3>
+      <p>{{ text('Encrypted key saved', 'يوجد مفتاح محفوظ مشفّر') if provider.saved else text('Using engine configuration unless disabled', 'تُستخدم إعدادات المحرك ما لم تُعطّل') }}</p>
+      <p>{{ text('Configuration available; live provider response not tested', 'الإعداد متاح؛ لم يُختبر رد المزوّد الحي') if diagnostic is not none and diagnostic.get(provider.key) else text('Configuration unavailable or disabled', 'الإعداد غير متاح أو معطّل') }}</p>
+      <label>{{ text('Replacement key / credential', 'مفتاح أو بيانات اعتماد بديلة') }}<input type="password" name="secret" autocomplete="new-password" minlength="8" maxlength="1024" dir="ltr"></label>
+      <label class="consent-label"><input type="checkbox" name="enabled" value="yes"{% if provider.enabled %} checked{% endif %}>{{ text('Enable integration', 'تفعيل التكامل') }}</label>
+      <label class="consent-label"><input type="checkbox" name="clear" value="yes">{{ text('Remove stored key and disable', 'حذف المفتاح المحفوظ وتعطيل التكامل') }}</label>
+      <button class="button button-primary">{{ text('Save settings', 'حفظ الإعدادات') }}</button>
+    </form>{% endfor %}</div>
+  </section>
+  <section id="accounts" class="content-panel"><h2>{{ text('Accounts', 'الحسابات') }}</h2><div class="admin-editor-grid">
+    {% for member in overview.accounts %}<form class="admin-editor form-stack" action="/admin/users/{{ member.id }}" method="post" data-native>
+      <input type="hidden" name="csrf" value="{{ nav_token }}"><h3><bdi>{{ member.name }}</bdi></h3><p><bdi>{{ member.email }}</bdi></p>
+      <p>{{ text('Administrator', 'مسؤول') if member.is_admin else text('Suspended', 'موقوف') if member.suspended else text('Member', 'عضو') }}</p>
+      {% if not member.is_admin %}<label class="consent-label"><input type="checkbox" name="suspended" value="yes"{% if member.suspended %} checked{% endif %}>{{ text('Suspend account features', 'إيقاف ميزات الحساب') }}</label><button class="button button-secondary">{{ text('Update', 'تحديث') }}</button>{% endif %}
+    </form>{% endfor %}</div><p class="field-hint">{{ text('Most recent 100 accounts. Public scanning stays available without an account.', 'آخر ١٠٠ حساب. يبقى الفحص العام متاحًا دون حساب.') }}</p></section>
+  <section id="events" class="content-panel"><h2>{{ text('Recent administration events', 'أحدث إجراءات الإدارة') }}</h2><ul class="admin-event-list">
+    {% for event in overview.events %}<li>{{ admin_actions.get(event.action, text('Settings updated', 'تحديث إعدادات')) }} · <bdi>{{ event.target }}</bdi> · <time dir="ltr">{{ event.created_at[:19]|replace('T',' ') }}</time></li>{% else %}<li>{{ text('Settings changes appear here. Secrets and scan content are never recorded.', 'تظهر تغييرات الإعدادات هنا. لا تُسجّل الأسرار أو محتويات الفحوص.') }}</li>{% endfor %}
+  </ul></section>
+</div>
+{% endblock %}

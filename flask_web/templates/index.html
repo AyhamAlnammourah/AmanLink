@@ -1,0 +1,19 @@
+{% extends "studio.html" %}
+{% block title %}{{ copy.title if copy else 'AmanLink' }}{% endblock %}
+{% block content %}
+{% if screen %}
+<div data-react-screen="{{ screen }}">
+
+  <h1>{{ context['copy'].catalog.title if screen == 'catalog' else context['copy'].home.page_title }}</h1>
+  {% if screen == 'home' %}<a class="button button-primary" href="/tools/auto">{{ context['copy'].home.start }}</a>{% endif %}
+  <ul>{% for tool in context.tools %}<li><a href="{{ tool.url }}">{{ tool.title }}</a></li>{% endfor %}</ul>
+</div>
+{% elif result %}
+  {% include 'scan_result.html' %}
+{% else %}
+<div class="interface-page flask-tool">
+  {% if tool_path %}<p><a href="{{ tool_path }}">{{ scan_labels.back }}</a></p>{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

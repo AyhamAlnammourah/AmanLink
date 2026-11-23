@@ -1,0 +1,63 @@
+{% extends "studio.html" %}
+{% block title %}{{ public_copy.directory_ui.title }} · AmanLink{% endblock %}
+{% block content %}
+{% set labels = public_copy.directory %}
+{% set ui = public_copy.directory_ui %}
+<div class="interface-page directory-page">
+  <header class="interface-heading"><h1>{{ ui.title }}</h1><p>{{ ui.intro }}</p></header>
+  <form class="directory-search" method="get" action="/tools/directory" role="search">
+    <label for="directory-search-input">{{ ui.search }}
+      <input id="directory-search-input" type="search" name="q" dir="auto" maxlength="100" value="{{ filters.q }}">
+    </label>
+    <label for="directory-type-input">{{ labels.type }}
+      <select id="directory-type-input" name="type">
+        <option value="">{{ labels.all }}</option>
+        {% for type in types %}<option value="{{ type }}" {% if type == filters.type %}selected{% endif %}>{{ labels.get(type, type) }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if countries|length > 1 or filters.country %}
+    <label for="directory-country-input">{{ labels.country }}
+      <select id="directory-country-input" name="country">
+        <option value="">{{ labels.all }}</option>
+        {% for country in countries %}<option value="{{ country }}" {% if country == filters.country %}selected{% endif %}>{{ country }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button class="button button-primary" type="submit">{{ ui.submit }}</button>
+    {% if filters.q or filters.type or filters.country %}<a class="button button-secondary" href="/tools/directory">{{ public_copy.reset }}</a>{% endif %}
+  </form>
+  <aside class="directory-tip"><span class="icon-tile icon-tile--yellow" aria-hidden="true">!</span><p>{{ ui.spoofing }}</p></aside>
+  {% if entities %}
+  <div class="directory-grid">
+    {% for entity in entities %}
+    <article class="directory-card">
+      <header>
+        <div><h2><bdi>{{ entity['name_' ~ locale] }}</bdi></h2><span class="tag">{{ labels.get(entity.type, entity.type) }}</span></div>
+        <span class="icon-tile" aria-hidden="true">◎</span>
+      </header>
+      <dl class="directory-contacts">
+        {% for domain in entity.domains %}<div><dt>{{ labels.get(domain.kind, labels.website) }}</dt><dd><bdi dir="ltr">{{ domain.domain }}</bdi></dd></div>{% endfor %}
+        {% for phone in entity.phones %}<div><dt>{{ labels.phone }}</dt><dd><a href="tel:{{ phone.number }}" dir="ltr">{{ phone.number }}</a></dd></div>{% endfor %}
+        {% for channel in entity.channels %}<div><dt>{{ labels.channels }}</dt><dd>
+          <a href="{{ channel.url }}" {% if channel.kind == 'website' %}target="_blank" rel="noopener noreferrer"{% endif %}>
+            {% if channel.kind == 'website' %}{{ 'Open reporting page' if locale == 'en' else 'افتح صفحة الإبلاغ' }}{% else %}<bdi dir="ltr">{{ channel.value }}</bdi>{% endif %}
+          </a>
+        </dd></div>{% endfor %}
+        {% if not entity.domains and not entity.phones and not entity.channels %}<div><dt>{{ ui.contacts }}</dt><dd>{{ ui.no_contacts }}</dd></div>{% endif %}
+      </dl>
+      <footer>
+        <small>{{ labels.last }} <time dir="ltr" datetime="{{ entity.verified_at[:10] }}">{{ entity.verified_at[:10] }}</time></small>
+        <details class="directory-sources"><summary>{{ ui.sources }}</summary><ul>
+          {% if entity.source_url %}<li><a href="{{ entity.source_url }}" target="_blank" rel="noopener noreferrer">{{ ui.entity_source }}</a></li>{% endif %}
+          {% for row in entity.domains + entity.phones + entity.channels %}
+          {% if row.source_url and row.source_url != entity.source_url %}<li><a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ ui.sources }} {{ loop.index }}</a></li>{% endif %}
+          {% endfor %}
+        </ul></details>
+      </footer>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="content-panel"><p>{{ labels.empty }}</p></div>{% endif %}
+  <p class="page-note">{{ ui.limit }}</p>
+</div>
+{% endblock %}

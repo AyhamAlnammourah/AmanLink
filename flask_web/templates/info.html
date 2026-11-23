@@ -1,0 +1,8 @@
+{% extends "studio.html" %}
+{% block content %}
+<article class="interface-page flask-tool">
+<div class="flask-panel">
+<h1>{{ content[0] }}</h1>{% for paragraph in content[1:] %}<p>{{ paragraph }}</p>{% endfor %}{% if source %}<a href="https://consumer.ftc.gov/consumer-alerts/2025/04/unexpected-text-scam" target="_blank" rel="noopener noreferrer">{{ 'FTC guidance' if locale == 'en' else 'إرشادات لجنة التجارة الفيدرالية' }}</a>{% endif %}
+</div>
+</article>
+{% endblock %}

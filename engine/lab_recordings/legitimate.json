@@ -1,0 +1,100 @@
+{
+  "schema": "amanlink-lab-recording-v1",
+  "fixture_id": "legitimate",
+  "fixture_sha256": "8c90114525a8a2a1b0aa71f00d792f7ad8238249e5a781bbc179ad4f303f275d",
+  "policy_sha256": "c289f252d467275b4fd30157967945964c2419dc74657cf067bca75f9a9dd388",
+  "policy_version": "controlled_forms_v1",
+  "capture_origin": "controlled_simulation",
+  "captured_at": "2026-11-17T21:38:10.060350+03:00",
+  "result": {
+    "scan_type": "message",
+    "threat_level": "no_warning",
+    "summary": "Controlled laboratory findings provide guidance for this authored fixture.",
+    "summary_ar": "تقدّم نتائج المختبر المضبوط إرشادًا لهذه العينة المؤلفة.",
+    "indicators": [],
+    "evidence": [
+      {
+        "signal": "controlled_allowed",
+        "stage": "destination",
+        "kind": "controlled_form",
+        "severity": "no_warning",
+        "explanation": {
+          "en": "The inspected form matches the controlled destination and submission policy.",
+          "ar": "يطابق النموذج المفحوص سياسة الوجهة والإرسال في المختبر المضبوط."
+        },
+        "source": "controlled_forms_v1",
+        "origin": "controlled_simulation"
+      }
+    ],
+    "analysis": {
+      "schema_version": "amanlink-x-lab-v1",
+      "rules_sha256": "8c90114525a8a2a1b0aa71f00d792f7ad8238249e5a781bbc179ad4f303f275d"
+    },
+    "details": {
+      "analysis_status": "ok",
+      "analysis_mode": "controlled_lab",
+      "fixture_id": "legitimate",
+      "origin": "controlled_simulation",
+      "policy_version": "controlled_forms_v1",
+      "evidence": [
+        {
+          "signal": "controlled_allowed",
+          "stage": "destination",
+          "kind": "controlled_form",
+          "severity": "no_warning",
+          "explanation": {
+            "en": "The inspected form matches the controlled destination and submission policy.",
+            "ar": "يطابق النموذج المفحوص سياسة الوجهة والإرسال في المختبر المضبوط."
+          },
+          "source": "controlled_forms_v1",
+          "origin": "controlled_simulation"
+        }
+      ],
+      "timeline": [
+        {
+          "event": "form_inspected",
+          "form": 1,
+          "field_count": 2,
+          "destination_relation": "same_origin"
+        },
+        {
+          "event": "identity_fields_filled",
+          "form": 1,
+          "field_count": 2
+        },
+        {
+          "event": "submission_allowed",
+          "form": 1,
+          "reason": "allowed",
+          "sensitive_fields": true
+        }
+      ],
+      "ghost_identity": {
+        "exercised": true,
+        "generated_field_count": 2
+      },
+      "protection": {
+        "dispatch_count": 1,
+        "received_field_count": 2,
+        "blocked_count": 0
+      },
+      "isolated_browser": {
+        "status": "unavailable",
+        "reason": "isolation_not_qualified"
+      },
+      "external_apis_used": [],
+      "reasoning": {
+        "version": "stage_rules_v1",
+        "observed": [
+          {
+            "stage": "destination",
+            "signal": "controlled_allowed",
+            "status": "observed_indicator"
+          }
+        ],
+        "possible_next_steps": []
+      }
+    }
+  },
+  "recording_sha256": "809dc74f8a6ae229ee33f2776553a70b55f4979a5c49329fcb0a837eecb7785e"
+}

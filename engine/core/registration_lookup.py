@@ -126,11 +126,12 @@ class _PageText(HTMLParser):
 
 
 class RegistrationLookup:
-    def __init__(self, client=None, clock=time.monotonic):
+    def __init__(self, client=None, clock=time.monotonic, *, cache_domains=True):
         self.client = client
         self.clock = clock
         self.cache = OrderedDict()
         self.lock = RLock()
+        self.cache_domains = cache_domains
 
     def _cached(self, key):
         with self.lock:
@@ -151,7 +152,13 @@ class RegistrationLookup:
             while len(self.cache) > 2048:
                 self.cache.popitem(last=False)
 
-    def _request(self, client, url):
+    def _timeout(self, deadline):
+        remaining = TIMEOUT if deadline is None else deadline - self.clock()
+        if remaining <= 0:
+            raise LookupUnavailable('timeout')
+        return min(TIMEOUT, remaining)
+
+    def _request(self, client, url, deadline=None):
         for redirects in range(4):
             target = urlsplit(url)
             if target.scheme != 'https' or not target.hostname or target.username or target.password:
@@ -169,7 +176,7 @@ class RegistrationLookup:
             if cooldown is not None:
                 raise LookupUnavailable('rate_limited', max(1, int(cooldown - self.clock())))
             try:
-                with client.stream('GET', url, timeout=TIMEOUT, follow_redirects=False) as response:
+                with client.stream('GET', url, timeout=self._timeout(deadline), follow_redirects=False) as response:
                     if response.status_code in (429, 503):
                         retry = response.headers.get('Retry-After', '60')
                         try:
@@ -193,6 +200,7 @@ class RegistrationLookup:
                     response.raise_for_status()
                     body = bytearray()
                     for chunk in response.iter_bytes():
+                        self._timeout(deadline)
                         body.extend(chunk)
                         if len(body) > MAX_RESPONSE:
                             raise LookupUnavailable('response_too_large')
@@ -203,11 +211,11 @@ class RegistrationLookup:
                 raise LookupUnavailable('network_error') from None
         raise LookupUnavailable('redirect_limit')
 
-    def _bootstrap(self, client):
+    def _bootstrap(self, client, deadline=None):
         cached = self._cached(('bootstrap',))
         if cached is not None:
             return cached
-        body, _ = self._request(client, BOOTSTRAP_URL)
+        body, _ = self._request(client, BOOTSTRAP_URL, deadline)
         try:
             data = json.loads(body)
             services = data['services']
@@ -222,11 +230,11 @@ class RegistrationLookup:
         self._save(('bootstrap',), services, BOOTSTRAP_TTL)
         return services
 
-    def _delegation(self, client, tld):
+    def _delegation(self, client, tld, deadline=None):
         cached = self._cached(('delegation', tld))
         if cached is not None:
             return cached
-        body, source = self._request(client, 'https://www.iana.org/domains/root/db/' + quote(tld) + '.html')
+        body, source = self._request(client, 'https://www.iana.org/domains/root/db/' + quote(tld) + '.html', deadline)
         page = _PageText()
         page.feed(body.decode('utf-8', errors='replace'))
         text = ' '.join(page.parts)
@@ -236,17 +244,19 @@ class RegistrationLookup:
         self._save(('delegation', tld), metadata, BOOTSTRAP_TTL)
         return metadata
 
-    def _whois(self, domain, delegation):
+    def _whois(self, domain, delegation, deadline=None):
         server = delegation['whois_server']
         if not server or not re.fullmatch(r'[a-z0-9.-]+', server):
             raise LookupUnavailable('whois_unavailable')
         try:
             addresses=resolve_public(server)
-            with socket.create_connection((addresses[0], 43), timeout=TIMEOUT) as stream:
-                stream.settimeout(TIMEOUT)
+            with socket.create_connection((addresses[0], 43), timeout=self._timeout(deadline)) as stream:
+                stream.settimeout(self._timeout(deadline))
                 stream.sendall((domain + '\r\n').encode('ascii'))
                 body = bytearray()
                 while True:
+                    if deadline is not None:
+                        stream.settimeout(self._timeout(deadline))
                     chunk = stream.recv(8192)
                     if not chunk:
                         break
@@ -279,17 +289,18 @@ class RegistrationLookup:
         result.update(source='whois://' + server, lookup_method='whois')
         return result
 
-    def lookup(self, domain):
-        cached = self._cached(('domain', domain))
+    def lookup(self, domain, *, budget=None):
+        deadline = self.clock() + budget if budget is not None else None
+        cached = self._cached(('domain', domain)) if self.cache_domains else None
         if cached is not None:
             return {**cached, 'cache_hit': True}
         if self.client is None:
             with httpx.Client(transport=PublicHTTPTransport(),trust_env=False,timeout=TIMEOUT, headers={'Accept': 'application/rdap+json, application/json'}) as client:
-                return self._lookup(client, domain)
-        return self._lookup(self.client, domain)
+                return self._lookup(client, domain, deadline)
+        return self._lookup(self.client, domain, deadline)
 
-    def _lookup(self, client, domain):
-        services = self._bootstrap(client)
+    def _lookup(self, client, domain, deadline=None):
+        services = self._bootstrap(client, deadline)
         matches = [(suffix, urls) for suffixes, urls in services for suffix in suffixes
                    if domain == suffix or domain.endswith('.' + suffix)]
         if matches:
@@ -297,17 +308,18 @@ class RegistrationLookup:
             base = next((url for url in urls if url.startswith('https://')), None)
             if base is None:
                 raise LookupUnavailable('insecure_endpoint')
-            body, source = self._request(client, base.rstrip('/') + '/domain/' + quote(domain, safe=''))
+            body, source = self._request(client, base.rstrip('/') + '/domain/' + quote(domain, safe=''), deadline)
             try:
                 result = registration_metadata(json.loads(body), domain)
             except (ValueError, TypeError, KeyError, AttributeError):
                 raise LookupUnavailable('invalid_response') from None
             result.update(source=source, lookup_method='rdap')
         else:
-            delegation = self._delegation(client, domain.rsplit('.', 1)[1])
+            delegation = self._delegation(client, domain.rsplit('.', 1)[1], deadline)
             if not delegation['country_code']:
                 raise LookupUnavailable('rdap_unavailable')
-            result = self._whois(domain, delegation)
+            result = self._whois(domain, delegation, deadline)
         result.update(fetched_at=datetime.now(timezone.utc).isoformat(), cache_hit=False)
-        self._save(('domain', domain), result, RESULT_TTL)
+        if self.cache_domains:
+            self._save(('domain', domain), result, RESULT_TTL)
         return result

@@ -1,0 +1,5 @@
+{%- if row.verdict -%}{{ account_verdicts[row.verdict][locale] }}
+{%- elif row.availability == 'observed' -%}{{ 'Observation recorded' if locale == 'en' else 'تم الرصد' }}
+{%- elif row.availability == 'unavailable' -%}{{ 'Unavailable' if locale == 'en' else 'غير متاح' }}
+{%- else -%}{{ 'Inconclusive' if locale == 'en' else 'غير حاسم' }}
+{%- endif -%}

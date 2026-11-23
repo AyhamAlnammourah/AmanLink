@@ -9,7 +9,7 @@ from core.redirect_analysis import observe
 if __name__ == '__main__':
     try:
         payload = json.loads(sys.stdin.buffer.read(14000))
-        result = observe(payload.get('url'), payload.get('consent'))
+        result = observe(payload.get('url'), payload.get('consent'), include_details=payload.get('include_details') is True)
         sys.stdout.write(json.dumps(result, ensure_ascii=True))
     except Exception:
         sys.stdout.write(json.dumps({'status': 'inconclusive', 'reason': 'worker_unavailable', 'hops': [], 'final_registered_domain': None, 'body_bytes_read': 0}))
