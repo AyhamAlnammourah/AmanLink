@@ -14,11 +14,11 @@ from core.resource_limits import ResourceUnavailable, execute
 def configured_endpoint():
     value = os.environ.get('AMANLINK_X_WORKER_ENDPOINT', '')
     secret = os.environ.get('AMANLINK_X_WORKER_SECRET', '')
-    parsed = urlsplit(value)
-    if parsed.scheme != 'https' or parsed.path not in ('', '/') or parsed.query or parsed.fragment \
-            or parsed.username or parsed.password or len(secret) < 32:
-        raise ResourceUnavailable('unavailable')
     try:
+        parsed = urlsplit(value)
+        if parsed.scheme != 'https' or parsed.path not in ('', '/') or parsed.query or parsed.fragment \
+                or parsed.username or parsed.password or len(secret) < 32 or parsed.port == 0:
+            raise ValueError('Invalid worker configuration')
         address = ipaddress.ip_address(parsed.hostname or '')
         networks = (ipaddress.ip_network('10.0.0.0/8'), ipaddress.ip_network('172.16.0.0/12'),
                     ipaddress.ip_network('192.168.0.0/16'), ipaddress.ip_network('fc00::/7'))

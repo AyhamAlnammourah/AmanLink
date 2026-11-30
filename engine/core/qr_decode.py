@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from core.resource_limits import worker_environment
 
 MAX_IMAGE_BYTES = 5*1024*1024
 MAX_PAYLOADS = 10
@@ -15,9 +16,9 @@ def decode_image(data, timeout=HARD_TIMEOUT):
         return {'status': 'inconclusive', 'reason': 'image_limit', 'payloads': [], 'detected_regions': 0}
     try:
         worker = Path(__file__).resolve().parents[1] / 'tools' / 'qr_decode_worker.py'
-        completed = subprocess.run([sys.executable, '-B', str(worker)], input=data,
+        completed = subprocess.run([sys.executable, '-I', '-B', str(worker)], input=data,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout,
-            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            env=worker_environment(), creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         if completed.returncode or len(completed.stdout) > 160000:
             raise ValueError('decoder failed')
         result = json.loads(completed.stdout)

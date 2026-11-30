@@ -67,7 +67,10 @@ async def check_qr_reputation(result, providers, timeout=18):
 
 
 def scan_qr(image_bytes: bytes) -> dict:
-    decoded = decode_image(image_bytes)
+    return report_decoded_qr(decode_image(image_bytes))
+
+
+def report_decoded_qr(decoded: dict) -> dict:
     payloads = decoded['payloads']
     codes, evidence = [], []
     for index, payload in enumerate(payloads, 1):

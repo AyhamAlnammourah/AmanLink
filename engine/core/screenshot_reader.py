@@ -1,13 +1,13 @@
-"""Local OCR. Images are decoded, stripped of metadata, and deleted after OCR."""
+"""Local OCR. Sanitized pixels reach Windows OCR through a bounded pipe."""
 import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from core.resource_limits import worker_environment
 
 
 def screenshot_qr_links(image) -> dict:
@@ -47,20 +47,23 @@ def extract_screenshot(image_bytes: bytes, scan_codes=True) -> dict:
             image.info.clear()
             image.thumbnail((2200, 2200))
             qr = screenshot_qr_links(image) if scan_codes else {}
-            with tempfile.TemporaryDirectory(prefix='amanlink-ocr-') as directory:
-                filename = Path(directory) / 'screenshot.png'
-                image.save(filename)
-                if os.name != 'nt':
-                    raise RuntimeError('Local Windows OCR is unavailable on this server. Paste the message text instead.')
-                script = Path(__file__).resolve().parents[1] / 'tools' / 'windows_ocr.ps1'
+            if os.name != 'nt':
+                raise RuntimeError('Local Windows OCR is unavailable on this server. Paste the message text instead.')
+            script = Path(__file__).resolve().parents[1] / 'tools' / 'windows_ocr.ps1'
+            system_root = os.environ.get('SystemRoot')
+            if not system_root or not Path(system_root).is_absolute():
+                raise RuntimeError('Local Windows OCR is unavailable on this server. Paste the message text instead.')
+            powershell = Path(system_root) / 'System32' / 'WindowsPowerShell' / 'v1.0' / 'powershell.exe'
+            with io.BytesIO() as pixels:
+                image.save(pixels, format='PNG')
                 completed = subprocess.run(
-                    ['powershell.exe', '-NoProfile', '-NonInteractive', '-File', str(script), '-ImagePath', str(filename)],
-                    capture_output=True, timeout=50, encoding='utf-8-sig', errors='replace',
-                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+                    [str(powershell), '-NoProfile', '-NonInteractive', '-File', str(script)],
+                    input=pixels.getvalue(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=50,
+                    env=worker_environment(), creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
                 )
-                if completed.returncode:
-                    raise RuntimeError('Local screenshot text extraction is unavailable. Please paste the text instead.')
-                candidates = json.loads(completed.stdout).get('candidates', [])
+            if completed.returncode:
+                raise RuntimeError('Local screenshot text extraction is unavailable. Please paste the text instead.')
+            candidates = json.loads(completed.stdout.decode('utf-8-sig', errors='replace')).get('candidates', [])
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError):
         raise ValueError('The screenshot could not be read as a supported image.') from None
     except (subprocess.TimeoutExpired, json.JSONDecodeError):

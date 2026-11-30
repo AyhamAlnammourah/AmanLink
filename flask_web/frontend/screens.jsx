@@ -11,28 +11,6 @@ export function ToolCard({ tool, index = 0 }) {
     </a>;
 }
 
-function ToolDock({ context }) {
-    const copy = context.copy.home;
-    const ar = context.locale === 'ar';
-    const [selected, setSelected] = useState('auto');
-    const tool = context.tools.find(tool => tool.id === selected);
-    return <div className="cyber-tool-dock">
-        <div className="cyber-dock-options" aria-label={context.copy.nav.tools}>
-            {['auto','link','message','qr'].map(id => {const item=context.tools.find(t=>t.id===id);return <button type="button" key={id} aria-pressed={selected === id} onClick={() => setSelected(id)} aria-label={item.title}><Icon name={item.icon}/><span>{item.title}</span></button>;})}
-        </div>
-        {selected === 'auto' && <form className="hero-scan" action={context.comprehensive} method="post" encType="multipart/form-data" data-native>
-            <input type="hidden" name="csrf" value={context.csrf}/>
-            <label htmlFor="hero-scan-value">{ar ? 'رابط أو رسالة' : 'Link or message'}</label>
-            <textarea id="hero-scan-value" name="value" rows={2} maxLength={10000} dir="auto"/>
-            <label htmlFor="hero-scan-file">{ar ? 'أو اختر ملفًا أو صورة QR' : 'Or choose a file or QR image'}</label>
-            <input id="hero-scan-file" name="file" type="file"/>
-            <div className="hero-scan-actions"><button className="studio-button studio-button--dark studio-button--small" type="submit">{ar ? 'افحص محليًا' : 'Scan locally'}</button>
-                <a href={tool.url}>{ar ? 'خيارات الفحص' : 'Scan options'}<Icon name="arrow" className="studio-arrow"/></a></div>
-        </form>}
-        {selected !== 'auto' && <div className="cyber-dock-selected" aria-live="polite"><span>{tool.title}</span><a href={tool.url}>{copy.open_tool}<Icon name="arrow" className="studio-arrow"/></a></div>}
-    </div>;
-}
-
 export function Home({ context,motionPaused=false,onMotionPause=()=>{} }) {
     const c = context.copy.home;
     const start = context.comprehensive;
@@ -52,7 +30,7 @@ export function Home({ context,motionPaused=false,onMotionPause=()=>{} }) {
             <p className="studio-lead">{c.intro}</p>
             <div className="studio-actions"><a href={start} className="studio-button studio-button--dark">{context.user ? c.start : c.guest_start}<Icon name="arrow" className="studio-arrow"/></a><a href={context.workspace} className="studio-text-link">{c.explore}<Icon name="arrow" className="studio-arrow"/></a></div>
             <p className="studio-permission"><Icon name="lock"/>{c.note}</p>
-        </div><ToolDock context={context}/>{motionState.supported&&!motionState.reduced&&<button type="button" className="studio-motion-toggle" onClick={()=>motion.current?.toggle()} aria-label={motionState.paused?c.resume_motion:c.pause_motion} aria-pressed={motionState.paused}><Icon name={motionState.paused?'play':'pause'}/><span>{motionState.paused?c.resume_motion:c.pause_motion}</span></button>}</section>
+        </div>{motionState.supported&&!motionState.reduced&&<button type="button" className="studio-motion-toggle" onClick={()=>motion.current?.toggle()} aria-label={motionState.paused?c.resume_motion:c.pause_motion} aria-pressed={motionState.paused}><Icon name={motionState.paused?'play':'pause'}/><span>{motionState.paused?c.resume_motion:c.pause_motion}</span></button>}</section>
         <div className="studio-principles">{c.strip.map(text => <span key={text}><Icon name="spark"/>{text}</span>)}</div>
         <section className="studio-explore" id="explore" data-motion-reveal aria-labelledby="home-tools-title"><div className="studio-section-head"><div><span className="studio-kicker">{c.tools_kicker}</span><h2 id="home-tools-title">{c.tools_title}</h2></div><p>{c.tools_intro}</p></div>
             <div className="studio-tool-grid">{context.tools.slice(0,4).map((tool,index) => <ToolCard key={tool.id} tool={tool} index={index}/>)}</div>

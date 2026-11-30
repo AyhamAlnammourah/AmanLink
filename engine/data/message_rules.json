@@ -8,7 +8,7 @@
   ],
   "max_per_rule": 4,
   "max_evidence": 100,
-  "negation_pattern": "(?<!\\w)(?:لا|ما|مش|مو|اوعى|اوعي|اياك|never|do not|don't|dont|not to|will not|won't|not)(?!\\w)[^.!?؟;\\n]{0,50}$",
+  "negation_pattern": "(?<!\\w)(?:لا|ما|مش|مو|اوعى|اوعي|اياك|never|do not|don't|dont|not to|will not|won't|not)(?!\\w)[^.!?؟;؛،\\n]{0,50}$",
   "phone_cues": [
     "اتصل",
     "احكي",
@@ -130,7 +130,7 @@
       "id": "sensitive_request",
       "kind": "sensitive_request",
       "stage": "action",
-      "pattern": "(?<!\\w)(?:ارسل|ارسلي|ابعت|ابعتلي|ابعث|ابعثلي|بعتلي|هات|اعطيني|عطيني|اعطينا|تعطيني|شارك|تشارك|زودنا|احكيلي|ادخل|دخل|بدي|بدنا|send|share|give|provide|reply with|tell me|forward|enter|submit)(?!\\w)[^\\n.!?؟;]{0,90}?(?:رمز\\s*(?:التحقق|التاكيد|الدخول)|كود\\s*(?:التحقق|الدخول)|الرمز|الكود|كلمة\\s*(?:المرور|السر)|كلمه\\s*(?:المرور|السر)|الرقم السري|رمز البطاقة|رمز البطاقه|(?<!\\w)(?:otp|cvv|cvc|verification code|one.time code|password|pin)(?!\\w))",
+      "pattern": "(?<!\\w)(?:ارسل|ارسلي|ابعت|ابعتلي|ابعث|ابعثلي|بعتلي|هات|اعطني|اعطيني|عطيني|اعطينا|تعطني|تعطيني|شارك|تشارك|زودنا|احكيلي|ادخل|دخل|بدي|بدنا|send|share|give|provide|reply with|tell me|forward|enter|submit)(?!\\w)[^\\n.!?؟;؛،]{0,90}?(?:رمز[ \\t]*(?:التحقق|التاكيد|الدخول)|كود[ \\t]*(?:التحقق|التاكيد|الدخول)|الرمز|الكود|كلمة[ \\t]*(?:المرور|السر)|كلمه[ \\t]*(?:المرور|السر)|الرقم السري|رمز البطاقة|رمز البطاقه|(?<!\\w)(?:otp|(?:ال)?او[ \\t-]*(?:تي|تو)[ \\t-]*بي|cvv|cvc|verification code|one.time code|password|pin))(?!\\w)",
       "label": {
         "en": "Request to share a secret",
         "ar": "طلب مشاركة معلومة سرّية"

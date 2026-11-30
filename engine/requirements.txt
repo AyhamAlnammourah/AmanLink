@@ -13,7 +13,7 @@ pyzbar==0.1.9
 opencv-python-headless==5.0.0.93
 Pillow==13.0.0
 python-whois==0.9.6
-dnspython==2.9.0
+dnspython==2.9.2
 
 # Optional: for better URL parsing
 tldextract==5.4.0

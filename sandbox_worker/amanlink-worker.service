@@ -1,0 +1,29 @@
+[Unit]
+Description=AmanLink controlled isolated browser broker
+After=network.target
+
+[Service]
+User=amanlink-worker
+Group=amanlink-worker
+SupplementaryGroups=kvm
+WorkingDirectory=/opt/amanlink-worker
+EnvironmentFile=/etc/amanlink-worker/credentials
+ExecStart=/usr/bin/python3 /opt/amanlink-worker/broker.py --bind ${AMANLINK_WORKER_BIND} --image /opt/amanlink-worker/guest.qcow2 --certificate /etc/amanlink-worker/certificate.pem --private-key /etc/amanlink-worker/private-key.pem
+RuntimeDirectory=amanlink-worker
+Restart=on-failure
+KillMode=control-group
+MemoryMax=3G
+MemorySwapMax=0
+CPUQuota=200%
+TasksMax=512
+LimitMEMLOCK=infinity
+LimitCORE=0
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

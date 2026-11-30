@@ -11,6 +11,7 @@ from core.link_scanner import scan_link
 from core.models import Indicator, aggregate_threat
 from core.provenance import analysis_provenance
 from pathlib import Path
+from core.quality_metrics import binary_metrics
 
 
 def evaluate_bundled_messages():
@@ -18,17 +19,6 @@ def evaluate_bundled_messages():
     samples = json.loads(path.read_text(encoding='utf-8'))
     return evaluate_dataset(samples, 'Arabic/Jordanian and English synthetic development benchmark',
         '120 authored synthetic cases, balanced by language and label; co-authored with rules, not independent validation.')
-
-
-def binary_metrics(expected: list[bool], predicted: list[bool]) -> dict:
-    tp = sum(a and b for a, b in zip(expected, predicted))
-    fp = sum(not a and b for a, b in zip(expected, predicted))
-    fn = sum(a and not b for a, b in zip(expected, predicted))
-    tn = sum(not a and not b for a, b in zip(expected, predicted))
-    ratio = lambda a, b: a / b if b else None
-    return {'tp': tp, 'fp': fp, 'fn': fn, 'tn': tn,
-            'precision': ratio(tp, tp + fp), 'recall': ratio(tp, tp + fn),
-            'f1': ratio(2 * tp, 2 * tp + fp + fn), 'false_positive_rate': ratio(fp, fp + tn)}
 
 
 def url_only(text: str) -> str:

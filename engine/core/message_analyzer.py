@@ -10,6 +10,7 @@ from core.link_identity import reference_entities, rules_config
 from core.message_normalization import normalize_with_spans, original_span, normalize_phone
 from core.models import build_response, ThreatLevel
 from core.local_fraud import evaluate_packs, STATEMENT_CONTEXT
+from core.scan_progress import scan_progress
 
 RULES_PATH = Path(__file__).resolve().parent.parent / 'data' / 'message_rules.json'
 URLS = re.compile(r'https?://[^\s<>"\u200b]+|www\.[^\s<>"\u200b]+|(?<![\w@])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:[a-z]{2,63})(?:[:/@?#][^\s<>"\u200b]*)?', re.IGNORECASE)
@@ -213,6 +214,7 @@ def _analyze(text, source, qr_urls, config, qr_coverage_limited=False):
         add('coverage_limit', 'destination', 'destination', 'Evidence coverage limited', 'تغطية الأدلة محدودة',
             'The configured evidence budget was exceeded; further signals may be missing.',
             'تجاوزت الأدلة الحد المضبوط؛ قد تغيب مؤشرات إضافية.', 'use_caution')
+    scan_progress('message_context_checked')
     stage_order = {stage: index for index, stage in enumerate(config['stages'])}
     evidence.sort(key=lambda item: (stage_order[item['stage']], item['start']))
     levels = {item['severity'] for item in indicators}
@@ -229,7 +231,8 @@ def _analyze(text, source, qr_urls, config, qr_coverage_limited=False):
         indicators = [{'label': 'No matched warning signals', 'label_ar': 'لا توجد تحذيرات مطابقة', 'detail': en,
                        'severity': 'no_warning', 'explanation': {'en': en, 'ar': ar}, 'source': 'Local rule evaluation'}]
     result = build_response('message', ThreatLevel(level), en, details={
-        'analysis_status': status, 'source': source, 'evidence': evidence, 'links': links, 'phones': phones,
+        'analysis_status': status, 'text_checked': bool(text.strip()), 'source': source,
+        'evidence': evidence, 'links': links, 'phones': phones,
         'local_packs':{key:value for key,value in local_packs.items() if key!='signals'},
         'language': 'Arabic / mixed' if re.search(r'[\u0600-\u06ff]', text) else 'English / other',
         'links_found': len(seen), 'links_analyzed': len(links), 'external_apis_used': [],

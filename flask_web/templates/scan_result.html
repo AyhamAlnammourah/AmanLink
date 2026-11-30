@@ -4,7 +4,10 @@
 {% set tool = studio_context['copy'].tools.get(result.get('scan_type'), {}) %}
 {% set warnings_first = report.tone in ('potential_threat', 'use_caution') %}
 <article class="interface-page link-report" aria-labelledby="scan-report-title">
-  {% if tool_path %}<div class="link-report-bar"><a class="link-report-back" href="{{ tool_path }}">{{ scan_labels.back }}</a></div>{% endif %}
+  {% if tool_path or simple_toggle_url %}<div class="link-report-bar">
+    {% if tool_path %}<a class="link-report-back" href="{{ tool_path }}">{{ scan_labels.back }}</a>{% endif %}
+    {% if simple_toggle_url %}<a class="link-report-history" href="{{ simple_toggle_url }}">{{ 'Simple view' if locale == 'en' else 'العرض المبسط' }}</a>{% endif %}
+  </div>{% endif %}
   {{ report_hero(report.tone, heading, scan_labels.status ~ (' · ' ~ tool.title if tool.title else ''),
      result.get('summary_ar' if locale == 'ar' else 'summary'), copy.guidance) }}
 

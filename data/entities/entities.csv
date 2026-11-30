@@ -1,6 +1,0 @@
-seed_key,name_ar,name_en,type,country,scope,source_kind,source_url,verified_at
-todo-bank,مسودة بنك تحتاج التحقق,TODO-VERIFY 01 Bank,bank,JO,local,official_site,,
-todo-telecom,مسودة اتصالات تحتاج التحقق,TODO-VERIFY 02 Telecom,telecom,JO,local,official_site,,
-todo-delivery,مسودة توصيل تحتاج التحقق,TODO-VERIFY 03 Delivery,delivery,JO,local,official_site,,
-todo-government,مسودة جهة حكومية تحتاج التحقق,TODO-VERIFY 04 Government,government,JO,local,official_site,,
-todo-payment,مسودة دفع تحتاج التحقق,TODO-VERIFY 05 Payment,payment,JO,local,official_site,,

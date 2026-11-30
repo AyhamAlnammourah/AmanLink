@@ -1,6 +1,0 @@
-# Test-only key generation configuration; keys are generated in memory, never saved.
-[req]
-default_bits = 2048
-distinguished_name = fixture_dn
-[fixture_dn]
-CN = synthetic-test-only

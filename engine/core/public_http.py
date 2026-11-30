@@ -37,11 +37,19 @@ def _validate(request):
 
 def _pin(request,addresses):
     # httpcore's SNI override preserves hostname certificate validation for the original host.
-    headers=request.headers.copy();headers['Host']=request.url.netloc.decode('ascii')
+    headers = request.headers.copy()
+    headers['Host'] = request.url.netloc.decode('ascii')
+    headers['Connection'] = 'close'
+    headers['Accept-Encoding'] = 'identity'
     return httpx.Request(request.method,request.url.copy_with(host=addresses[0]),headers=headers,stream=request.stream,
         extensions={**request.extensions,'sni_hostname':request.url.raw_host.decode('ascii')})
 
 class PublicHTTPTransport(httpx.HTTPTransport):
+    def __init__(self):
+        # The pool sees only the pinned IP. Never reuse this connection for a
+        # later request whose original hostname could have a different identity.
+        super().__init__(http2=False, trust_env=False, limits=httpx.Limits(max_connections=8, max_keepalive_connections=0))
+
     def handle_request(self,request):
         _validate(request)
         try:addresses=resolve_public(request.url.host)
@@ -49,6 +57,9 @@ class PublicHTTPTransport(httpx.HTTPTransport):
         return super().handle_request(_pin(request,addresses))
 
 class PublicAsyncHTTPTransport(httpx.AsyncHTTPTransport):
+    def __init__(self):
+        super().__init__(http2=False, trust_env=False, limits=httpx.Limits(max_connections=8, max_keepalive_connections=0))
+
     async def handle_async_request(self,request):
         _validate(request)
         try:addresses=await asyncio.to_thread(resolve_public,request.url.host)

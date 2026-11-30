@@ -1,16 +1,19 @@
 {% extends "studio.html" %}
 {% block content %}
 <div class="interface-page awareness-page">
-  <header class="interface-heading"><span class="studio-kicker">AmanLink</span>
+  <header class="interface-heading">
     <h1>{{ 'Awareness & fraud' if locale == 'en' else 'التوعية والاحتيال' }}</h1>
     <p>{{ 'Short videos to help recognize suspicious requests. Open a video when you choose; nothing loads from the video provider automatically.' if locale == 'en' else 'فيديوهات قصيرة تساعدك على تمييز الطلبات المريبة. افتح الفيديو عندما تختار؛ لا يُحمّل أي محتوى من مزوّد الفيديو تلقائيًا.' }}</p>
   </header>
-  <div class="studio-tool-grid awareness-videos">
+  <div class="awareness-videos">
     {% for video in videos %}<article class="content-panel awareness-video">
-      <div class="awareness-play" aria-hidden="true">▶</div>
-      <small>{{ video.language }} · <bdi>{{ video.source }}</bdi></small>
-      <h2>{{ video['title_' ~ locale] }}</h2><p>{{ video['description_' ~ locale] }}</p>
-      <a class="button button-primary" href="{{ video.url }}" target="_blank" rel="noopener noreferrer">{{ 'Watch video' if locale == 'en' else 'شاهد الفيديو' }} ↗</a>
+      <div class="awareness-play" aria-hidden="true"><span></span></div>
+      <div class="awareness-video-copy">
+        <h2>{{ video['title_' ~ locale] }}</h2>
+        <small><bdi>{{ video.language }}</bdi> · <bdi>{{ video.source }}</bdi></small>
+        <p>{{ video['description_' ~ locale] }}</p>
+      </div>
+      <a class="button button-primary" href="{{ video.url }}" target="_blank" rel="noopener noreferrer">{{ 'Watch video' if locale == 'en' else 'شاهد الفيديو' }} <span aria-hidden="true">↗</span></a>
     </article>{% endfor %}
   </div>
 </div>

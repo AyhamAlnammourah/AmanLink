@@ -1,19 +1,13 @@
-{% extends "studio.html" %}
+{% extends "scanner_form.html" %}
 {% from "upload_field.html" import upload_field with context %}
-{% block title %}{{ title }} · AmanLink{% endblock %}
+{% set scanner_kind = name %}
+{% set scanner_title = title %}
+{% set scanner_intro = description %}
 {% block scripts %}
 {% if file_input or name == 'message' %}<script defer src="/js/upload.js?v={{ asset_version }}"></script>{% endif %}
 {% endblock %}
-{% block content %}
-<div class="interface-page flask-tool {{ 'message-page' if name == 'message' }}">
-  <header class="interface-heading">
-    <a class="text-link tool-back" href="/tools">{{ nav_copy.tools }}</a>
-    <h1>{{ title }}</h1>
-    {% if description %}<p>{{ description }}</p>{% endif %}
-  </header>
-  <div class="{{ 'tool-columns message-layout' if name == 'message' }}">
-    <section class="flask-panel">
-      <form class="form-stack" method="post" enctype="multipart/form-data" data-native>
+{% block scan_fields %}
+      <form class="form-stack" method="post" enctype="multipart/form-data" data-native{% if name == 'message' %} data-live-form="message"{% endif %}>
         <input type="hidden" name="csrf" value="{{ token }}">
         {% if file_input %}
           {% set allowed = 'image/jpeg,image/png,image/webp' if name == 'image' else '.eml,message/rfc822' if name == 'email' else '' %}
@@ -24,7 +18,7 @@
         {% else %}
           <div class="form-field">
             <label for="tool-value">{{ ('Review or paste the message' if locale == 'en' else 'راجع الرسالة أو ألصقها') if name == 'message' else copy.value }}</label>
-            <textarea id="tool-value" name="value" rows="7" dir="auto" maxlength="10000" required></textarea>
+            <textarea id="tool-value" name="value" rows="5" dir="auto" maxlength="10000" required></textarea>
           </div>
           {% if name == 'message' %}
           <div class="form-field">
@@ -44,14 +38,15 @@
           {% else %}{{ copy.external }}{% endif %}</label>
         {% endif %}
         <div class="action-row">
-          <button type="submit" class="button button-primary">{{ copy.submit }}</button>
+          <button type="submit" class="button button-primary"{% if name == 'message' %} data-live-scan="message"{% endif %}>{{ scanner_icon('search') }}{{ copy.submit }}</button>
           {% if name == 'image' %}<button type="submit" class="button button-secondary" formaction="/tools/image/scrub">{{ 'Download clean PNG' if locale == 'en' else 'تنزيل صورة PNG منظّفة' }}</button>{% endif %}
         </div>
       </form>
-    </section>
+{% endblock %}
+{% block scan_alternative %}
     {% if name == 'message' %}
-      <section class="flask-panel" data-message-ocr>
-        <h2>{{ 'Start with a screenshot' if locale == 'en' else 'ابدأ بلقطة شاشة' }}</h2>
+      <section class="scanner-panel scanner-alternative" data-message-ocr aria-labelledby="message-screenshot-title">
+        <h2 id="message-screenshot-title">{{ 'Start with a screenshot' if locale == 'en' else 'ابدأ بلقطة شاشة' }}</h2>
         <p class="field-hint">{{ 'Extract text locally and correct any errors before running the scan.' if locale == 'en' else 'استخرج النص محليًا وصحّح أي أخطاء قبل إجراء الفحص.' }}</p>
         {{ upload_field('message-image', 'image', ('Screenshot' if locale == 'en' else 'لقطة الشاشة'),
                         public_copy.upload.formats_image, 'image/png,image/jpeg,image/webp', 5242880) }}
@@ -65,6 +60,4 @@
         <p class="field-hint" role="status"></p>
       </section>
     {% endif %}
-  </div>
-</div>
 {% endblock %}

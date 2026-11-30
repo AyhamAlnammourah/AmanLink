@@ -2,11 +2,13 @@
 import base64
 import hashlib
 import json
+import re
 import sqlite3
 import uuid
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -20,6 +22,13 @@ PROVIDERS = {"virustotal_api_key": "VirusTotal", "safe_browsing_api_key": "Googl
 
 def now():
     return datetime.now(ZoneInfo("Asia/Amman")).isoformat(timespec="seconds")
+
+
+def _public_source(value):
+    if not isinstance(value, str) or len(value) > 1000:
+        return None
+    parsed = urlsplit(value)
+    return value if parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password else None
 
 
 class AccountStore:
@@ -131,6 +140,8 @@ class AccountStore:
             value = filters.get(param, "")
             if value:
                 try:
+                    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+                        raise ValueError("invalid date")
                     datetime.strptime(value, "%Y-%m-%d")
                 except (ValueError, TypeError):
                     raise ValueError("invalid date") from None
@@ -229,19 +240,17 @@ class AccountStore:
 
     def set_entity(self, actor, entity):
         # Public facts only. Publishing records requires source attribution and review.
-        from .export_directory import public_source
-        import re
         if (not isinstance(entity, dict) or set(entity) != {"id", "name_ar", "name_en", "type", "country", "source_url",
                 "verified_at", "domains", "phones", "channels"} or type(entity["id"]) is not int or entity["id"] < 1
-                or not public_source(entity["source_url"]) or not entity["verified_at"]
+                or not _public_source(entity["source_url"]) or not entity["verified_at"]
                 or any(not isinstance(entity[k], str) or not 1 <= len(entity[k]) <= 200 for k in ("name_ar", "name_en", "type", "country"))):
             raise ValueError("invalid entity")
-        # Reuse the export/engine adapter's schema; reject silently discarded fields.
+        # Match the engine's reference schema.
         for kind in ("domains", "phones", "channels"):
             if not isinstance(entity[kind], list) or len(entity[kind]) > 20:
                 raise ValueError("invalid records")
             for item in entity[kind]:
-                if not isinstance(item, dict) or not public_source(item.get("source_url")):
+                if not isinstance(item, dict) or not _public_source(item.get("source_url")):
                     raise ValueError("missing record source")
                 if kind == "domains":
                     domain = item.get("domain", "")
@@ -252,7 +261,7 @@ class AccountStore:
                     raise ValueError("invalid phone")
                 if kind == "channels":
                     value, channel = item.get("value", ""), item.get("kind")
-                    link = public_source(value) if channel == "website" else None
+                    link = _public_source(value) if channel == "website" else None
                     if channel == "email" and re.fullmatch(r"[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", value):
                         link = "mailto:" + value
                     if channel == "phone" and re.fullmatch(r"\+?[0-9]{3,18}", value):

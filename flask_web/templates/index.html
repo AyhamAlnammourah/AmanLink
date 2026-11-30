@@ -1,5 +1,6 @@
 {% extends "studio.html" %}
 {% block title %}{{ copy.title if copy else 'AmanLink' }}{% endblock %}
+{% block scripts %}<script defer src="/js/simple-report.js?v={{ asset_version }}"></script>{% endblock %}
 {% block content %}
 {% if screen %}
 <div data-react-screen="{{ screen }}">
@@ -8,6 +9,8 @@
   {% if screen == 'home' %}<a class="button button-primary" href="/tools/auto">{{ context['copy'].home.start }}</a>{% endif %}
   <ul>{% for tool in context.tools %}<li><a href="{{ tool.url }}">{{ tool.title }}</a></li>{% endfor %}</ul>
 </div>
+{% elif simple_report %}
+  {% include 'simple_result.html' %}
 {% elif result %}
   {% include 'scan_result.html' %}
 {% else %}

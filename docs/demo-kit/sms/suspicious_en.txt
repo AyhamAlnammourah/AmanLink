@@ -1,1 +1,0 @@
-Security alert: your account will be closed today. Send your one-time password (OTP) to restore access. https://google.com@attacker.example.org/login/verify

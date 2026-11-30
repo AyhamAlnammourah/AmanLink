@@ -9,6 +9,15 @@ from core.resource_limits import ResourceUnavailable
 
 
 def run(operation, payload):
+    if operation == 'train_feature_model':
+        from core.feature_training import train_feature_cohort
+        return train_feature_cohort(payload)
+    if operation == 'build_url_features':
+        from core.scan_quality import build_url_feature_cohort
+        return build_url_feature_cohort(payload['rows'], payload['provenance'])
+    if operation == 'scan_quality':
+        from core.scan_quality import evaluate_quality
+        return evaluate_quality(payload)
     if operation == 'isolated_client':
         from core.isolated_worker import fetch_controlled
         return fetch_controlled(payload)

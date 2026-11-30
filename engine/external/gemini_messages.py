@@ -5,6 +5,7 @@ from core.public_http import PublicAsyncHTTPTransport
 from config import provider_settings
 from core.models import Indicator
 from external.hibp import _sensitive, _protect_logs
+from external.response_limits import request_provider_json
 
 
 class GeminiIndicator(Indicator):
@@ -46,13 +47,12 @@ async def check_gemini_sms(message, user_consent=False):
     try:
         async with httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False, timeout=15, follow_redirects=False) as client:
             _protect_logs()
-            response = await client.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+            data = await request_provider_json(client, 'POST',
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+                limit=128000, deadline=15,
                 headers={'x-goog-api-key': provider_settings.gemini_api_key}, json={
                     'contents': [{'parts': [{'text': prompt}]}],
                     'generationConfig': {'temperature': 0, 'maxOutputTokens': 1200, 'responseMimeType': 'application/json'}})
-            response.raise_for_status()
-            if len(response.content) > 128000: raise ValueError('response too large')
-            data = response.json()
         raw = data['candidates'][0]['content']['parts'][0]['text']
         analysis = json.loads(raw, object_pairs_hook=unique_object)
         if not isinstance(analysis, dict) or set(analysis) != {'is_phishing', 'confidence', 'techniques', 'flagged_keywords', 'explanation'}:
@@ -77,7 +77,7 @@ async def check_gemini_sms(message, user_consent=False):
         return [GeminiIndicator(label='Gemini: Optional opinion', label_ar='Gemini: رأي اختياري',
             detail=explanation['en'], explanation=explanation, flagged_keywords=quotes, severity=severity,
             availability='ok', attempted=True)]
-    except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
         return unavailable('provider failed or JSON/evidence could not be validated', True)
     finally:
         _sensitive.reset(token)

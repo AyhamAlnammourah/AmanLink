@@ -1,0 +1,31 @@
+{% extends "studio.html" %}
+{% from "scanner_icon.html" import scanner_icon %}
+{% block title %}{{ scanner_title }} · AmanLink{% endblock %}
+{% block content %}
+<div class="interface-page scanner-page" data-scanner="{{ scanner_kind }}">
+  <nav class="scanner-nav" aria-label="{{ nav_copy.tools }}">
+    <a href="/tools">{{ scanner_icon('tools') }}{{ nav_copy.tools }}</a>
+    <a href="/profile#history" data-native>{{ scanner_icon('folder') }}{{ scan_form.history }}</a>
+  </nav>
+  <header class="interface-heading scanner-heading">
+    <div class="scanner-title">{{ scanner_icon('shield') }}<h1 id="scanner-title">{{ scanner_title }}</h1></div>
+    <p>{{ scanner_intro }}</p>
+  </header>
+  <div class="scanner-workspace">
+    <section class="scanner-panel" aria-labelledby="scanner-title">
+      {% block scan_fields %}{% endblock %}
+      <div class="scanner-coverage">
+        <div class="scanner-checks">
+          <h2 id="scanner-checks">{{ scan_form.checks }}</h2>
+          <ul role="list" aria-labelledby="scanner-checks">
+            {% for item in scan_form[scanner_kind]['items'] %}<li><bdi>{{ item }}</bdi></li>{% endfor %}
+          </ul>
+        </div>
+        <p id="{{ 'target-external-scope' if scanner_kind == 'link' else 'scanner-scope' }}" class="scanner-scope">{{ scanner_scope|default(scan_form[scanner_kind].scope) }}</p>
+        {% block scan_links %}{% endblock %}
+      </div>
+    </section>
+    {% block scan_alternative %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

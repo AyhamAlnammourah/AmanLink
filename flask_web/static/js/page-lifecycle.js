@@ -1,4 +1,4 @@
-/* Page-scoped adapters for React-hosted Laravel forms. Never retains page snapshots. */
+/* Page-scoped adapters for server-rendered forms in the React shell. */
 (() => {
     const factories = new Map();
     let scopes = [];

@@ -1,0 +1,36 @@
+{% from "simple_components.html" import simple_result_card, scan_item_preview, user_recommendations, final_decision_banner, expert_view_button %}
+<article class="interface-page simple-report" aria-labelledby="simple-report-title" data-simple-report="true" data-scan-kind="{{ simple_report.scan_kind }}" data-simple-state="{{ simple_report.state }}">
+  <div class="simple-shell" style="--simple-color: {{ simple_report.color }}; --simple-rgb: {{ simple_report.rgb }};">
+    {{ simple_result_card(simple_report) }}
+
+    {{ scan_item_preview(simple_report.scanned_item, simple_report.copy_label, simple_report.copied_label) }}
+
+    {{ user_recommendations(simple_report) }}
+
+    {{ final_decision_banner(simple_report) }}
+
+    <div class="simple-actions">
+      <a href="{{ simple_report.scan_another_url }}" class="simple-btn simple-btn--primary" data-scan-another>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>{{ simple_report.scan_another_label }}</span>
+      </a>
+      {{ expert_view_button(simple_report) }}
+    </div>
+
+    <p class="simple-privacy-note">{{ simple_report.privacy_note }}</p>
+  </div>
+
+  {% if save_receipt %}
+    <div class="simple-save-wrap">{% include 'scan_save.html' %}</div>
+  {% endif %}
+
+  {% if simple_report.expert_allowed and simple_report.expert_inline %}
+    <div class="simple-expert-inline" data-expert-inline-panel hidden>
+      {% if expert_template == 'target' %}
+        {% include 'target_result.html' %}
+      {% else %}
+        {% include 'scan_result.html' %}
+      {% endif %}
+    </div>
+  {% endif %}
+</article>

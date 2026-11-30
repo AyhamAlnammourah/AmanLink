@@ -1,0 +1,75 @@
+{% set trace = online_preview or trace %}
+{% set excerpt = trace.page_text %}
+{% set preview_state = 'ready' if (trace.status == 'complete' and excerpt and excerpt.blocks) else 'partial' if excerpt else 'muted' %}
+<section class="link-report-panel link-preview-card" aria-labelledby="link-online-title">
+  <header class="link-preview-head">
+    <div class="link-preview-title-wrap">
+      <span class="link-preview-dot" data-preview-dot="{{ preview_state }}" aria-hidden="true"></span>
+      <h2 id="link-online-title">{{ labels.online_title }}</h2>
+    </div>
+    <span class="link-report-pill" data-state="{{ trace.status }}">
+      {% if trace.status == 'complete' %}
+        {% if excerpt and excerpt.blocks %}{{ labels.online_text_found }}
+        {% elif excerpt %}{{ labels.online_title_found }}
+        {% else %}{{ labels.online_no_text_found }}{% endif %}
+      {% else %}{{ status(trace.status) }}{% endif %}
+    </span>
+  </header>
+
+  <div class="link-preview-window">
+    <div class="link-preview-chrome" aria-hidden="true">
+      <span class="link-preview-dots"><i></i><i></i><i></i></span>
+      <span class="link-preview-address"><bdi dir="ltr">{{ result.target.display_url or result.target.host }}</bdi></span>
+    </div>
+    <div class="link-preview-viewport">
+      {% if online_preview %}<p class="link-report-muted">{{ labels.online_after_scan }}</p>{% endif %}
+      {% if excerpt %}
+        <p class="link-report-muted">{% if trace.status != 'complete' %}{{ labels.online_unresolved_excerpt }}{% else %}{{ labels.online_excerpt if excerpt.blocks else labels.online_title_only }}{% endif %}</p>
+        <div class="link-online-excerpt" data-online-page-text>
+          {% if excerpt.title %}<h3 dir="auto">{{ excerpt.title }}</h3>{% endif %}
+          {% for item in excerpt.blocks %}
+            {% if item.kind == 'heading' and item.text != excerpt.title %}<h4 dir="auto">{{ item.text }}</h4>
+            {% elif item.kind == 'paragraph' %}<p dir="auto">{{ item.text }}</p>{% endif %}
+          {% endfor %}
+        </div>
+      {% elif trace.status == 'not_requested' %}
+        <div class="link-preview-empty">
+          <div class="link-preview-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="M9 12h6"/></svg>
+          </div>
+          {% if preview_action %}
+            <form method="post" action="{{ preview_action }}" class="link-preview-consent-form" data-native>
+              <input type="hidden" name="csrf" value="{{ nav_token }}">
+              <p id="online-preview-consent" class="link-report-muted">{{ labels.online_consent_notice }}</p>
+              <button class="button button-primary" type="submit" aria-describedby="online-preview-consent">{{ labels.online_fetch }}</button>
+            </form>
+          {% else %}
+            <p class="link-preview-empty-text">{{ labels.online_not_requested }}</p>
+            <a class="text-link link-preview-action" href="/scan/link#target-external-scan" data-native>{{ labels.online_enable }}</a>
+          {% endif %}
+        </div>
+      {% elif trace.status == 'not_applicable' %}
+        <div class="link-preview-empty">
+          <p class="link-preview-empty-text">{{ labels.online_not_applicable }}</p>
+        </div>
+      {% else %}
+        <div class="link-preview-empty">
+          <p class="link-preview-empty-text">{{ labels.online_no_text }}</p>
+          {% if preview_action %}
+            <form method="post" action="{{ preview_action }}" class="link-preview-consent-form" data-native>
+              <input type="hidden" name="csrf" value="{{ nav_token }}">
+              <p id="online-preview-consent" class="link-report-muted">{{ labels.online_consent_notice }}</p>
+              <button class="button button-primary" type="submit" aria-describedby="online-preview-consent">{{ labels.online_fetch }}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if trace.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[trace.reason] }}</p>{% endif %}
+    </div>
+  </div>
+
+  <p class="link-preview-footer" data-browser-status="unavailable">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+    <span>{{ labels.online_no_browser }}</span>
+  </p>
+</section>

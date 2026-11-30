@@ -17,11 +17,13 @@ from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 import httpx
 from tldextract import TLDExtract
 from core.public_http import resolve_public
+from core.page_text import project_page_text
 
 MAX_REDIRECTS = 5
 DEADLINE = 5
 HEADER_LIMIT = 16 * 1024
 HEAD_PREFIX_LIMIT = 8192
+PAGE_PREFIX_LIMIT = 64 * 1024
 _slots = threading.BoundedSemaphore(4)
 _extract = TLDExtract(suffix_list_urls=(), cache_dir=None)
 TECHNOLOGY_SIGNATURES = {
@@ -92,6 +94,20 @@ class HeaderReader(io.RawIOBase):
     def readable(self):
         return True
 
+    def read(self, size=-1):
+        if size < 0:
+            raise StopLookup('read_limit_required')
+        if size <= 1:
+            return super().read(size)
+        # http.client expects its chunk decoder's reads to fill the request or reach EOF.
+        content = bytearray()
+        while len(content) < size:
+            chunk = super().read(size - len(content))
+            if not chunk:
+                break
+            content.extend(chunk)
+        return bytes(content)
+
     def readinto(self, buffer):
         if self.remaining <= 0:
             raise StopLookup('headers_too_large')
@@ -151,29 +167,103 @@ def parse_refresh(values):
     return match[2].strip('"\'') or None
 
 
-def inspect_refresh(response):
+def read_body_prefix(response, content, limit):
+    while len(content) < limit:
+        chunk = response.read(min(8192, limit - len(content)))
+        if not chunk:
+            break
+        content.extend(chunk)
+
+
+def parse_html_prefix(content, charset):
+    html = content.decode(charset, errors='replace')
+    parser = RefreshParser()
+    parser.feed(html)
+    return html, parser
+
+
+def unresolved_refresh(preview, reason, size, state='inconclusive'):
+    if preview is not None:
+        preview['refresh_issue'] = reason
+    return state, None, size
+
+
+def inspect_refresh(response, *, preview=None):
     values = response.headers.get_all('Refresh', [])
-    if values:
-        destination = parse_refresh(values)
-        return ('http_refresh', destination, 0) if destination else ('inconclusive', None, 0)
+    if destination := parse_refresh(values):
+        return 'http_refresh', destination, 0
     content_type = response.headers.get_content_type()
     if content_type != 'text/html':
+        if values:
+            return unresolved_refresh(preview, 'ambiguous_refresh_header', 0)
         return 'not_applicable', None, 0
     if response.headers.get('Content-Encoding', 'identity').lower() != 'identity':
-        return 'inconclusive', None, 0
+        return unresolved_refresh(preview, 'unsupported_page_encoding', 0)
+    content = bytearray()
     try:
-        # The worker deadline still covers reads. Leave room for chunk framing.
-        response.fp.remaining = HEAD_PREFIX_LIMIT + 4096
-        content = response.read(HEAD_PREFIX_LIMIT)
+        # The worker deadline covers both reads. Leave room for chunk framing.
+        response.fp.remaining = (PAGE_PREFIX_LIMIT if preview is not None else HEAD_PREFIX_LIMIT) + 4096
+        read_body_prefix(response, content, HEAD_PREFIX_LIMIT)
     except (OSError, http.client.HTTPException, StopLookup):
-        return 'unavailable', None, None
-    parser = RefreshParser()
-    parser.feed(content.decode('utf-8', errors='replace'))
+        return unresolved_refresh(preview, 'page_body_unavailable', None, state='unavailable')
+    charset = response.headers.get_content_charset()
+    if charset not in ('utf-8', 'windows-1256', 'iso-8859-6', 'windows-1252', 'iso-8859-1'):
+        charset = 'utf-8'
+    html, parser = parse_html_prefix(content, charset)
+    limit = HEAD_PREFIX_LIMIT
+    read_failed = False
+    if preview is not None:
+        excerpt = project_page_text(html)
+        may_follow = not values and not parser.base_href_present and parse_refresh(parser.values)
+        if len(content) == HEAD_PREFIX_LIMIT and (parser.in_head or (not may_follow and not (excerpt and excerpt['blocks']))):
+            limit = PAGE_PREFIX_LIMIT
+            try:
+                read_body_prefix(response, content, limit)
+            except (OSError, http.client.HTTPException, StopLookup):
+                read_failed = True
+            if len(content) > HEAD_PREFIX_LIMIT:
+                html, parser = parse_html_prefix(content, charset)
+                excerpt = project_page_text(html)
+        if excerpt is not None:
+            preview['page_text'] = excerpt
+    if values:
+        return unresolved_refresh(preview, 'ambiguous_refresh_header', len(content))
+    if parser.in_head and (len(content) == limit or read_failed):
+        issue = 'page_body_unavailable' if read_failed else 'html_head_limit'
+        return unresolved_refresh(preview, issue, len(content))
     destination = parse_refresh(parser.values)
     if destination and not parser.base_href_present:
         return 'meta_refresh', destination, len(content)
-    status = 'inconclusive' if parser.values or (parser.in_head and len(content) == HEAD_PREFIX_LIMIT) else 'not_found'
-    return status, None, len(content)
+    if parser.values:
+        return unresolved_refresh(preview, 'ambiguous_meta_refresh', len(content))
+    return 'not_found', None, len(content)
+
+
+def framing_policy(headers):
+    restrictions = []
+    for value in headers.get_all('Content-Security-Policy', []):
+        for policy in value.split(','):
+            for directive in policy.split(';'):
+                tokens = directive.lower().split()
+                if tokens and tokens[0] == 'frame-ancestors':
+                    source_set = set(tokens[1:])
+                    if not source_set or source_set == {"'none'"}:
+                        return 'denied'
+                    if source_set == {"'self'"}:
+                        restrictions.append('same_origin')
+                    elif source_set != {'*'}:
+                        restrictions.append('restricted')
+                    else:
+                        restrictions.append('unrestricted')
+                    break  # The first occurrence in each enforced policy applies.
+    if restrictions:
+        return next((state for state in ('restricted', 'same_origin') if state in restrictions), 'unrestricted')
+    options = {token.strip().lower() for value in headers.get_all('X-Frame-Options', []) for token in value.split(',')}
+    if 'deny' in options:
+        return 'denied'
+    if options == {'sameorigin'}:
+        return 'same_origin'
+    return 'restricted' if options else 'unrestricted'
 
 
 def fetch_headers(url, deadline, *, include_details=False):
@@ -208,7 +298,9 @@ def fetch_headers(url, deadline, *, include_details=False):
                                      if name == 'commonName'), None)
         connection.settimeout(max(.001, deadline - time.monotonic()))
         host = url.netloc.decode('ascii')
-        request = b'GET ' + url.raw_path + b' HTTP/1.1\r\nHost: ' + host.encode('ascii') + b'\r\nUser-Agent: AmanLink-Redirect-Observer/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n'
+        request = (b'GET ' + url.raw_path + b' HTTP/1.1\r\nHost: ' + host.encode('ascii')
+                   + b'\r\nUser-Agent: AmanLink-Redirect-Observer/1.0\r\nAccept: */*\r\n'
+                     b'Accept-Encoding: identity\r\nConnection: close\r\n\r\n')
         connection.sendall(request)
         response = http.client.HTTPResponse(HeaderSocket(connection))
         try:
@@ -230,9 +322,10 @@ def fetch_headers(url, deadline, *, include_details=False):
                            'X-Frame-Options', 'Referrer-Policy')
                 headers = {name.lower(): response.headers[name][:256] for name in allowed if name in response.headers}
                 details = {'headers': headers, 'tls': tls, 'connected_ip': address,
+                           'framing_policy': framing_policy(response.headers),
                            'content_security_policy_present': 'Content-Security-Policy' in response.headers}
                 if 200 <= response.status < 300 and response.status != 204 and response.fp is not None:
-                    refresh, destination, size = inspect_refresh(response)
+                    refresh, destination, size = inspect_refresh(response, preview=details)
                     details.update(refresh_status=refresh, refresh_destination=destination, body_bytes_read=size)
                 return response.status, locations, technology_hints, details
             return response.status, locations, technology_hints
@@ -274,7 +367,7 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic, *, include_
                    'http_status': status, 'registered_domain': registered_domain(current.host),
                    'technology_hints': technology_hints}
             if include_details and len(response) == 4:
-                hop.update({key: value for key, value in response[3].items() if key != 'refresh_destination'})
+                hop.update({key: value for key, value in response[3].items() if key not in ('refresh_destination', 'page_text')})
                 read = response[3].get('body_bytes_read', 0)
                 out['body_bytes_read'] = (out['body_bytes_read'] + read
                                           if read is not None and out['body_bytes_read'] is not None else None)
@@ -286,8 +379,10 @@ def observe(url, consent, fetch=fetch_headers, clock=time.monotonic, *, include_
             if not http_redirect and not refresh_target:
                 if 300 <= status < 400 or status < 200:
                     raise StopLookup('unsupported_response')
+                if include_details and len(response) == 4 and (page_text := response[3].get('page_text')):
+                    out['page_text'] = page_text
                 if hop.get('refresh_status') in ('inconclusive', 'unavailable'):
-                    raise StopLookup('refresh_inconclusive')
+                    raise StopLookup(hop.get('refresh_issue', 'refresh_inconclusive'))
                 out.update(status='complete', reason='observed', final_registered_domain=registered_domain(current.host))
                 if include_details:
                     out['final_url'] = hop['url']

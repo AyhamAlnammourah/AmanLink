@@ -1,24 +1,20 @@
-{% extends "studio.html" %}
+{% extends "scanner_form.html" %}
 {% from "upload_field.html" import upload_field with context %}
+{% set scanner_kind = 'auto' %}
+{% set scanner_title = 'Comprehensive scan' if locale == 'en' else 'الفحص الشامل' %}
+{% set scanner_intro = 'Paste a link or message, or choose a file or QR image. The scan detects the input type locally.' if locale == 'en' else 'ألصق رابطًا أو رسالة، أو اختر ملفًا أو صورة QR. يتعرّف الفحص محليًا على نوع المحتوى.' %}
 {% block scripts %}<script defer src="/js/upload.js?v={{ asset_version }}"></script>{% endblock %}
-{% block content %}
-<div class="interface-page flask-tool comprehensive-page">
-  <header class="interface-heading"><span class="studio-kicker">AmanLink</span>
-    <h1>{{ 'Comprehensive scan' if locale == 'en' else 'الفحص الشامل' }}</h1>
-    <p>{{ 'Paste a link or message, or choose a file or QR image. One action detects the input type locally and runs the appropriate check.' if locale == 'en' else 'ألصق رابطًا أو رسالة، أو اختر ملفًا أو صورة QR. إجراء واحد يتعرف محليًا على نوع المحتوى ويشغّل الفحص المناسب.' }}</p>
-  </header>
-  <section class="flask-panel">
-    <form class="form-stack" method="post" action="/tools/auto" enctype="multipart/form-data" data-native>
+{% block scan_fields %}
+    <form class="form-stack" method="post" action="/tools/auto" enctype="multipart/form-data" data-native data-live-form="text">
       <input type="hidden" name="csrf" value="{{ token }}">
       <div class="form-field"><label for="universal-value">{{ 'Link or message' if locale == 'en' else 'رابط أو رسالة' }}</label>
-        <textarea id="universal-value" name="value" rows="5" dir="auto" maxlength="10000"></textarea></div>
+        <textarea id="universal-value" name="value" rows="4" dir="auto" maxlength="10000"></textarea></div>
       <p class="field-hint">{{ 'Or choose one file below. Use one input per scan, up to 16 MiB for files.' if locale == 'en' else 'أو اختر ملفًا واحدًا أدناه. استخدم مدخلًا واحدًا لكل فحص، بحد أقصى ١٦ ميبيبايت للملف.' }}</p>
       {{ upload_field('universal-file', 'file', ('Choose a file or QR image' if locale == 'en' else 'اختر ملفًا أو صورة QR'), ('Optional · 16 MiB' if locale == 'en' else 'اختياري · ١٦ ميبيبايت'), '', 16777216, false) }}
-      <label class="consent-label"><input type="checkbox" name="external_consent" value="yes"><span>{{ 'I allow sending detected web URLs to Google Safe Browsing and VirusTotal, a file hash to VirusTotal, or up to 2,000 message characters to Google Gemini, according to the detected input. The file itself is not sent to these providers.' if locale == 'en' else 'أوافق على إرسال روابط الويب المكتشفة إلى Google Safe Browsing وVirusTotal، أو بصمة الملف إلى VirusTotal، أو ما يصل إلى ٢٠٠٠ حرف من الرسالة إلى Google Gemini، بحسب نوع المدخل. لا يُرسل الملف نفسه إلى هذه الجهات.' }}</span></label>
-      <button type="submit" class="button button-primary">{{ 'Run comprehensive scan' if locale == 'en' else 'ابدأ الفحص الشامل' }}</button>
-      <p class="field-hint">{{ 'No login required. Results describe completed checks; coverage can be limited. Email files and ambiguous inputs need the dedicated tool.' if locale == 'en' else 'لا يلزم تسجيل الدخول. تصف النتائج الفحوص المكتملة وقد تكون التغطية محدودة. لملفات البريد والمدخلات الملتبسة استخدم الأداة المتخصصة.' }}</p>
-      <a href="/tools/file">{{ 'Dedicated file scan' if locale == 'en' else 'فحص الملفات المتخصص' }}</a>
+      <label class="consent-label"><input type="checkbox" name="external_consent" value="yes"><span>{{ 'I allow checking eligible web URLs with Google Safe Browsing and VirusTotal, a file hash with VirusTotal, or up to 2,000 message characters with Google Gemini, according to the detected input. Uploaded bytes are not sent to providers.' if locale == 'en' else 'أوافق على التحقق من روابط الويب المؤهلة مع Google Safe Browsing وVirusTotal، أو بصمة الملف مع VirusTotal، أو ما يصل إلى ٢٠٠٠ حرف من الرسالة مع Google Gemini، بحسب نوع المدخل. لا تُرسل محتويات الملف المرفوع إلى المزوّدين.' }}</span></label>
+      <div class="action-row"><button type="submit" class="button button-primary" data-live-scan="text">{{ scanner_icon('search') }}{{ 'Run comprehensive scan' if locale == 'en' else 'ابدأ الفحص الشامل' }}</button></div>
     </form>
-  </section>
-</div>
+{% endblock %}
+{% block scan_links %}
+  <a class="text-link" href="/tools/file">{{ 'Dedicated file scan' if locale == 'en' else 'فحص الملفات المتخصص' }}</a>
 {% endblock %}

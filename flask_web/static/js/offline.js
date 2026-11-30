@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (/^WIFI:/i.test(code.data)) {
                 const fields = Object.fromEntries([...code.data.slice(5).matchAll(/(?:^|;)([A-Za-z]+):((?:\\.|[^;])*)/g)].map(match => [match[1].toUpperCase(), match[2]]));
                 const encryption = (fields.T || 'nopass').toUpperCase();
-                output.textContent = bilingual(`رمز Wi‑Fi · التشفير المعلن: ${encryption}. ${['NOPASS','NONE','WEP'].includes(encryption) ? 'الشبكة مفتوحة أو ضعيفة؛ توخّ الحذر.' : 'لم نتحقق بشكل مستقل من تصريح التشفير.'} كلمة المرور مخفية. لم يتم الاتصال بالشبكة.`, `Wi-Fi QR · advertised encryption: ${encryption}. ${['NOPASS','NONE','WEP'].includes(encryption) ? 'Weak or open network: use caution.' : 'Encryption declaration is not independently verified.'} Password hidden. No network was joined.`);
+                output.textContent = bilingual(`رمز Wi‑Fi · التشفير المعلن: ${encryption}. ${['NOPASS','NONE','WEP'].includes(encryption) ? 'الشبكة مفتوحة أو ضعيفة؛ بحاجة للتحقّق.' : 'لم نتحقق بشكل مستقل من تصريح التشفير.'} كلمة المرور مخفية. لم يتم الاتصال بالشبكة.`, `Wi-Fi QR · advertised encryption: ${encryption}. ${['NOPASS','NONE','WEP'].includes(encryption) ? 'Weak or open network: needs verification.' : 'Encryption declaration is not independently verified.'} Password hidden. No network was joined.`);
             } else if (/^otpauth:/i.test(code.data)) {
                 output.textContent = bilingual('رمز إعداد تطبيق مصادقة. تم إخفاء سر تسجيل الدخول. لا تشارك هذا الرمز. لم يتم إعداد أي حساب.', 'Authenticator setup QR. Shared sign-in secret hidden. Never share this QR. No account was configured.');
             } else {

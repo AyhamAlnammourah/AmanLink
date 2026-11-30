@@ -28,9 +28,13 @@ def google_settings():
     client_id, secret, callback = (config.get(key) for key in
                                    ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"))
     if client_id and secret and callback:
-        uri = urlsplit(callback)
+        try:
+            uri = urlsplit(callback)
+            port = uri.port
+        except ValueError:
+            return None
         if (uri.netloc and not uri.username and not uri.password and not uri.query and not uri.fragment
-                and uri.path == "/auth/google/callback"
+                and uri.hostname and port != 0 and uri.path == "/auth/google/callback"
                 and (uri.scheme == "https" or (uri.scheme == "http" and uri.hostname in {"127.0.0.1", "localhost"}))):
             return client_id, secret, callback, uri
     return None

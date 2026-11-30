@@ -1,0 +1,22 @@
+[Unit]
+Description=AmanLink disposable controlled browser guest
+After=local-fs.target
+Conflicts=getty@ttyS0.service serial-getty@ttyS0.service
+
+[Service]
+User=amanlink-lab
+WorkingDirectory=/opt/amanlink-lab
+Environment=HOME=/run/amanlink-lab
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/amanlink-lab/browsers
+RuntimeDirectory=amanlink-lab
+ExecStart=/opt/amanlink-lab/venv/bin/python /opt/amanlink-lab/guest.py
+StandardInput=tty
+StandardOutput=tty
+StandardError=null
+TTYPath=/dev/ttyS0
+TTYReset=yes
+LimitCORE=0
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,10 +1,11 @@
 """VirusTotal GET-by-SHA256 only, with an explicit consent boundary."""
-import json
+import asyncio
 import re
 import httpx
 from core.public_http import PublicAsyncHTTPTransport
 from config import provider_settings
 from external.hibp import _sensitive, _protect_logs, retry_seconds
+from external.response_limits import read_provider_json
 
 SOURCE = 'https://www.virustotal.com/'
 
@@ -31,18 +32,18 @@ async def check_virustotal_file_hash(file_hash, user_consent=False, client=None)
                 return await _lookup(transport, file_hash.lower(), key)
         _protect_logs()
         return await _lookup(client, file_hash.lower(), key)
-    except httpx.TimeoutException:
+    except (httpx.TimeoutException, TimeoutError):
         return unavailable('timeout', True)
     except httpx.HTTPError:
         return unavailable('network_error', True)
-    except (ValueError, TypeError, KeyError, UnicodeError, AttributeError):
+    except (ValueError, TypeError, KeyError, UnicodeError, AttributeError, RecursionError):
         return unavailable('invalid_response', True)
     finally:
         _sensitive.reset(token)
 
 
 async def _lookup(client, file_hash, key):
-    async with client.stream('GET', 'https://www.virustotal.com/api/v3/files/' + file_hash,
+    async with asyncio.timeout(8), client.stream('GET', 'https://www.virustotal.com/api/v3/files/' + file_hash,
         headers={'x-apikey': key, 'Accept': 'application/json'}, timeout=5, follow_redirects=False) as response:
         if response.status_code == 404:
             return {'status': 'not_found', 'reason': 'not_found', 'stats': None, 'attempted': True}
@@ -50,12 +51,8 @@ async def _lookup(client, file_hash, key):
             return unavailable('rate_limited', True, retry_seconds(response.headers.get('Retry-After')))
         if response.status_code != 200:
             return unavailable({401: 'unauthorized', 403: 'forbidden', 503: 'service_unavailable'}.get(response.status_code, 'provider_error'), True)
-        body = bytearray()
-        async for chunk in response.aiter_bytes():
-            body.extend(chunk)
-            if len(body) > 1024*1024:
-                return unavailable('invalid_response', True)
-        data = json.loads(body)['data']
+        payload = await read_provider_json(response, 1024 * 1024)
+        data = payload['data']
         if data.get('type') != 'file' or str(data.get('id', '')).lower() != file_hash:
             return unavailable('invalid_response', True)
         stats = data['attributes']['last_analysis_stats']

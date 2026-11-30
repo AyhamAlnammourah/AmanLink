@@ -1,0 +1,34 @@
+# تشغيل AmanLink | Run AmanLink
+
+## الإعداد المحلي على Windows | Local Windows setup
+
+استخدم Python 3.14 وPowerShell 7. افتح PowerShell من المجلد الرئيسي للمشروع وشغّل الأوامر التالية. ينشئ الأمر الثالث مفتاحًا جديدًا لهذه الجلسة وتستخدمه الخدمتان.
+
+Use Python 3.14 and PowerShell 7. Open PowerShell in the repository root and run these commands. The third command creates a fresh engine secret for this terminal session and shares it with both services.
+
+```powershell
+py -3.14 -m venv engine/venv
+./engine/venv/Scripts/python.exe -m pip install -r engine/requirements.txt -r flask_web/requirements.txt
+$env:ENGINE_API_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+./start-flask.ps1 -LocalOnly
+```
+
+افتح [AmanLink](http://127.0.0.1:8080/). لفتح جلسة طرفية جديدة مع خدمات المشروع قيد التشغيل، استخدم `./start-flask.ps1 -Restart -LocalOnly` بعد توليد المفتاح في الجلسة الجديدة.
+
+Open [AmanLink](http://127.0.0.1:8080/). If you generate a new secret in another PowerShell session while AmanLink is running, reload the services with `./start-flask.ps1 -Restart -LocalOnly`.
+
+## تعديل الواجهة | Frontend development
+
+الواجهة المبنية مرفقة. لإعادة بنائها بعد تعديل React، نفّذ الأوامر التالية باستخدام Node.js.
+
+The built frontend is included. To rebuild after changing React source, run the following with Node.js installed.
+
+```powershell
+cd flask_web
+npm ci
+npm run build
+```
+
+الفحص المحلي يعمل دون مفاتيح المزوّدين. يمكن استخدام `engine/.env.example` مرجعًا لإعدادات الاستعلامات الخارجية الاختيارية. احفظ المفاتيح وقواعد البيانات وملفات `.run/` على جهازك.
+
+Local scanning works without provider keys. Use `engine/.env.example` as a reference for optional provider settings. Keep credentials, databases, and `.run/` files on your machine.

@@ -12,14 +12,16 @@ from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 import dns.resolver
 from core.public_http import resolve_public as safe_resolve_public
+from core.resource_limits import worker_environment
 
 
 def run_health_check(domain,allowed,timeout=24):
     """Kill stalled native DNS/TLS/header reads, including slow trickling headers."""
     try:
         worker=Path(__file__).resolve().parents[1]/'tools'/'directory_health_worker.py'
-        result=subprocess.run([sys.executable,'-B',str(worker)],input=json.dumps({'domain':domain,'allowed':allowed}).encode(),
-            stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=timeout,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        result=subprocess.run([sys.executable,'-I','-B',str(worker)],input=json.dumps({'domain':domain,'allowed':allowed}).encode(),
+            stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=timeout,env=worker_environment(),
+            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         if result.returncode or len(result.stdout)>16000: raise ValueError()
         data=json.loads(result.stdout)
         if not isinstance(data,dict) or data.get('status') not in ('ok','review'): raise ValueError()

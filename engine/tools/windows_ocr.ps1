@@ -1,8 +1,6 @@
-param([Parameter(Mandatory = $true)][string]$ImagePath)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
-[Windows.Storage.StorageFile, Windows.Storage, ContentType=WindowsRuntime] | Out-Null
 [Windows.Storage.Streams.IRandomAccessStream, Windows.Storage.Streams, ContentType=WindowsRuntime] | Out-Null
 [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging, ContentType=WindowsRuntime] | Out-Null
 [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Graphics.Imaging, ContentType=WindowsRuntime] | Out-Null
@@ -14,8 +12,15 @@ function Await-Result($Operation, [Type]$ResultType) {
     if (-not $task.Wait(20000)) { throw 'OCR operation timed out.' }
     return $task.GetAwaiter().GetResult()
 }
-$file = Await-Result ([Windows.Storage.StorageFile]::GetFileFromPathAsync($ImagePath)) ([Windows.Storage.StorageFile])
-$stream = Await-Result ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+$inputPixels = [System.IO.MemoryStream]::new()
+$stdinStream = [Console]::OpenStandardInput()
+$buffer = [byte[]]::new(65536)
+while (($count = $stdinStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+    if ($inputPixels.Length + $count -gt 16MB) { throw 'OCR input exceeds its byte limit.' }
+    $inputPixels.Write($buffer, 0, $count)
+}
+$inputPixels.Position = 0
+$stream = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($inputPixels)
 try {
     $decoder = Await-Result ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
     $bitmap = Await-Result ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
@@ -41,4 +46,4 @@ try {
         }
         @{ candidates = $candidates } | ConvertTo-Json -Depth 5 -Compress
     } finally { $converted.Dispose(); $bitmap.Dispose() }
-} finally { $stream.Dispose() }
+} finally { $stream.Dispose(); $inputPixels.Dispose() }

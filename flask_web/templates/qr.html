@@ -1,31 +1,26 @@
-{% extends "studio.html" %}
+{% extends "scanner_form.html" %}
 {% from "upload_field.html" import upload_field with context %}
 {% set qr = public_copy.qr %}
-{% block title %}{{ qr.title }} · AmanLink{% endblock %}
+{% set scanner_kind = 'qr' %}
+{% set scanner_title = qr.title %}
+{% set scanner_intro = qr.description %}
 {% block scripts %}
 <script defer src="/js/upload.js?v={{ asset_version }}"></script>
 <script defer src="/js/qr-decoder.js?v={{ asset_version }}"></script>
 <script defer src="/js/qr-camera.js?v={{ asset_version }}"></script>
 {% endblock %}
-{% block content %}
-<div class="interface-page scan-shell">
-  <header class="interface-heading">
-    <a class="text-link tool-back" href="/tools">{{ qr.back }}</a>
-    <h1>{{ qr.title }}</h1>
-    <p>{{ qr.description }}</p>
-  </header>
-  <div class="tool-columns">
-    <section>
-      <h2>{{ qr.upload }}</h2>
-      <form class="scan-form" method="post" action="/tools/qr" enctype="multipart/form-data" data-native>
+{% block scan_fields %}
+      <form class="form-stack" method="post" action="/tools/qr" enctype="multipart/form-data" data-native>
         <input type="hidden" name="csrf" value="{{ token }}">
         {{ upload_field('qr-image-input', 'file', qr.choose, public_copy.upload.formats_image, 'image/png,image/jpeg,image/webp', 5242880, true) }}
         <label class="consent-label"><input type="checkbox" name="external_consent" value="yes"><span>{{ qr.consent }}</span></label>
-        <button class="button button-primary" type="submit">{{ qr.submit }}</button>
+        <div class="action-row"><button class="button button-primary" type="submit">{{ scanner_icon('search') }}{{ qr.submit }}</button></div>
       </form>
-    </section>
-    <section data-qr-camera data-camera-messages="{{ qr.camera_messages|tojson|forceescape }}">
-      <h2>{{ qr.camera }}</h2><p>{{ qr.camera_description }}</p>
+{% endblock %}
+{% block scan_alternative %}
+    <section class="scanner-panel scanner-alternative" data-qr-camera aria-labelledby="qr-camera-title"
+             data-camera-messages="{{ qr.camera_messages|tojson|forceescape }}">
+      <h2 id="qr-camera-title">{{ qr.camera }}</h2><p>{{ qr.camera_description }}</p>
       <video playsinline muted data-qr-video hidden></video><canvas hidden></canvas>
       <p data-camera-status role="status">{{ qr.camera_idle }}</p>
       <div class="action-row">
@@ -39,7 +34,4 @@
         <button class="button button-primary" type="submit">{{ qr.camera_submit }}</button>
       </form>
     </section>
-  </div>
-  <p class="page-note">{{ 'Images and decoded values are discarded after the check. The camera only runs when you start it.' if locale == 'en' else 'تُحذف الصور والقيم المقروءة بعد الفحص. تعمل الكاميرا فقط عند تشغيلها.' }}</p>
-</div>
 {% endblock %}

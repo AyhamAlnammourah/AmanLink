@@ -8,6 +8,11 @@ import idna
 from tldextract import TLDExtract
 from core.models import build_response, ThreatLevel
 from core.link_identity import rules_config, reference_entities, skeleton, edit_distance, scripts
+from core.scan_progress import scan_progress
+
+# Correlated structural observations cannot independently establish a warning.
+WEAK_CONTEXT = frozenset({'suspicious_tld', 'deep_subdomains', 'many_hyphens',
+    'many_digits', 'long_url', 'sensitive_keywords', 'odd_port', 'brand_path'})
 
 _extract_domain = TLDExtract(suffix_list_urls=(), cache_dir=None)
 CATALOG = {
@@ -130,6 +135,7 @@ def _scan_link(url, config, supplied):
                 'subdomain_depth': len(subdomain.split('.')) if subdomain else 0,
                 'userinfo': userinfo, 'idn': 'xn--' in host, 'port': port,
                 'script_families': scripts(unicode_label)}
+    scan_progress('url_parsed')
     token_text = unquote(subdomain + '/' + parsed.path).casefold()
     keywords = sorted(set(config['keywords']) & set(re.findall(r'[a-z]+', unquote(host + parsed.path).lower())))
     features['sensitive_keywords'] = keywords
@@ -153,6 +159,7 @@ def _scan_link(url, config, supplied):
     ]:
         if matched:
             add(key, observed)
+    scan_progress('url_features_checked')
     for entity in reference:
         domains = entity['official_domains']
         if any(host == official or host.endswith('.' + official) for official in domains):
@@ -174,6 +181,7 @@ def _scan_link(url, config, supplied):
                     if 0 < distance <= config['limits']['max_edit_distance']:
                         add('typosquatting', {'entity': entity['name'], 'edit_distance': distance}, entity['source'])
                         break
+    scan_progress('domain_identity_checked')
     if not signals:
         add('no_matches')
     details.update(input_valid=not userinfo, url=normalized, original_url=normalized if userinfo else value,
@@ -183,8 +191,15 @@ def _scan_link(url, config, supplied):
 
 
 def finish(signals, details, config):
-    score = sum(item['weight'] for item in signals)
     thresholds = config['thresholds']
+    raw_score = sum(item['weight'] for item in signals)
+    weak_score = sum(item['weight'] for item in signals if item['id'] in WEAK_CONTEXT)
+    cap = min(2, max(0, thresholds['use_caution'] - 1))
+    factor = min(1, cap / weak_score) if weak_score else 1
+    for item in signals:
+        item['context_only'] = item['id'] in WEAK_CONTEXT
+        item['effective_weight'] = item['weight'] * (factor if item['context_only'] else 1)
+    score = raw_score - weak_score + min(weak_score, cap)
     level = 'potential_threat' if score >= thresholds['potential_threat'] else 'use_caution' if score >= thresholds['use_caution'] else 'no_warning'
     if details['analysis_status'] == 'inconclusive':
         level = 'use_caution'
@@ -201,12 +216,13 @@ def finish(signals, details, config):
         ar = 'يستخدم العنوان HTTP. يلزم الحذر بشأن الاتصال؛ لم تظهر مؤشرات تحذير محلية أخرى.'
     if details['analysis_status'] == 'inconclusive':
         en, ar = CATALOG['invalid_input'][2:]
-    details.update(lexical_score=score, lexical_verdict=level, score_thresholds=thresholds,
-                   rule_set='weighted_lexical_v1', weighted_signals=signals,
+    details.update(lexical_score=score, raw_lexical_score=raw_score, weak_context_cap=cap,
+                   lexical_verdict=level, score_thresholds=thresholds,
+                   rule_set='contextual_lexical_v2', weighted_signals=signals,
                    verdict_available=details['analysis_status'] == 'ok')
     result = build_response('link', ThreatLevel(level), en, details=details)
     result.update(summary_ar=ar, evidence=signals, signals=signals)
     result['indicators'] = [{**item, 'detail': item['explanation']['en'],
-        'severity': level if item['weight'] > 0 else 'no_warning'} for item in signals]
+        'severity': level if item['weight'] > 0 and not item['context_only'] else 'no_warning'} for item in signals]
     return result
 

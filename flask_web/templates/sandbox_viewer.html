@@ -1,0 +1,42 @@
+<style>
+  .sandbox, .sandbox * { box-sizing: border-box; }
+  .sandbox { max-width: 57rem; margin: clamp(1rem, 5vw, 3rem) auto; padding: clamp(.85rem, 3vw, 1.5rem); font: 1rem system-ui, sans-serif; }
+  .sandbox h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin: .6rem 0; }
+  .sandbox-window { border: 1px solid #456443; border-radius: 1rem; overflow: hidden; background: #142018; }
+  .sandbox-bar, .sandbox-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; padding: .8rem; }
+  .sandbox-address { flex: 1; overflow-wrap: anywhere; min-width: 10rem; }
+  .sandbox-stage { background: #0f1912; }
+  .sandbox-state { margin: 0; padding: 1rem; color: #c0e1b6; }
+  .sandbox[data-has-frame="false"] .sandbox-state { min-height: 5rem; display: grid; place-items: center; text-align: center; }
+  .sandbox canvas { display: block; width: 100%; height: auto; background: #19281c; cursor: crosshair; }
+  .sandbox [hidden] { display: none; }
+  .sandbox :is(canvas, button, input):focus-visible { outline: 2px solid #b3f175; outline-offset: -2px; }
+  .sandbox-controls input { flex: 1 1 12rem; min-width: 0; }
+  .sandbox :is(button, input) { font: inherit; padding: .55rem .8rem; border-radius: .5rem; border: 1px solid #79976d; }
+  .sandbox button { cursor: pointer; background: #c5fa85; color: #172716; }
+  .sandbox button:disabled { opacity: .55; cursor: default; }
+</style>
+<section class="sandbox" lang="{{ locale|default('ar') }}" dir="{{ direction|default('rtl') }}" data-sandbox-viewer data-has-frame="false" data-token="{{ sandbox_token }}" data-parents="{{ parents|default([])|tojson|forceescape }}"
+         data-endpoint="{{ preview_endpoint|default('') }}" data-csrf="{{ preview_csrf|default('') }}">
+  <button type="button" data-language>EN</button>
+  <h2 data-copy="title">تجربة المتصفح التفاعلي</h2>
+  <p data-copy="scope">صفحة اختبار محلية. استخدم نصًا تجريبيًا فقط.</p>
+  <div class="sandbox-window">
+    <div class="sandbox-bar">
+      <span class="sandbox-address" data-copy="fixture">صفحة اختبار أمان لينك</span>
+      <span data-copy="badge">تجربة دون اتصال</span>
+      <output id="sandbox-time" aria-live="off">—</output>
+    </div>
+    <div class="sandbox-stage">
+      <canvas width="800" height="450" tabindex="0" aria-label="عرض المتصفح التجريبي" hidden></canvas>
+      <p class="sandbox-state" role="status">{{ 'Waiting for the browser session.' if locale == 'en' else 'بانتظار بدء جلسة المتصفح.' }}</p>
+    </div>
+    <div class="sandbox-controls">
+      <button type="button" data-start data-copy="start">ابدأ التجربة</button>
+      <button type="button" data-end data-copy="end" disabled hidden>إنهاء</button>
+      <button type="button" data-reset data-copy="reset" disabled hidden>إعادة الصفحة</button>
+      <input id="sandbox-text" maxlength="80" autocomplete="off" placeholder="نص تجريبي" aria-label="نص تجريبي" disabled hidden>
+      <button type="button" data-send data-copy="send" disabled hidden>إرسال النص</button>
+    </div>
+  </div>
+</section>

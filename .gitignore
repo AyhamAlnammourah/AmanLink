@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 .env
 
-# Laravel
+# Build and runtime dependencies
 vendor/
 node_modules/
 storage/
@@ -36,7 +36,11 @@ Thumbs.db
 qa-screenshots/
 graphify-out/
 .workbuddy-ai/
+.freebuff/
+output/
 *.db
+*.db-*
+*.dpapi
 *.log
 *mcp_config.json
 .agents/mcp_config.json

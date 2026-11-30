@@ -2,7 +2,7 @@
 AmanLink Engine - Main FastAPI Application
 
 Entry point for the Python scanning engine.
-All endpoints receive a JSON body or multipart form from Laravel's Http::post().
+Flask calls the scanner over a private HTTP connection using JSON or multipart forms.
 
 Architecture:
   - Local scanning runs immediately (privacy-first, no external calls)
@@ -19,7 +19,7 @@ import asyncio
 # Add engine root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fastapi import FastAPI, UploadFile, File, Form, Header, HTTPException
+from fastapi import APIRouter, FastAPI, UploadFile, File, Form, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.responses import Response as BinaryResponse
 from pydantic import BaseModel, Field
@@ -28,6 +28,9 @@ from typing import Literal
 from starlette.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from core.request_security import RequestSecurity, valid_secret, private_peer
+from core.upload_privacy import MemoryUploadRoute
+from core.job_runtime import job_lifespan, job_routes, legacy_job, scan_progress
+from core.scan_jobs import JobUnavailable
 from core.public_http import protect_transport_logs
 
 from config import get_settings, provider_overrides, provider_settings
@@ -54,10 +57,12 @@ settings = get_settings()
 
 app = FastAPI(
     docs_url=None, redoc_url=None, openapi_url=None,
+    lifespan=job_lifespan,
     title="AmanLink Scanning Engine",
     version="1.0.0",
     description="Privacy-first threat intelligence engine for the AmanLink platform.",
 )
+uploads = APIRouter(route_class=MemoryUploadRoute)
 
 
 @app.exception_handler(ResourceUnavailable)
@@ -67,25 +72,10 @@ async def resource_failure(request, error):
                         headers={'Cache-Control': 'no-store', 'Retry-After': '5'})
 
 
-class ControlledLabRequest(BaseModel):
-    model_config = {'extra': 'forbid'}
-    fixture_id: Literal['legitimate', 'cross_origin', 'insecure']
-    consent: bool = False
-    exercise_identity: bool = False
-    mode: Literal['controlled', 'recorded', 'isolated_controlled'] = 'controlled'
-    worker_consent: bool = False
-
-
-@app.post('/internal/lab/controlled')
-async def controlled_lab_endpoint(req: ControlledLabRequest):
-    if not req.consent:
-        raise HTTPException(status_code=422, detail={'en': 'Controlled lab consent is required.',
-                                                    'ar': 'تلزم الموافقة على المختبر المضبوط.'})
-    if req.mode == 'isolated_controlled':
-        from core.isolated_worker import run_controlled
-        return await run_in_threadpool(run_controlled, req.fixture_id, req.exercise_identity, req.worker_consent)
-    execution = await run_in_threadpool(execute_bounded, 'controlled_lab', req.model_dump())
-    return {**execution.data, 'resource_metrics': execution.metrics}
+@app.exception_handler(JobUnavailable)
+async def job_store_failure(request, error):
+    return JSONResponse({'detail': 'Job storage unavailable / تخزين مهام الفحص غير متاح'}, status_code=503,
+                        headers={'Cache-Control': 'no-store', 'Retry-After': '5'})
 
 
 class ModelRow(BaseModel):
@@ -234,15 +224,20 @@ class TargetRequest(BaseModel):
 
 
 @app.post('/scan/target')
-async def target_endpoint(req: TargetRequest):
+async def target_endpoint(req: TargetRequest, request: Request = None, response: Response = None):
+    return await legacy_job('target', req, analyze_target_request, request, response)
+
+
+async def analyze_target_request(req, *, url_reputation_consent=False):
     from core.target_analyzer import analyze_target
 
     try:
         result = await analyze_target(req.target, dns_consent=req.dns_consent, http_consent=req.http_consent,
-                                      reputation_consent=req.reputation_consent)
+                                      reputation_consent=req.reputation_consent,
+                                      url_reputation_consent=url_reputation_consent, progress=scan_progress)
     except ValueError:
         raise HTTPException(422, detail='Invalid target / هدف غير صالح') from None
-    return JSONResponse(result, headers={'Cache-Control': 'no-store'})
+    return result
 
 
 @app.post('/extract/redirects')
@@ -261,6 +256,16 @@ class AutoTextRequest(BaseModel):
     text: str = Field(min_length=1, max_length=10000)
 
 
+class AutoScanRequest(AutoTextRequest):
+    user_consent: bool = False
+
+
+@app.post('/scan/auto-text')
+async def scan_auto_text_endpoint(req: AutoScanRequest):
+    result, kind = await analyze_auto_text(req.text, req.user_consent)
+    return {'kind': kind, 'result': result}
+
+
 @app.post('/extract/auto-text')
 async def auto_text_endpoint(req: AutoTextRequest):
     from core.universal_probe import text_facts
@@ -270,21 +275,13 @@ async def auto_text_endpoint(req: AutoTextRequest):
         raise HTTPException(status_code=422, detail='Invalid input / مدخل غير صالح') from None
 
 
-@app.post('/extract/auto-probe')
+@uploads.post('/extract/auto-probe')
 async def auto_probe_endpoint(file: UploadFile = File(...)):
-    import tempfile
-    from pathlib import Path
-    from core.universal_probe import probe_path
+    from core.universal_probe import probe_stream
     try:
-        with tempfile.TemporaryDirectory(prefix='amanlink-auto-') as directory:
-            path = Path(directory) / 'input.bin'
-            total = 0
-            with path.open('wb') as target:
-                while chunk := await file.read(65536):
-                    total += len(chunk)
-                    if total > 16*1024*1024: raise HTTPException(status_code=413, detail='File too large / الملف كبير')
-                    target.write(chunk)
-            return await run_in_threadpool(probe_path, path)
+        if file.size is not None and file.size > 16*1024*1024:
+            raise HTTPException(status_code=413, detail='File too large / الملف كبير')
+        return await run_in_threadpool(probe_stream, file.file)
     except ValueError:
         raise HTTPException(status_code=422, detail='Invalid input or image limit / مدخل غير صالح أو تجاوز حد الصورة') from None
     finally:
@@ -317,7 +314,7 @@ async def scan_qr_payload(req: QRPayloadRequest):
     return await run_in_threadpool(analyze_qr_payload, req.payload)
 
 
-@app.post('/extract/image-inspect')
+@uploads.post('/extract/image-inspect')
 async def inspect_image_endpoint(image: UploadFile = File(...)):
     try:
         return await run_in_threadpool(inspect_image, image.file)
@@ -327,7 +324,7 @@ async def inspect_image_endpoint(image: UploadFile = File(...)):
         await image.close()
 
 
-@app.post('/extract/image-scrub')
+@uploads.post('/extract/image-scrub')
 async def scrub_image_endpoint(image: UploadFile = File(...)):
     try:
         clean = await run_in_threadpool(scrub_image, image.file)
@@ -400,12 +397,20 @@ class MessageRequest(BaseModel):
 
 
 @app.post('/scan/message')
-async def scan_message_endpoint(req: MessageRequest):
+async def scan_message_endpoint(req: MessageRequest, request: Request = None, response: Response = None):
+    return await legacy_job('message', req, analyze_message_request, request, response)
+
+
+async def analyze_message_request(req):
     if not req.text.strip() and not req.qr_urls:
         raise HTTPException(status_code=422, detail='Message text is empty')
     if any(len(url) > 2000 for url in req.qr_urls):
         raise HTTPException(status_code=422, detail='QR URL is too long')
-    result = analyze_message(req.text, req.source, req.qr_urls, qr_coverage_limited=req.qr_coverage_limited)
+    result = await run_in_threadpool(analyze_message, req.text, req.source, req.qr_urls,
+                                     qr_coverage_limited=req.qr_coverage_limited)
+    scan_progress('local_completed')
+    if req.user_consent or req.cloudflare_consent:
+        scan_progress('external_started')
     if req.user_consent:
         from core.message_ai import merge_gemini
         result = merge_gemini(result, req.text, await check_gemini_sms(req.text, True))
@@ -414,12 +419,14 @@ async def scan_message_endpoint(req: MessageRequest):
         result['details']['cloudflare_workers_ai'] = opinion
         if opinion['attempted']:
             result['details'].setdefault('external_apis_used', []).append('cloudflare_workers_ai')
+    if req.user_consent or req.cloudflare_consent:
+        scan_progress('external_finished')
     from core.message_analyzer import URLS
     urls = list(dict.fromkeys(match.group().rstrip('.,،؛;!?؟)]}') for match in URLS.finditer(req.text)))[:5]
     return await run_in_threadpool(apply_optional_model, result, req.model_artifact, urls)
 
 
-@app.post('/extract/message')
+@uploads.post('/extract/message')
 async def extract_message_endpoint(image: UploadFile = File(...)):
     try:
         content = await image.read(5 * 1024 * 1024 + 1)
@@ -447,9 +454,14 @@ async def health():
 # 1. Link / Website Scan
 # ──────────────────────────────────────────────
 @app.post("/scan/link")
-async def scan_link_endpoint(req: LinkRequest):
+async def scan_link_endpoint(req: LinkRequest, request: Request = None, response: Response = None):
+    return await legacy_job('link', req, analyze_link_request, request, response)
+
+
+async def analyze_link_request(req):
     # Step 1: Local analysis (always)
-    result = _scan_link(req.url)
+    result = await run_in_threadpool(_scan_link, req.url)
+    scan_progress('local_completed')
     if not result.get("details", {}).get("input_valid", True):
         result["details"].update(user_consent=req.user_consent, external_apis_used=[])
         return result
@@ -458,6 +470,7 @@ async def scan_link_endpoint(req: LinkRequest):
     # Step 2: External APIs (only with consent)
     provider_checks = []
     if req.user_consent:
+        scan_progress('external_started')
         url = result.get("details", {}).get("url", req.url)
         sb_indicators, vt_indicators = await asyncio.gather(check_safe_browsing(url), check_virustotal_url(url))
         for source, findings in [('safe_browsing', sb_indicators), ('virustotal', vt_indicators)]:
@@ -466,10 +479,12 @@ async def scan_link_endpoint(req: LinkRequest):
             provider_checks.append(coverage)
             for item in findings:
                 result.setdefault('evidence', []).append({'signal': source + '_reputation', 'source': source,
+                    'severity': item.severity.value,
                     'explanation': {'en': item.detail, 'ar': 'نتيجة من مزود السمعة؛ راجع حالة اكتمال الفحص. النتيجة إرشادية ولا تضمن الأمان.'}})
         indicators.extend(sb_indicators)
 
         indicators.extend(vt_indicators)
+        scan_progress('external_finished')
 
     # Re-aggregate threat level
     threat = aggregate_threat(indicators)
@@ -501,33 +516,44 @@ async def scan_link_endpoint(req: LinkRequest):
 # ──────────────────────────────────────────────
 # 2. File Scan
 # ──────────────────────────────────────────────
-@app.post("/scan/file")
+@uploads.post("/scan/file")
 async def scan_file_endpoint(
     file: UploadFile = File(...),
     user_consent: bool = Form(False),
 ):
-    import tempfile
-    from pathlib import Path
-    from core.file_scanner import MAX_FILE_SIZE, CHUNK_SIZE, scan_file_path, apply_reputation
+    from core.file_scanner import MAX_FILE_SIZE, scan_stream, apply_reputation
     try:
-        with tempfile.TemporaryDirectory(prefix='amanlink-file-') as directory:
-            path = Path(directory) / 'upload.bin'
-            total = 0
-            with path.open('wb') as target:
-                while True:
-                    chunk = await file.read(CHUNK_SIZE)
-                    if not chunk:
-                        break
-                    total += len(chunk)
-                    if total > MAX_FILE_SIZE:
-                        raise HTTPException(status_code=413, detail='File exceeds 16 MiB. / يتجاوز الملف 16 ميبيبايت.')
-                    target.write(chunk)
-            result = await run_in_threadpool(scan_file_path, path, file.filename or '', file.content_type)
-            if user_consent is True and result['details'].get('sha256'):
-                lookup = await check_virustotal_file_hash(result['details']['sha256'], True)
-                result = apply_reputation(result, lookup)
-            result['details']['user_consent'] = user_consent is True
-            return result
+        size = file.file.seek(0, 2)
+        file.file.seek(0)
+        if size > MAX_FILE_SIZE:
+            raise HTTPException(status_code=413, detail='File exceeds 16 MiB. / يتجاوز الملف 16 ميبيبايت.')
+        result = await run_in_threadpool(scan_stream, file.file, file.filename or '', file.content_type)
+    finally:
+        await file.close()
+    if user_consent is True and result['details'].get('sha256'):
+        lookup = await check_virustotal_file_hash(result['details']['sha256'], True)
+        result = apply_reputation(result, lookup)
+    result['details']['user_consent'] = user_consent is True
+    return result
+
+
+@uploads.post('/scan/auto-file')
+async def scan_auto_file_endpoint(file: UploadFile = File(...), user_consent: bool = Form(False)):
+    from core.universal_probe import probe_stream
+    from core.qr_scanner import report_decoded_qr
+    try:
+        try:
+            facts = await run_in_threadpool(probe_stream, file.file, qr_only=True)
+        except ValueError:
+            raise HTTPException(422, 'Invalid file size / حجم الملف غير صالح') from None
+        if facts.get('payloads'):
+            result = await run_in_threadpool(report_decoded_qr, facts['decoded_qr'])
+            result = await enrich_qr_report(result, user_consent)
+        else:
+            result = await scan_file_endpoint(file, user_consent)
+        result['details']['auto_probe_coverage_limited'] = any(facts.get(key) for key in
+            ('coverage_limited', 'structure_mismatch', 'archive_limited'))
+        return result
     finally:
         await file.close()
 
@@ -536,11 +562,18 @@ async def scan_file_endpoint(
 # 3. SMS / Message Scan
 # ──────────────────────────────────────────────
 @app.post("/scan/sms")
-async def scan_sms_endpoint(req: SMSRequest):
-    result = _scan_sms(req.message)
+async def scan_sms_endpoint(req: SMSRequest, request: Request = None, response: Response = None):
+    return await legacy_job('sms', req, analyze_sms_request, request, response)
+
+
+async def analyze_sms_request(req):
+    result = await run_in_threadpool(_scan_sms, req.message)
+    scan_progress('local_completed')
     if req.user_consent:
+        scan_progress('external_started')
         from core.message_ai import merge_gemini
         result = merge_gemini(result, req.message, await check_gemini_sms(req.message, True))
+        scan_progress('external_finished')
     from core.message_analyzer import URLS
     urls = list(dict.fromkeys(match.group().rstrip('.,،؛;!?؟)]}') for match in URLS.finditer(req.message)))[:5]
     return await run_in_threadpool(apply_optional_model, result, req.model_artifact, urls)
@@ -549,7 +582,7 @@ async def scan_sms_endpoint(req: SMSRequest):
 # ──────────────────────────────────────────────
 # 4. QR Code Scan
 # ──────────────────────────────────────────────
-@app.post("/scan/qr")
+@uploads.post("/scan/qr")
 async def scan_qr_endpoint(
     image: UploadFile = File(...),
     user_consent: bool = Form(False),
@@ -561,6 +594,10 @@ async def scan_qr_endpoint(
         result = await run_in_threadpool(_scan_qr, image_bytes)
     finally:
         await image.close()
+    return await enrich_qr_report(result, user_consent)
+
+
+async def enrich_qr_report(result, user_consent):
     # Only consented ordinary URL payloads, at most five, reach reputation services.
     if user_consent:
         from core.qr_scanner import check_qr_reputation
@@ -582,7 +619,7 @@ async def scan_domain_endpoint(req: DomainRequest):
 # ──────────────────────────────────────────────
 # 6. Email Header Analysis
 # ──────────────────────────────────────────────
-@app.post("/scan/email")
+@uploads.post("/scan/email")
 async def scan_email_endpoint(
     file: UploadFile = File(...),
     dns_consent: bool = Form(False),
@@ -613,7 +650,37 @@ async def scan_breach_endpoint(req: BreachRequest):
 async def safe_validation(request, error):
     return JSONResponse({'detail':'Invalid input or length / مدخلات أو طول غير صالح'},status_code=422,headers={'Cache-Control':'no-store'})
 
+
+async def resolve_local_job(payload):
+    if payload.kind == 'target':
+        return await analyze_target_request(TargetRequest(target=payload.value, dns_consent=payload.dns_consent,
+            http_consent=payload.http_consent, reputation_consent=payload.reputation_consent)), 'target'
+    if payload.kind == 'text':
+        return await analyze_auto_text(payload.value, payload.user_consent)
+    return await analyze_message_request(MessageRequest(text=payload.value, source=payload.source,
+        user_consent=payload.user_consent)), 'message'
+
+
+async def analyze_auto_text(value, consent):
+    from core.universal_probe import text_facts
+    value = value.strip()
+    try:
+        route = (await run_in_threadpool(text_facts, value))['route']
+    except ValueError:
+        raise HTTPException(422, 'Invalid input / مدخل غير صالح') from None
+    scan_progress('type_detected')
+    if route == 'ambiguous' or (route == 'link' and len(value) > 2000):
+        raise HTTPException(422, 'Choose a specific scan tool / اختر أداة فحص محددة')
+    if route == 'target':
+        return await analyze_target_request(TargetRequest(target=value), url_reputation_consent=consent), 'target'
+    if route == 'link':
+        return await analyze_link_request(LinkRequest(url=value)), 'link'
+    return await analyze_message_request(MessageRequest(text=value, user_consent=consent)), 'message'
+
+
 protect_transport_logs()
+app.include_router(uploads)
+app.include_router(job_routes(resolve_local_job))
 app.add_middleware(RequestSecurity,secret=lambda:settings.engine_api_secret)
 
 if __name__ == "__main__":

@@ -1,61 +1,232 @@
-{% from 'report_components.html' import report_hero, report_evidence %}
 {% set assessment = report_view.assessment %}
 {% set tone = assessment.verdict if assessment.verdict in verdicts else 'inconclusive' %}
 {% set scope = assessment.coverage|default(['local'] if assessment.verdict else []) %}
 {% set trace = result.redirect_chain %}
-<article class="interface-page link-report" aria-labelledby="link-report-title">
-  <div class="link-report-bar"><a href="/scan/link" class="link-report-back">{{ labels.back }}</a></div>
-  {{ report_hero(tone, verdicts[tone][locale] if tone in verdicts else labels.no_verdict,
-      labels.scan_status, labels.scope_provider if 'url_reputation' in scope else labels.scope_connection
-      if 'connection' in scope else labels.scope_local if 'local' in scope else labels.scope_no_verdict,
-      labels.guidance, 'link-report-title') }}
+{% set target_value = result.target.display_url or result.target.host %}
+{% set verdict_title = verdicts[tone][locale] if tone in verdicts else labels.no_verdict %}
+{% set verdict_summary = labels.scope_provider if 'url_reputation' in scope else labels.scope_connection if 'connection' in scope else labels.scope_local if 'local' in scope else labels.scope_no_verdict %}
+{% set resolved = result.domain_info.dns.records|default({}) %}
+{% set resolved_ips = resolved.get('A', {}).get('records', []) + resolved.get('AAAA', {}).get('records', []) %}
 
-  <section class="link-report-panel" aria-labelledby="link-route-title">
-    <header class="link-report-panel-head">
-      <div><h2 id="link-route-title">{{ labels.route_title }}</h2><p class="link-report-muted">{{ labels.input_type }} · {{ labels.input_types[result.input_type] }}</p></div>
-      <span class="link-report-pill" data-state="{{ trace.status }}">{{ status(trace.status) }}</span>
-    </header>
-    <ol class="link-route">
-      <li class="link-route-node">
-        <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.submitted }}</span>
-        <p class="link-node-target"><bdi dir="ltr">{{ result.target.display_url or result.target.host }}</bdi></p>
-        {% if result.target.registered_domain %}<p>{{ labels.root }} · <bdi>{{ result.target.registered_domain }}</bdi></p>{% endif %}
-        {% set resolved = result.domain_info.dns.records|default({}) %}
-        {% set addresses = resolved.get('A', {}).get('records', []) + resolved.get('AAAA', {}).get('records', []) %}
-        {% if addresses %}<p>{{ labels.resolved_ip }} · <bdi>{{ addresses[:2]|join(' · ') }}</bdi></p>{% endif %}
-      </li>
-      {% for hop in report_view.hops %}
-      {% set final = loop.last and trace.status == 'complete' and trace.final_url == hop.url %}
-      <li class="link-route-node"{% if final %} data-final="true"{% endif %}>
-        <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.final if final else labels.hop ~ ' ' ~ loop.index }}</span>
-        <p class="link-node-target"><bdi dir="ltr">{{ hop.url }}</bdi></p>
-        <p><bdi>HTTP {{ hop.http_status }}</bdi>{% if hop.redirect_type %} · {{ labels.redirect_types.get(hop.redirect_type) }}{% endif %}</p>
-        {% if hop.connected_ip %}<p>{{ labels.connected_ip }} · <bdi>{{ hop.connected_ip }}</bdi></p>{% endif %}
-        {% if hop.country %}<p>{{ labels.country }} · <bdi>{{ hop.country.flag }} {{ hop.country.code }}</bdi></p>{% endif %}
-      </li>
-      {% endfor %}
-    </ol>
-    {% if trace.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[trace.reason] }}</p>{% endif %}
-    {% if trace.status != 'complete' and trace.status != 'not_applicable' %}<p class="link-report-muted">{{ labels.final_unobserved }}</p>{% endif %}
+{% macro copy_btn(value) %}
+<button type="button" class="tech-copy-btn" data-copy-value="{{ value }}" data-copy-default="{{ labels['copy'] }}" data-copy-done="{{ labels['copied'] }}" aria-label="{{ labels['copy'] }}: {{ value }}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+  <span data-copy-label>{{ labels['copy'] }}</span>
+</button>
+{% endmacro %}
+
+<article class="interface-page link-report expert-dashboard" aria-labelledby="link-report-title" data-expert-mode="{{ 'true' if studio_context.expert else 'false' }}">
+  <div class="link-report-bar">
+    <nav class="expert-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">{{ labels.breadcrumb_home }}</a>
+      <span aria-hidden="true">›</span>
+      <a href="{{ '/tools/auto' if comprehensive else '/scan/link' }}" class="link-report-back">{{ labels.back if not comprehensive else ('Back to Comprehensive Scan' if locale == 'en' else 'العودة إلى الفحص الشامل') }}</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{{ labels.breadcrumb_result }}</span>
+    </nav>
+    <div class="link-report-bar-actions">
+      {% if studio_context.expert %}<span class="expert-mode-pill">{{ labels.expert_badge }}</span>{% endif %}
+      {% if simple_toggle_url %}<a href="{{ simple_toggle_url }}" class="link-report-history">{{ 'Simple view' if locale == 'en' else 'العرض المبسط' }}</a>{% endif %}
+      <a href="/profile#history" class="link-report-history" data-native>{{ 'Saved scan history' if locale == 'en' else 'سجل الفحوص المحفوظة' }}</a>
+    </div>
+  </div>
+
+  {# A. Hero Section — Bento Grid (60% Primary / 40% Preview) #}
+  <section class="link-hero-bento" aria-label="{{ labels.scan_status }}">
+    <div class="link-hero-primary">
+      <header class="link-verdict" data-result-hero data-tone="{{ tone }}">
+        <div class="link-verdict-copy">
+          <div class="link-verdict-badges">
+            <span class="link-report-pill">
+              {% if tone == 'no_warning' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              {% elif tone == 'use_caution' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              {% elif tone == 'potential_threat' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5m0 3.5h.01"/><circle cx="12" cy="12" r="9"/></svg>
+              {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 2-2.5 2-2.5 3.5m0 3h.01"/></svg>{% endif %}
+              {{ labels.scan_status }}
+            </span>
+            <span class="link-type-pill">{{ labels.input_types[result.input_type] }}</span>
+          </div>
+          <h1 id="link-report-title">{{ verdict_title }}</h1>
+          <p class="link-verdict-summary">{{ verdict_summary }}</p>
+          <p class="link-report-muted">{{ labels.guidance }}</p>
+        </div>
+        <div class="link-verdict-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 112" fill="none" focusable="false">
+            <path class="link-shield-shell" d="M50 5C37 14 21 21 7 24v31c0 21 17 41 43 52 26-11 43-31 43-52V24C79 21 63 14 50 5Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+            <path class="link-shield-half" d="M50 8v96C25 94 10 75 10 55V26C24 23 38 16 50 8Z" fill="currentColor"/>
+            {% if tone == 'no_warning' %}<path d="m31 55 13 13 25-28" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            {% elif tone == 'inconclusive' %}<path d="M35 56h30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            {% elif tone == 'potential_threat' %}<path d="m36 42 28 28m0-28-28 28" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            {% else %}<path d="M50 35v26m0 12v2" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>{% endif %}
+          </svg>
+        </div>
+      </header>
+
+      <div class="link-report-panel link-target-bar">
+        <div class="link-target-bar-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>{{ labels.scanned_target }}</span>
+        </div>
+        <div class="link-target-bar-value">
+          {{ copy_btn(target_value) }}
+          <code class="tech-mono"><bdi dir="ltr">{{ target_value }}</bdi></code>
+        </div>
+      </div>
+
+      <section class="link-report-panel link-why-card" aria-labelledby="link-why-title">
+        <div class="link-why-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>
+          <h2 id="link-why-title">{{ labels.evidence }}</h2>
+        </div>
+        {% if assessment.evidence %}
+          <ul class="link-why-list">
+            {% for item in assessment.evidence %}
+              <li>
+                <span class="link-why-text">{{ item.explanation[locale] }}</span>
+                <span class="link-why-source"><bdi>{{ item.source }}</bdi></span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="link-why-empty">{{ labels.no_evidence_note }}</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="link-hero-preview">
+      {% include "target_online_preview.html" %}
+    </div>
   </section>
 
+  {# B. External Scan Coverage #}
   <section class="link-report-panel" aria-labelledby="link-coverage-title">
-    <header class="link-report-panel-head"><h2 id="link-coverage-title">{{ labels.coverage_title }}</h2></header>
+    <header class="link-report-panel-head">
+      <div class="panel-title-group">
+        <span class="panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>
+        </span>
+        <div>
+          <h2 id="link-coverage-title">{{ labels.coverage_title }}</h2>
+          <p class="link-report-muted">{{ labels.coverage_subtitle }}</p>
+        </div>
+      </div>
+    </header>
     <ul class="link-coverage-grid" role="list">
       {% for card in report_view.coverage %}
-      <li class="link-coverage-card" data-state="{{ card.check.status }}"{% if card.ratio is not none %} data-has-counts="true"{% endif %}>
-        <h3>{{ labels.coverage_cards[card.key] }}</h3>
-        <p class="link-coverage-state"><span aria-hidden="true"></span>{{ status(card.check.status) }}</p>
-        {% if card.ratio is not none %}<p class="link-vendor-count"><bdi dir="ltr">{{ card.ratio.flagged }}/{{ card.ratio.total }}</bdi> {{ labels.flagged }}</p>{% endif %}
-        {% if card.check.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[card.check.reason] }}</p>{% endif %}
+      {% set st = card.check.status %}
+      {% set is_flagged = card.ratio is not none and card.ratio.flagged > 0 %}
+      {% set is_ok = st in ('completed', 'reported') and not is_flagged %}
+      {% set is_pending = st in ('pending', 'partial', 'inconclusive') %}
+      {% set is_failed = st in ('error', 'unavailable', 'invalid') or is_flagged %}
+      <li class="link-coverage-card" data-state="{{ st }}"{% if card.ratio is not none %} data-has-counts="true"{% endif %}{% if is_flagged %} data-flagged="true"{% endif %}>
+        <div class="link-coverage-top">
+          <h3>{{ labels.coverage_cards[card.key] }}</h3>
+          <span class="coverage-provider-icon" aria-hidden="true">
+            {% if card.key == 'registration' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+            {% elif card.key == 'dns' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+            {% elif card.key == 'safe_browsing' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="M12 8v4m0 3h.01"/></svg>
+            {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11Z"/><path d="M12 22v-9m8-6.5-8 6.5-8-6.5"/></svg>{% endif %}
+          </span>
+        </div>
+        <p class="link-coverage-state">
+          <span class="coverage-status-glyph" aria-hidden="true">
+            {% if is_ok %}
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.2 2.3 2.3 4.7-5"/></svg>
+            {% elif is_failed %}
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="8"/><path d="M10 6.2v4.3m0 2.8h.01"/></svg>
+            {% elif is_pending %}
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M10 5.8V10l2.8 1.7"/></svg>
+            {% else %}
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M6.5 10h7"/></svg>
+            {% endif %}
+          </span>
+          <span>{{ status(st) }}</span>
+        </p>
+        {% if card.ratio is not none %}
+          <p class="link-vendor-count"><bdi dir="ltr">{{ card.ratio.flagged }}/{{ card.ratio.total }}</bdi> {{ labels.flagged }}</p>
+        {% endif %}
+        {% if card.check.reason in labels.reason %}
+          <p class="link-report-muted">{{ labels.reason[card.check.reason] }}</p>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
-    {{ report_evidence(labels.evidence, assessment.evidence, locale) }}
-    <details class="link-technical"{% if studio_context.expert %} open{% endif %}>
-      <summary>{{ labels.technical }}</summary>
-      <div class="link-technical-body">{% include 'target_details.html' %}</div>
-    </details>
   </section>
+
+  {# C. Redirect Path #}
+  <section class="link-report-panel" aria-labelledby="link-route-title">
+    <header class="link-report-panel-head">
+      <div class="panel-title-group">
+        <span class="panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/></svg>
+        </span>
+        <div>
+          <h2 id="link-route-title">{{ labels.route_title }}</h2>
+          <p class="link-report-muted">{{ labels.route_subtitle }} · {{ labels.input_types[result.input_type] }}</p>
+        </div>
+      </div>
+      <span class="link-report-pill" data-state="{{ trace.status }}">{{ status(trace.status) }}</span>
+    </header>
+
+    <ol class="link-route">
+      <li class="link-route-node">
+        <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.submitted }}</span>
+        <p class="link-node-target tech-mono"><bdi dir="ltr">{{ target_value }}</bdi></p>
+        {% if result.target.registered_domain %}<p class="link-node-meta">{{ labels.root }} · <bdi dir="ltr">{{ result.target.registered_domain }}</bdi></p>{% endif %}
+        {% if resolved_ips %}<p class="link-node-meta">{{ labels.resolved_ip }} · <bdi dir="ltr">{{ resolved_ips[:2]|join(' · ') }}</bdi></p>{% endif %}
+      </li>
+
+      {% if trace.status == 'complete' and report_view.hops|length == 1 %}
+        {% set single = report_view.hops[0] %}
+        <li class="link-route-node link-route-node--status">
+          <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span><bdi dir="ltr">HTTP {{ single.http_status }}</bdi></span>
+          <p class="link-node-target">{{ labels.direct_response }}</p>
+          {% if single.connected_ip %}<p class="link-node-meta">{{ labels.connected_ip }} · <bdi dir="ltr" class="tech-mono">{{ single.connected_ip }}</bdi></p>{% endif %}
+          {% if single.country %}<p class="link-node-meta">{{ labels.country }} · <bdi>{{ single.country.flag }} {{ single.country.code }}</bdi></p>{% endif %}
+        </li>
+        <li class="link-route-node" data-final="true">
+          <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.final }}</span>
+          <p class="link-node-target tech-mono"><bdi dir="ltr">{{ trace.final_url or single.url }}</bdi></p>
+          <p class="link-node-meta">{{ labels.no_redirects_final }}</p>
+        </li>
+      {% elif report_view.hops %}
+        {% for hop in report_view.hops %}
+        {% set final = loop.last and trace.status == 'complete' and trace.final_url == hop.url %}
+        <li class="link-route-node"{% if final %} data-final="true"{% endif %}>
+          <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ labels.final if final else labels.hop ~ ' ' ~ loop.index }}</span>
+          <p class="link-node-target tech-mono"><bdi dir="ltr">{{ hop.url }}</bdi></p>
+          <p class="link-node-meta"><bdi dir="ltr">HTTP {{ hop.http_status }}</bdi>{% if hop.redirect_type %} · {{ labels.redirect_types.get(hop.redirect_type) }}{% endif %}</p>
+          {% if hop.connected_ip %}<p class="link-node-meta">{{ labels.connected_ip }} · <bdi dir="ltr" class="tech-mono">{{ hop.connected_ip }}</bdi></p>{% endif %}
+          {% if hop.country %}<p class="link-node-meta">{{ labels.country }} · <bdi>{{ hop.country.flag }} {{ hop.country.code }}</bdi></p>{% endif %}
+        </li>
+        {% endfor %}
+      {% else %}
+        <li class="link-route-node link-route-node--unobserved">
+          <span class="link-node-label"><span class="link-node-dot" aria-hidden="true"></span>{{ status(trace.status) }}</span>
+          <p class="link-node-meta">{{ labels.final_unobserved }}</p>
+        </li>
+      {% endif %}
+    </ol>
+
+    {% if trace.reason in labels.reason %}<p class="link-report-muted">{{ labels.reason[trace.reason] }}</p>{% endif %}
+    {% if trace.status != 'complete' and trace.status != 'not_applicable' and report_view.hops %}<p class="link-report-muted">{{ labels.final_unobserved }}</p>{% endif %}
+  </section>
+
+  {# D. Technical Details Center — Real Interactive Tabs #}
+  <section class="link-technical" aria-labelledby="link-technical-title" data-technical-tabs>
+    <header class="link-report-panel-head">
+      <div class="panel-title-group">
+        <span class="panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </span>
+        <div>
+          <h2 id="link-technical-title">{{ labels.technical }}</h2>
+          <p class="link-report-muted">{{ labels.tech_subtitle }}</p>
+        </div>
+      </div>
+    </header>
+    <div class="link-technical-body">{% include 'target_details.html' %}</div>
+  </section>
+
   {% if result.input_type in ('url', 'domain') and save_receipt %}{% include 'scan_save.html' %}{% endif %}
 </article>

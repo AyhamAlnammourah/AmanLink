@@ -11,6 +11,7 @@ import dns.exception
 import dns.reversename
 import idna
 
+from core.attack_reasoning import reason_from_evidence
 from core.link_scanner import scan_link
 from core.public_http import is_public
 from core.redirect_analysis import isolated_redirects
@@ -106,6 +107,28 @@ def parse_target(raw):
                   normalized if not credentials else None, not explicit,
                   parts.query.count('&') + 1 if parts.query else 0, credentials,
                   str(address) if address else None, registered)
+
+
+def supports_public_checks(target):
+    return (not target.credentials_present
+            and not any(target.host == suffix or target.host.endswith('.' + suffix) for suffix in NON_PUBLIC_SUFFIXES)
+            and bool(target.registered_domain or (target.address and is_public(target.address))))
+
+
+def browser_destination(raw):
+    try:
+        target = parse_target(raw)
+    except ValueError:
+        return None
+    if not supports_public_checks(target):
+        return None
+    if target.kind == 'domain':
+        return 'https://' + target.host + '/'
+    if target.public_url:
+        # The fragment belongs to the browser and is excluded from HTTP scans.
+        _, separator, fragment = target.url.partition('#')
+        return target.public_url + separator + fragment
+    return None
 
 
 def ip_facts(value):
@@ -256,15 +279,16 @@ def finish_target(result):
             'en': 'Certificate verification failed during an observed connection. It does not establish phishing.',
             'ar': 'تعذّر التحقق من الشهادة أثناء الاتصال المرصود. هذا لا يثبت التصيّد.'}})
     result['assessment'] = {'verdict': verdict, 'evidence': evidence, 'coverage': list(dict.fromkeys(coverage))}
+    result.setdefault('details', {})['reasoning'] = reason_from_evidence(evidence)
     return result
 
 
-async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputation_consent=False):
+async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputation_consent=False,
+                         url_reputation_consent=False, progress=None):
     target = parse_target(raw)
     domain = target.registered_domain
     address = target.address
-    special_name = any(target.host == suffix or target.host.endswith('.' + suffix) for suffix in NON_PUBLIC_SUFFIXES)
-    safe_for_network = not target.credentials_present and not special_name and bool(domain or (address and is_public(address)))
+    safe_for_network = supports_public_checks(target)
     observation_url = (target.public_url or ('https://' + target.host + '/' if target.kind == 'domain' else None))
     local = local_report(target)
     display_url = None
@@ -283,11 +307,16 @@ async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputati
                                 addresses=[], limited=False, open_ports=module('not_supported'))}
     if address:
         result['ip_info']['addresses'] = [await inspect_ip(address, False, False)]
-    if not safe_for_network or not (dns_consent or http_consent or reputation_consent):
+    if progress is not None:
+        progress('local_completed')
+    check_url_reputation = target.kind == 'url' and (reputation_consent or url_reputation_consent)
+    if not safe_for_network or not (dns_consent or http_consent or reputation_consent or check_url_reputation):
         return finish_target(result)
     jobs = {}
     try:
         with MachineGate():
+            if progress is not None:
+                progress('external_started')
             if domain and dns_consent:
                 jobs['dns'] = asyncio.create_task(measured(dns_report(target.host)))
                 jobs['registration'] = asyncio.create_task(measured(asyncio.to_thread(registration, domain)))
@@ -296,7 +325,7 @@ async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputati
                     isolated_redirects, observation_url, True, include_details=True)))
             if domain and reputation_consent:
                 jobs['domain_reputation'] = asyncio.create_task(measured(lookup_record('domains', target.host, True), PROVIDER_TIMEOUT))
-            if target.kind == 'url' and reputation_consent:
+            if check_url_reputation:
                 jobs['url_reputation'] = asyncio.create_task(measured(url_reputation(target.public_url), PROVIDER_TIMEOUT + 1))
             if address or 'dns' in jobs:
                 async def address_reports():
@@ -316,7 +345,7 @@ async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputati
             result['ip_info']['status'] = 'unavailable'
         if reputation_consent and domain:
             result['domain_info']['reputation'] = blocked
-        if reputation_consent and target.kind == 'url':
+        if check_url_reputation:
             result['url_analysis']['reputation'] = blocked
         if observation_url and http_consent:
             result['redirect_chain'] = {**blocked, 'hops': []}
@@ -336,4 +365,6 @@ async def analyze_target(raw, *, dns_consent=False, http_consent=False, reputati
         result['redirect_chain'] = {'hops': [], **completed['redirect']}
     if 'ips' in completed:
         result['ip_info'] = {'addresses': [], 'open_ports': module('not_supported'), **completed['ips']}
+    if progress is not None:
+        progress('external_finished')
     return finish_target(result)

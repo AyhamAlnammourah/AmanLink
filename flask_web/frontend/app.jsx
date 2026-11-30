@@ -8,6 +8,7 @@ import { Notifications } from './notifications';
 import { PageAtmosphere } from './page-atmosphere';
 import { attachResultMotion } from './result-motion.mjs';
 import { attachMessageEditor } from './message-editor.mjs';
+import { LiveScan } from './live-scan';
 
 function readPage(doc, currentContext) {
     const root = doc.querySelector('#amanlink-app');
@@ -17,6 +18,7 @@ function readPage(doc, currentContext) {
     const copy = (main || doc.body).cloneNode(true);
     copy.querySelectorAll('script:not([type="application/json"]),[data-react-screen]').forEach(node => node.remove());
     return { context, contentLocale:context.locale, title: doc.title, html: copy.innerHTML, screen, hasResult:Boolean(copy.querySelector('[data-result-hero]')),
+        hasLinkReport: Boolean(copy.querySelector('#link-report-title')),
         family: doc.querySelector('[data-family-shell]')?.innerHTML || '',
         body: { ...doc.body.dataset },
         scripts: [...doc.querySelectorAll('script[src]')].map(node => ({ src: node.src, type: node.type }))
@@ -238,6 +240,7 @@ function App({ initial }) {
         <main id="main" className={`main studio-main ${page.screen?'studio-main--native':''} ${page.screen!=='home'?'studio-page-main':''}`} tabIndex="-1" aria-busy={busy} data-transition-revision={revision} data-cyber-page={page.context.visual?.key} data-cyber-group={page.context.visual?.group} key={revision}>
             {page.screen!=='home' && page.context.visual?.key!=='login' && !page.hasResult && <PageAtmosphere context={page.context} motionPaused={motionPaused} onMotionPause={setMotionPaused}/>}
             <div className="studio-server-content" lang={page.contentLocale} dir={page.contentLocale==='ar'?'rtl':'ltr'} dangerouslySetInnerHTML={{__html:page.html}}/>
+            {page.screen!=='home' && !page.hasLinkReport && <LiveScan locale={page.context.locale} csrf={page.context.csrf} hasResult={page.hasResult}/>}
             {page.screen==='home' && <Home context={page.context} motionPaused={motionPaused} onMotionPause={setMotionPaused}/>}{page.screen==='catalog' && <Catalog context={page.context}/>}
         </main><Footer context={page.context}/></>;
 }

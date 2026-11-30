@@ -7,6 +7,7 @@ import httpx
 
 from config import provider_settings
 from core.public_http import PublicAsyncHTTPTransport
+from external.response_limits import read_provider_json
 from external.hibp import _protect_logs, _sensitive
 
 MODEL = '@cf/google/gemma-4-26b-a4b-it'
@@ -85,15 +86,11 @@ async def check_cloudflare_message(text, consent=False):
         async with asyncio.timeout(10):
             async with httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False,
                                          timeout=8, follow_redirects=False) as client:
-                body = bytearray()
                 async with client.stream('POST', url, headers={'Authorization': f'Bearer {api_token}'},
                                          json=request) as response:
                     response.raise_for_status()
-                    async for chunk in response.aiter_bytes():
-                        body.extend(chunk)
-                        if len(body) > 65536:
-                            raise ValueError('Response too large')
-        choice = json.loads(body)['choices'][0]
+                    data = await read_provider_json(response, 65536)
+        choice = data['choices'][0]
         if choice['finish_reason'] != 'stop':
             raise ValueError('Incomplete response')
         evidence = _validated_evidence(choice['message']['content'], message)

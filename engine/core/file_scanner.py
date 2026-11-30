@@ -2,7 +2,6 @@
 import hashlib
 import io
 import os
-import tempfile
 
 from core.file_archives import Budget, RISKY, inspect_zip
 from core.file_pdf import inspect_pdf
@@ -14,12 +13,10 @@ CHUNK_SIZE = 64 * 1024
 
 
 def scan_file(file_bytes: bytes, filename: str, declared_mime=None) -> dict:
-    """Compatibility entry point; owns and closes an anonymous temporary file."""
+    """Compatibility entry point for bytes already held by the caller."""
     if not file_bytes or len(file_bytes) > MAX_FILE_SIZE:
         return invalid_size()
-    with tempfile.TemporaryFile(mode='w+b') as stream:
-        stream.write(file_bytes)
-        stream.seek(0)
+    with io.BytesIO(file_bytes) as stream:
         return scan_stream(stream, filename, declared_mime)
 
 

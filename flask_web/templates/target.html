@@ -1,5 +1,12 @@
-{% extends "studio.html" %}
-{% block title %}{{ labels.title }} · AmanLink{% endblock %}
+{% extends "scanner_form.html" %}
+{% set scanner_kind = 'link' %}
+{% set scanner_title = labels.title %}
+{% set scanner_intro = labels.intro %}
+{% set scanner_scope = labels.external_scan_scope %}
+{% block scripts %}
+<script defer src="/js/target-report.js?v={{ asset_version }}"></script>
+<script defer src="/js/simple-report.js?v={{ asset_version }}"></script>
+{% endblock %}
 {% macro status(value) %}{{ states.get(value, states.unavailable)[locale] }}{% endmacro %}
 {% macro fact(label, value, fallback=true) %}
   {% if value is not none or fallback %}<div><dt>{{ label }}</dt><dd><bdi>{{ value if value is not none else status('unavailable') }}</bdi></dd></div>{% endif %}
@@ -16,24 +23,26 @@
   </dl>{% endif %}
 {% endmacro %}
 {% block content %}
-{% if result %}
+{% if simple_report %}
+  {% include "simple_result.html" %}
+{% elif result %}
   {% include "target_result.html" %}
 {% else %}
-<article class="interface-page flask-tool target-page">
-  <header class="interface-heading"><a class="text-link tool-back" href="/tools">{{ nav_copy.tools }}</a>
-    <h1>{{ labels.title }}</h1><p>{{ labels.intro }}</p></header>
-  <section class="flask-panel">
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <form method="post" action="/scan/link" class="form-stack" data-native>
-      <input type="hidden" name="csrf" value="{{ nav_token }}">
-      <div class="form-field"><label for="target-input">{{ labels.input }}</label>
-        <input id="target-input" name="target" dir="ltr" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://example.org" required></div>
-      {% for key in ('dns_consent', 'http_consent', 'reputation_consent') %}
-      <label class="consent-label"><input type="checkbox" name="{{ key }}" value="yes"><span>{{ labels[key] }}</span></label>
-      {% endfor %}
-      <button class="button button-primary">{{ labels.submit }}</button>
-    </form>
-  </section>
-</article>
+  {{ super() }}
 {% endif %}
+{% endblock %}
+{% block scan_fields %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/scan/link" class="form-stack" data-native data-live-form="target">
+    <input type="hidden" name="csrf" value="{{ nav_token }}">
+    <label for="target-input">{{ labels.input }}</label>
+    <div class="scanner-target-row">
+      <div class="scanner-target-field">
+        {{ scanner_icon('link') }}
+        <input id="target-input" name="target" dir="ltr" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://example.org" required>
+      </div>
+      <button id="target-external-scan" type="submit" name="external_checks" value="yes" class="button button-primary"
+              data-live-scan="target" aria-describedby="target-external-scope">{{ scanner_icon('search') }}{{ labels.external_scan }}</button>
+    </div>
+  </form>
 {% endblock %}

@@ -1,6 +1,6 @@
 """Consented direct HIBP account lookup; never log or cache identity/results."""
 import hashlib
-import json
+import asyncio
 import logging
 import re
 import time
@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 import httpx
 from core.public_http import PublicAsyncHTTPTransport
+from external.response_limits import read_provider_json
 from config import provider_settings
 
 SOURCE = 'https://haveibeenpwned.com/'
@@ -102,11 +103,11 @@ async def check_hibp(email, user_consent=False, client=None):
                 return await _request(transport, email, key, credential)
         _protect_logs()
         return await _request(client, email, key, credential)
-    except httpx.TimeoutException:
+    except (httpx.TimeoutException, TimeoutError):
         return _unavailable('timeout', checked_externally=True)
     except httpx.HTTPError:
         return _unavailable('network_error', checked_externally=True)
-    except (ValueError, TypeError, KeyError, UnicodeError):
+    except (ValueError, TypeError, KeyError, UnicodeError, RecursionError):
         return _unavailable('invalid_response', checked_externally=True)
     finally:
         _sensitive.reset(token)
@@ -114,7 +115,7 @@ async def check_hibp(email, user_consent=False, client=None):
 
 async def _request(client, email, key, credential):
     url = 'https://haveibeenpwned.com/api/v3/breachedaccount/' + quote(email, safe='')
-    async with client.stream('GET', url, headers={'hibp-api-key': key,
+    async with asyncio.timeout(8), client.stream('GET', url, headers={'hibp-api-key': key,
         'user-agent': 'AmanLink-Engine/1.0', 'Accept': 'application/json'},
         params={'truncateResponse': 'false'}, timeout=5, follow_redirects=False) as response:
         code = response.status_code
@@ -129,11 +130,7 @@ async def _request(client, email, key, credential):
         if code != 200:
             reason = {400: 'invalid_email', 401: 'unauthorized', 403: 'forbidden', 503: 'service_unavailable'}.get(code, 'provider_error')
             return _unavailable(reason, checked_externally=True)
-        body = bytearray()
-        async for chunk in response.aiter_bytes():
-            body.extend(chunk)
-            if len(body) > 2 * 1024 * 1024:
-                return _unavailable('invalid_response', checked_externally=True)
-        breaches = _breaches(json.loads(body))
+        data = await read_provider_json(response, 2 * 1024 * 1024)
+        breaches = _breaches(data)
         return {'status': 'found' if breaches else 'not_found', 'count': len(breaches),
                 'breaches': breaches, 'checked_externally': True}

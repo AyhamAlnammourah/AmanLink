@@ -3,6 +3,7 @@ import httpx
 from config import provider_settings as settings
 from core.models import Indicator, ThreatLevel
 from core.public_http import PublicAsyncHTTPTransport
+from external.response_limits import request_provider_json
 
 
 class ProviderFindings(list):
@@ -28,10 +29,9 @@ async def check_safe_browsing(url):
         'platformTypes': ['ANY_PLATFORM'], 'threatEntryTypes': ['URL'], 'threatEntries': [{'url': url}]}}
     try:
         async with httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False, timeout=10) as client:
-            response = await client.post('https://safebrowsing.googleapis.com/v4/threatMatches:find?key=' + settings.safe_browsing_api_key,
-                                         json=payload)
-            response.raise_for_status()
-            data = response.json()
+            data = await request_provider_json(client, 'POST',
+                'https://safebrowsing.googleapis.com/v4/threatMatches:find',
+                params={'key': settings.safe_browsing_api_key}, json=payload, limit=128 * 1024, deadline=10)
         if not isinstance(data, dict) or set(data) - {'matches'}:
             return unavailable(source, attempted=True, status='inconclusive')
         matches = data.get('matches', [])
@@ -55,16 +55,14 @@ async def check_virustotal_url(url):
     try:
         headers = {'x-apikey': settings.virustotal_api_key}
         async with httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False, timeout=15) as client:
-            response = await client.post('https://www.virustotal.com/api/v3/urls', headers=headers, data={'url': url})
-            response.raise_for_status()
-            submitted = response.json()
+            submitted = await request_provider_json(client, 'POST', 'https://www.virustotal.com/api/v3/urls',
+                headers=headers, data={'url': url}, limit=64 * 1024, deadline=10)
             identifier = submitted.get('data', {}).get('id')
             if not isinstance(identifier, str) or not 1 <= len(identifier) <= 200 \
                     or any(char not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_' for char in identifier):
                 return unavailable(source, attempted=True, status='inconclusive')
-            response = await client.get('https://www.virustotal.com/api/v3/analyses/' + identifier, headers=headers)
-            response.raise_for_status()
-            report = response.json()
+            report = await request_provider_json(client, 'GET', 'https://www.virustotal.com/api/v3/analyses/' + identifier,
+                headers=headers, limit=1024 * 1024, deadline=12)
         attributes = report.get('data', {}).get('attributes', {})
         if attributes.get('status') in ('queued', 'in-progress'):
             return unavailable(source, attempted=True, status='pending')

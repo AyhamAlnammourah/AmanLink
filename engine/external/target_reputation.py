@@ -1,5 +1,5 @@
 """Read-only, consented VirusTotal domain and IP records."""
-import json
+import asyncio
 from datetime import datetime
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -8,6 +8,7 @@ import httpx
 
 from config import provider_settings
 from core.public_http import PublicAsyncHTTPTransport
+from external.response_limits import ProviderResponseTooLarge, read_provider_json
 
 COUNTS = ('malicious', 'suspicious', 'harmless', 'undetected', 'timeout')
 MAX_RESPONSE = 512 * 1024
@@ -49,17 +50,15 @@ async def lookup_record(kind, value, consent=False):
     if not key:
         return {'status': 'not_configured', 'source': 'VirusTotal'}
     try:
-        async with httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False, timeout=6) as client:
+        async with asyncio.timeout(8), httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), trust_env=False, timeout=6) as client:
             async with client.stream('GET', f'https://www.virustotal.com/api/v3/{kind}/{quote(value, safe="")}',
                                      headers={'x-apikey': key}) as response:
                 if response.status_code == 404:
                     return {'status': 'not_found', 'source': 'VirusTotal'}
                 response.raise_for_status()
-                payload = bytearray()
-                async for chunk in response.aiter_bytes(chunk_size=8192):
-                    payload.extend(chunk)
-                    if len(payload) > MAX_RESPONSE:
-                        return {'status': 'inconclusive', 'source': 'VirusTotal'}
-        return project_record(json.loads(payload)['data'], kind, value)
-    except (httpx.HTTPError, ValueError, TypeError, AttributeError, KeyError):
+                payload = await read_provider_json(response, MAX_RESPONSE)
+        return project_record(payload['data'], kind, value)
+    except ProviderResponseTooLarge:
+        return {'status': 'inconclusive', 'source': 'VirusTotal'}
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, AttributeError, KeyError, RecursionError):
         return {'status': 'unavailable', 'source': 'VirusTotal'}

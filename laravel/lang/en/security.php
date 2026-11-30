@@ -1,2 +1,0 @@
-<?php
-return array_merge(['invalid_image'=>'Choose a genuine PNG, JPEG or WebP image up to 5 MB and 20 megapixels.','invalid_upload'=>'The file content or size is invalid for this check.','rate_limit'=>'Too many requests; wait a moment and retry.','admin_step_up'=>'Changing provider keys or account limits requires recent verification. Verify first, then return to this page.','admin_back'=>'Return to administration'], require __DIR__.'/security_errors.php');

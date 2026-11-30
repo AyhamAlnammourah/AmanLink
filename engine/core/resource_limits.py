@@ -13,6 +13,7 @@ import time
 
 MIB = 1024 * 1024
 GATE_NAME = 'Global\\AmanLinkXHeavy-v1'
+MAX_JOB_PROCESS_IDS = 16
 _local_gate = threading.Lock()
 ERRORS = {
     'busy': ('Another intensive analysis is running. Retry shortly.', 'يجري تحليل كثيف آخر. حاول بعد قليل.'),
@@ -97,7 +98,7 @@ class JobAccounting(ctypes.Structure):
 
 
 class JobProcessIds(ctypes.Structure):
-    _fields_ = [('assigned', wintypes.DWORD), ('count', wintypes.DWORD), ('ids', ctypes.c_size_t * 8)]
+    _fields_ = [('assigned', wintypes.DWORD), ('count', wintypes.DWORD), ('ids', ctypes.c_size_t * MAX_JOB_PROCESS_IDS)]
 
 
 class ProcessMemory(ctypes.Structure):
@@ -182,7 +183,9 @@ class MachineGate:
 
 
 class ProcessJob:
-    def __init__(self, limits):
+    def __init__(self, limits, *, max_processes=8):
+        if type(max_processes) is not int or not 1 <= max_processes <= MAX_JOB_PROCESS_IDS:
+            raise ValueError('Invalid process count limit')
         self.api = windows_api()
         self.handle = self.api.CreateJobObjectW(None, GATE_NAME + '-job')
         if not self.handle:
@@ -193,7 +196,7 @@ class ProcessJob:
                 raise ResourceUnavailable('busy')
             settings = ExtendedJobLimits()
             settings.basic.flags = 0x2000 | 0x200 | 0x8  # kill on close, job commitment, process count
-            settings.basic.active_process_limit = 8
+            settings.basic.active_process_limit = max_processes
             settings.job_memory = limits.memory_mib * MIB
             if not self.api.SetInformationJobObject(self.handle, 9, ctypes.byref(settings), ctypes.sizeof(settings)):
                 raise ResourceUnavailable('unavailable')
@@ -263,8 +266,8 @@ def worker_environment():
 
 
 def execute(operation, payload, *, limits=None):
-    profiles = {'evaluate': 'evaluation', 'evaluate_v2': 'evaluation', 'benchmark': 'evaluation',
-                'diagnostic': 'diagnostic', 'controlled_lab': 'lab', 'train_model': 'training',
+    profiles = {'build_url_features': 'evaluation', 'scan_quality': 'evaluation', 'evaluate': 'evaluation', 'evaluate_v2': 'evaluation', 'benchmark': 'evaluation',
+                'diagnostic': 'diagnostic', 'controlled_lab': 'lab', 'train_model': 'training', 'train_feature_model': 'training',
                 'infer_model': 'inference', 'compare_model': 'evaluation', 'evaluate_model': 'evaluation',
                 'isolated_client': 'worker_client', 'evaluate_controlled': 'evaluation'}
     if operation not in profiles or not isinstance(payload, dict):
@@ -300,7 +303,7 @@ def _run(operation, encoded, limits, memory):
     try:
         worker = Path(__file__).resolve().parents[1] / 'tools' / 'bounded_worker.py'
         executable = sys.executable
-        if operation == 'train_model':
+        if operation in ('train_model', 'train_feature_model'):
             executable = str(worker.parents[2] / '.run' / 'research-env' / 'Scripts' / 'python.exe')
             if not Path(executable).is_file():
                 raise ResourceUnavailable('unavailable')

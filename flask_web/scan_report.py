@@ -22,6 +22,10 @@ SCAN_LABELS = {
     'expanded': ('Expanded bytes observed', 'البايتات المرصودة بعد فك الضغط'),
     'archive_status': ('Inspection status', 'حالة الفحص'),
     'message': ('Message analysis scope', 'نطاق تحليل الرسالة'),
+    'message_text_check': ('Message wording', 'صياغة الرسالة'),
+    'message_text_method': ('Checked with local rules', 'فُحصت بالقواعد المحلية'),
+    'message_no_links': ('The message contains no visible links. Its wording can still trigger a warning.',
+                         'لم يظهر رابط في الرسالة. قد تستدعي صياغتها تحذيرًا بحد ذاتها.'),
     'email': ('Email analysis scope', 'نطاق تحليل البريد'),
     'links_found': ('Links found', 'الروابط التي عُثر عليها'),
     'links_analyzed': ('Links analyzed locally', 'الروابط التي حُلّلت محليًا'),
@@ -144,7 +148,14 @@ def report_sections(result, locale, states):
         data = mapping(details.get('email_metadata')) if kind == 'email' else details
         facts = [(key, data.get(key)) for key in ('links_found', 'links_analyzed')]
         note = None
-        if kind == 'email':
+        if kind == 'message':
+            text_present = data.get('text_checked') is not False
+            if text_present and data.get('links_found') == data.get('links_analyzed') == 0:
+                facts = []
+                note = labels['message_no_links']
+            if text_present and data.get('analysis_status') == 'ok':
+                facts.insert(0, ('message_text_check', labels['message_text_method']))
+        else:
             facts += [('headers', data.get('received_count')), ('auth_headers', data.get('authentication_results_count')),
                       ('header_claims', state(data.get('header_claims_status'))),
                       ('crypto', state(data.get('cryptographic_verification_status')))]

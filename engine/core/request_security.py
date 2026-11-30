@@ -14,7 +14,7 @@ from core.image_privacy import MAX_IMAGE_PRIVACY_REQUEST_BYTES
 from core.resource_limits import MachineGate, ResourceUnavailable
 
 HEAVY_UPLOAD_PATHS = {'/extract/image-inspect', '/extract/image-scrub', '/extract/message',
-                      '/extract/auto-probe', '/scan/file', '/scan/qr', '/scan/email'}
+                      '/extract/auto-probe', '/scan/auto-file', '/scan/file', '/scan/qr', '/scan/email'}
 
 def private_peer(value):
     try:
@@ -54,14 +54,16 @@ class RequestSecurity:
             supplied=headers.get(b'x-engine-secret',b'').decode('latin1')
             if not valid_secret(supplied,self.secret()):return await reject(403,'Unauthorized engine request / طلب غير مصرح للمحرك')
         if scope['method']=='POST':
-            now=self.clock();key=(peer,path);window=self.windows.setdefault(key,deque());self.windows.move_to_end(key)
+            operation = '/internal/jobs/v1/cancel' if path.startswith('/internal/jobs/v1/') else path
+            now=self.clock();key=(peer,operation);window=self.windows.setdefault(key,deque());self.windows.move_to_end(key)
             while window and window[0]<=now-60:window.popleft()
-            limit=30 if path.startswith('/extract/') or path=='/scan/target' else 120
+            limit=30 if path.startswith('/extract/') or path in ('/scan/target','/scan/auto-text','/internal/jobs/v1') else 120
             if len(window)>=limit:return await reject(429,'Too many requests / طلبات كثيرة',{'Retry-After':'60'})
             window.append(now)
             while len(self.windows)>2048:self.windows.popitem(last=False)
-        cap=17*1024*1024 if path in ('/scan/file','/extract/auto-probe') else 6*1024*1024
+        cap=17*1024*1024 if path in ('/scan/file','/scan/auto-file','/extract/auto-probe') else 6*1024*1024
         if path=='/scan/target':cap=32*1024
+        if path.startswith('/internal/jobs/') or path == '/scan/auto-text':cap=128*1024
         body_timeout = self.body_timeout
         if path in ('/extract/image-inspect', '/extract/image-scrub'):
             cap = MAX_IMAGE_PRIVACY_REQUEST_BYTES
@@ -113,5 +115,6 @@ class RequestSecurity:
             else:raise
         except Exception as error:
             # Uvicorn must not receive raw parser/provider exception messages or tracebacks.
-            _log_request_failure(request_id,scope.get('method',''),path,type(error).__name__,peer,self.secret())
+            operation = '/internal/jobs/v1/{job}' if path.startswith('/internal/jobs/v1/') else path
+            _log_request_failure(request_id,scope.get('method',''),operation,type(error).__name__,peer,self.secret())
             if not started:await reject(503,'Analysis unavailable / التحليل غير متاح')

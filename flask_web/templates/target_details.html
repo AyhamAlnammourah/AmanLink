@@ -1,65 +1,433 @@
-  <section class="content-panel target-summary" aria-labelledby="target-detected">
-    <h2 id="target-detected">{{ labels.input_type }} · {{ labels.input_types[result.input_type] }}</h2>
-    <dl class="target-facts">
-      {{ fact(labels.host, result.target.host) }}{{ fact(labels.root, result.target.registered_domain, false) }}
-      {% if result.target.scheme %}{{ fact(labels.scheme, result.target.scheme ~ (' · ' ~ labels.inferred if result.target.scheme_inferred else '')) }}{% endif %}
-      {{ fact(labels.port, result.target.port, false) }}
-      {% if result.input_type == 'url' %}{{ fact(labels.parameters, result.target.query_parameters) }}{% endif %}
-    </dl>
-    {% if result.target.credentials_present %}<p>{{ labels.credentials }}</p>{% endif %}
-  </section>
-  <div class="target-modules">
-    {% set analysis = result.url_analysis %}
-    <section class="content-panel target-module"><h3>{{ labels.url }}</h3>
-      <p><strong>{{ verdicts[analysis.verdict][locale] if analysis.verdict in verdicts else labels.verdict_missing }}</strong></p>
-      {% if analysis.summary %}<p>{{ analysis.summary[locale] }}</p>{% endif %}
-      <h3>{{ labels.reputation }}</h3>{{ lookup(analysis.reputation) }}
-      {% if analysis.reputation.providers %}<ul>{% for provider in analysis.reputation.providers.values() %}
-        <li>{{ reputation(provider) }}{% for finding in provider.findings|default([]) %}<p>{{ verdicts[finding.severity][locale] }}</p>{% endfor %}</li>
-      {% endfor %}</ul>{% endif %}
-    </section>
-    {% set trace = result.redirect_chain %}
-    <section class="content-panel target-module"><h2>{{ labels.redirect }}</h2>{{ lookup(trace) }}
-      {% if trace.final_url %}<p><strong>{{ labels.final }}</strong> <bdi dir="ltr">{{ trace.final_url }}</bdi></p>{% endif %}
-      {% if trace.hops %}<ol>{% for hop in trace.hops %}
-        <li><details {% if loop.last %}open{% endif %}><summary><bdi>{{ hop.http_status }} · {{ hop.url }}</bdi></summary>
-          <dl class="target-facts">
-            {{ fact(labels.connected_ip, hop.connected_ip|default(none), false) }}
-            {% if hop.redirect_type %}{{ fact(labels.redirect_type, labels.redirect_types.get(hop.redirect_type)) }}{% endif %}
-            {% if hop.tls %}{{ fact(labels.tls, status(hop.tls.status) ~ (' · ' ~ hop.tls.version if hop.tls.version else '')) }}
-            {{ fact(labels.issuer, hop.tls.issuer|default(none), false) }}{{ fact(labels.subject, hop.tls.subject|default(none), false) }}
-            {{ fact(labels.starts, hop.tls.not_before|default(none), false) }}{{ fact(labels.ends, hop.tls.not_after|default(none), false) }}{% endif %}
-            {% if hop.content_security_policy_present is defined %}{{ fact(labels.policy, labels.yes if hop.content_security_policy_present else labels.no) }}{% endif %}
-          </dl>
-          {% if hop.headers %}<h3>{{ labels.headers }}</h3><dl class="target-facts">{% for key, value in hop.headers.items() %}{{ fact(key, value) }}{% endfor %}</dl>{% endif %}
-        </details></li>
-      {% endfor %}</ol>{% endif %}
-      <p class="field-hint">{{ labels.redirect_limit }}</p>
-    </section>
-    {% set domain = result.domain_info %}
-    <section class="content-panel target-module"><h2>{{ labels.domain }}</h2>
-      <h3>{{ labels.registration }}</h3>{{ lookup(domain.registration) }}
-      {% if domain.registration.status == 'completed' %}<dl class="target-facts">
-        {% for key in ('registrar', 'creation_date', 'expiration_date') %}{{ fact(labels[key], domain.registration[key]) }}{% endfor %}
-        {{ fact(labels.method, domain.registration.lookup_method|upper) }}
-      </dl>{% endif %}
-      <h3>{{ labels.dns }}</h3>{{ lookup(domain.dns) }}
-      {% for type, record in domain.dns.records|default({})|items %}<details><summary>{{ type }} · {{ status(record.status) }}</summary>
-        {% for value in record.records %}<p><bdi dir="ltr">{{ value }}</bdi></p>{% endfor %}
-        {% if record.limited %}<p>{{ labels.record_limited }}</p>{% endif %}</details>{% endfor %}
-      <h3>{{ labels.reputation }}</h3>{{ reputation(domain.reputation) }}
-    </section>
-    {% set ips = result.ip_info %}
-    <section class="content-panel target-module"><h2>{{ labels.ip }}</h2>{{ lookup(ips) }}
-      {% if ips.limited %}<p>{{ labels.limited }}</p>{% endif %}
-      {% for row in ips.addresses %}<details {% if loop.first %}open{% endif %}><summary><bdi dir="ltr">{{ row.address }}</bdi></summary>
-        <dl class="target-facts">{{ fact(labels.scope, labels.scopes[row.scope]) }}
-          {% if row.reputation.network %}{{ fact(labels.country, row.reputation.network.country) }}{{ fact(labels.asn, row.reputation.network.asn) }}{{ fact(labels.owner, row.reputation.network.as_owner) }}{% endif %}
-        </dl>
-        <h3>{{ labels.ptr }}</h3>{{ lookup(row.reverse_dns) }}
-        {% if row.reverse_dns.records %}<ul>{% for record in row.reverse_dns.records %}<li><bdi>{{ record }}</bdi></li>{% endfor %}</ul>{% endif %}
-        <h3>{{ labels.reputation }}</h3>{{ reputation(row.reputation) }}
-      </details>{% endfor %}
-      <p>{{ labels.ports }} · {{ status(ips.open_ports.status) }}</p>
-    </section>
+{% set analysis = result.url_analysis %}
+{% set trace = result.redirect_chain %}
+{% set domain = result.domain_info %}
+{% set ips = result.ip_info %}
+{% set reg = domain.registration %}
+{% set dns_records = domain.dns.records|default({}) %}
+{% set providers = analysis.reputation.providers|default({}) %}
+{% set assessment = report_view.assessment %}
+
+{% macro copy_control(value) %}
+<button type="button" class="tech-copy-btn" data-copy-value="{{ value }}" data-copy-default="{{ labels['copy'] }}" data-copy-done="{{ labels['copied'] }}" aria-label="{{ labels['copy'] }}: {{ value }}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+  <span data-copy-label>{{ labels['copy'] }}</span>
+</button>
+{% endmacro %}
+
+{% macro kv_row(label, value, mono=true, copy=false, fallback=true) %}
+  {% if value is not none or fallback %}
+  <div class="tech-kv-row">
+    <dt>{{ label }}</dt>
+    <dd>
+      {% if value is not none %}
+        {% if copy %}{{ copy_control(value) }}{% endif %}
+        <span class="tech-value-pill{% if mono %} tech-mono{% endif %}"><bdi dir="{{ 'ltr' if mono else 'auto' }}">{{ value }}</bdi></span>
+      {% else %}
+        <span class="tech-value-muted">{{ status('unavailable') }}</span>
+      {% endif %}
+    </dd>
   </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro date_row(label, fmt, raw_value) %}
+  <div class="tech-kv-row">
+    <dt>{{ label }}</dt>
+    <dd>
+      {% if fmt %}
+        <div class="tech-date-group">
+          <span class="tech-value-pill">{{ fmt.formatted }}</span>
+          {% if fmt.original != fmt.formatted %}<small class="tech-date-raw tech-mono"><bdi dir="ltr">{{ fmt.original }}</bdi></small>{% endif %}
+        </div>
+      {% elif raw_value %}
+        <span class="tech-value-pill tech-mono"><bdi dir="ltr">{{ raw_value }}</bdi></span>
+      {% else %}
+        <span class="tech-value-muted">{{ status('unavailable') }}</span>
+      {% endif %}
+    </dd>
+  </div>
+{% endmacro %}
+
+{% macro rep_bar(ratio, breakdown) %}
+  {% if ratio is not none %}
+    <div class="rep-ratio-hero">
+      <div class="rep-ratio-number" dir="ltr"><span>{{ ratio.flagged }}</span><span aria-hidden="true">/</span><span>{{ ratio.total }}</span></div>
+      <span class="rep-ratio-caption">{{ labels.flagged }}</span>
+    </div>
+  {% endif %}
+  {% if breakdown %}
+    <div class="rep-bar-wrap">
+      <div class="rep-bar-track" aria-hidden="true">
+        {% for item in breakdown.rows if item.count > 0 %}
+          <span class="rep-bar-seg" data-rating="{{ item.key }}" style="width: {{ item.pct }}%"></span>
+        {% endfor %}
+      </div>
+      <ul class="rep-bar-legend" role="list">
+        {% for item in breakdown.rows %}
+          <li data-rating="{{ item.key }}">
+            <span class="rep-legend-dot" aria-hidden="true"></span>
+            <span class="rep-legend-label">{{ labels.counts[item.key] }}</span>
+            <strong class="tech-mono"><bdi dir="ltr">{{ item.count }}</bdi></strong>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+<div class="tech-tabs-bar" role="tablist" aria-label="{{ labels.technical }}">
+  <button type="button" role="tab" id="tab-btn-domain" aria-controls="tab-panel-domain" aria-selected="true" tabindex="0" class="tech-tab is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+    <span>{{ labels.tabs.domain }}</span>
+  </button>
+  <button type="button" role="tab" id="tab-btn-ip" aria-controls="tab-panel-ip" aria-selected="false" tabindex="-1" class="tech-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+    <span>{{ labels.tabs.ip }}</span>
+  </button>
+  <button type="button" role="tab" id="tab-btn-tls" aria-controls="tab-panel-tls" aria-selected="false" tabindex="-1" class="tech-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span>{{ labels.tabs.tls }}</span>
+  </button>
+  <button type="button" role="tab" id="tab-btn-reputation" aria-controls="tab-panel-reputation" aria-selected="false" tabindex="-1" class="tech-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+    <span>{{ labels.tabs.reputation }}</span>
+  </button>
+</div>
+
+{# TAB 1: Domain & DNS #}
+<section id="tab-panel-domain" role="tabpanel" aria-labelledby="tab-btn-domain" class="tech-panel is-active">
+  <div class="tech-two-col">
+    <article class="tech-subcard">
+      <header class="tech-subcard-head">
+        <h3>{{ labels.domain }} · {{ labels.registration }}</h3>
+        <span class="link-report-pill" data-state="{{ reg.status }}">{{ status(reg.status) }}</span>
+      </header>
+      <dl class="tech-kv-list">
+        {{ kv_row(labels.host, result.target.host, true, true) }}
+        {{ kv_row(labels.root, result.target.registered_domain or reg.get('registered_domain'), true, true, false) }}
+        {{ kv_row(labels.input_type, labels.input_types[result.input_type], false, false) }}
+        {{ kv_row(labels.port, result.target.port, true, false, false) }}
+        {% if result.input_type == 'url' %}{{ kv_row(labels.parameters, result.target.query_parameters, true, false) }}{% endif %}
+        {% if reg.status == 'completed' %}
+          {{ kv_row(labels.registrar, reg.registrar, true, true) }}
+          {{ date_row(labels.creation_date, report_view.reg_dates.creation_date, reg.creation_date) }}
+          {{ date_row(labels.expiration_date, report_view.reg_dates.expiration_date, reg.expiration_date) }}
+          {{ kv_row(labels.method, reg.lookup_method|upper if reg.lookup_method else none, true, false) }}
+          {{ kv_row(labels.source, reg.source, true, true) }}
+        {% elif reg.reason in labels.reason %}
+          {{ kv_row(labels.source, labels.reason[reg.reason], false, false) }}
+        {% endif %}
+      </dl>
+      {% if result.target.credentials_present %}<p class="tech-inline-alert">{{ labels.credentials }}</p>{% endif %}
+    </article>
+
+    <article class="tech-subcard">
+      <header class="tech-subcard-head">
+        <h3>{{ labels.dns }}</h3>
+        <span class="link-report-pill" data-state="{{ domain.dns.status }}">{{ status(domain.dns.status) }}</span>
+      </header>
+      {% if domain.dns.reason in labels.reason %}
+        <p class="link-report-muted">{{ labels.reason[domain.dns.reason] }}</p>
+      {% endif %}
+      {% if dns_records %}
+        <div class="dns-summary-row">
+          <span class="dns-summary-label">{{ labels.dns_summary }}</span>
+          <div class="dns-summary-pills">
+            {% for rtype, rec in dns_records|items %}
+              <span class="dns-type-chip" data-dns-state="{{ rec.status }}">
+                <bdi dir="ltr">{{ rtype }}</bdi>
+                <span aria-hidden="true">{{ '✓' if rec.status == 'completed' else '−' if rec.status == 'not_found' else '!' }}</span>
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="dns-records-list">
+          {% for rtype, rec in dns_records|items %}
+            <div class="dns-record-group">
+              <div class="dns-record-head">
+                <strong class="tech-mono"><bdi dir="ltr">{{ rtype }}</bdi></strong>
+                <span>{{ status(rec.status) }}{% if rec.ttl is defined and rec.ttl is not none %} · {{ labels.ttl }} <bdi dir="ltr">{{ rec.ttl }}s</bdi>{% endif %}</span>
+              </div>
+              {% if rec.records %}
+                <ul class="dns-values-list" role="list">
+                  {% for val in rec.records %}
+                    <li>
+                      {{ copy_control(val) }}
+                      <code class="tech-mono"><bdi dir="ltr">{{ val }}</bdi></code>
+                    </li>
+                  {% endfor %}
+                </ul>
+                {% if rec.limited %}<p class="link-report-muted">{{ labels.record_limited }}</p>{% endif %}
+              {% else %}
+                <p class="tech-value-muted">{{ labels.no_records }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="tech-value-muted">{{ status(domain.dns.status) }}</p>
+      {% endif %}
+    </article>
+  </div>
+</section>
+
+{# TAB 2: IP Addresses #}
+<section id="tab-panel-ip" role="tabpanel" aria-labelledby="tab-btn-ip" class="tech-panel" hidden>
+  <div class="tech-panel-meta">
+    <span class="link-report-pill" data-state="{{ ips.status }}">{{ labels.ip }} · {{ status(ips.status) }}</span>
+    <span class="link-report-pill" data-state="{{ ips.open_ports.status }}">{{ labels.ports }} · {{ status(ips.open_ports.status) }}</span>
+    {% if ips.limited %}<p class="link-report-muted">{{ labels.limited }}</p>{% endif %}
+  </div>
+  {% if report_view.ip_cards %}
+    <div class="tech-ip-grid">
+      {% for row in report_view.ip_cards %}
+      <article class="tech-subcard">
+        <header class="tech-subcard-head">
+          <div class="tech-ip-heading">
+            <h3 class="tech-mono"><bdi dir="ltr">{{ row.address }}</bdi></h3>
+            {{ copy_control(row.address) }}
+          </div>
+          <span class="link-report-pill">{{ labels.scopes[row.scope] }}</span>
+        </header>
+        <dl class="tech-kv-list">
+          {% if row.reputation.network %}
+            {{ kv_row(labels.country, row.country_code, true, false) }}
+            {{ kv_row(labels.asn, row.reputation.network.asn, true, row.reputation.network.asn is not none) }}
+            {{ kv_row(labels.owner, row.reputation.network.as_owner, false, row.reputation.network.as_owner is not none) }}
+          {% endif %}
+          <div class="tech-kv-row">
+            <dt>{{ labels.ptr }}</dt>
+            <dd>
+              <span class="link-report-pill" data-state="{{ row.reverse_dns.status }}">{{ status(row.reverse_dns.status) }}</span>
+            </dd>
+          </div>
+        </dl>
+        {% if row.reverse_dns.records %}
+          <ul class="dns-values-list" role="list">
+            {% for ptr in row.reverse_dns.records %}
+              <li>{{ copy_control(ptr) }}<code class="tech-mono"><bdi dir="ltr">{{ ptr }}</bdi></code></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        <div class="tech-inline-rep">
+          <div class="tech-inline-rep-head">
+            <span>{{ labels.ip_reputation_title }}</span>
+            <span class="link-report-pill" data-state="{{ row.reputation.status }}">{{ status(row.reputation.status) }}</span>
+          </div>
+          {% if row.reputation_time_fmt %}
+            <p class="link-report-muted">{{ labels.provider_time }}: {{ row.reputation_time_fmt.formatted }}</p>
+          {% endif %}
+          {{ rep_bar(row.reputation_ratio, row.reputation_breakdown) }}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="tech-empty-panel"><p>{{ labels.no_ip_records }}</p></div>
+  {% endif %}
+</section>
+
+{# TAB 3: TLS & Connection #}
+<section id="tab-panel-tls" role="tabpanel" aria-labelledby="tab-btn-tls" class="tech-panel" hidden>
+  <aside class="tech-disclaimer-banner" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="M12 8v4m0 3h.01"/></svg>
+    <p>{{ labels.tls_disclaimer }}</p>
+  </aside>
+
+  {% if report_view.hops %}
+    {% for hop in report_view.hops %}
+      <div class="tech-two-col tech-hop-block">
+        <article class="tech-subcard">
+          <header class="tech-subcard-head">
+            <h3>{{ labels.tls_card }}{% if report_view.hops|length > 1 %} · #{{ loop.index }}{% endif %}</h3>
+            {% if hop.tls %}<span class="link-report-pill" data-state="{{ hop.tls.status }}">{{ status(hop.tls.status) }}</span>{% endif %}
+          </header>
+          <dl class="tech-kv-list">
+            {{ kv_row(labels.scheme, result.target.scheme ~ (' (' ~ labels.inferred ~ ')' if result.target.scheme_inferred else '') if result.target.scheme else none, true, false) }}
+            {{ kv_row(labels.http_status, 'HTTP ' ~ hop.http_status, true, false) }}
+            {% if hop.redirect_type %}{{ kv_row(labels.redirect_type, labels.redirect_types.get(hop.redirect_type, hop.redirect_type), false, false) }}{% endif %}
+            {{ kv_row(labels.connected_ip, hop.connected_ip|default(none), true, hop.connected_ip is defined and hop.connected_ip is not none) }}
+            {% if hop.tls %}
+              {{ kv_row(labels.tls, hop.tls.version|default(none), true, false) }}
+              {{ kv_row(labels.issuer, hop.tls.issuer|default(none), true, hop.tls.issuer is defined and hop.tls.issuer is not none) }}
+              {{ kv_row(labels.subject, hop.tls.subject|default(none), true, hop.tls.subject is defined and hop.tls.subject is not none) }}
+              {{ date_row(labels.starts, hop.tls_starts_fmt, hop.tls.not_before|default(none)) }}
+              {{ date_row(labels.ends, hop.tls_ends_fmt, hop.tls.not_after|default(none)) }}
+            {% endif %}
+          </dl>
+        </article>
+
+        <article class="tech-subcard">
+          <header class="tech-subcard-head">
+            <h3>{{ labels.security_headers_card }}</h3>
+            <span class="link-report-pill"><bdi dir="ltr">{{ hop.url }}</bdi></span>
+          </header>
+          {% set headers = hop.headers|default({}) %}
+          <dl class="tech-kv-list">
+            {% if hop.framing_policy is defined %}
+              {{ kv_row(labels.framing_policy, labels.framing_policies.get(hop.framing_policy, hop.framing_policy), false, false) }}
+            {% endif %}
+            {% if hop.content_security_policy_present is defined %}
+              {{ kv_row('Content-Security-Policy', labels.header_present if hop.content_security_policy_present else labels.header_absent, false, false) }}
+            {% endif %}
+            {% for hkey in ('strict-transport-security', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'content-type') %}
+              {% set hval = headers.get(hkey) %}
+              {{ kv_row(hkey, hval if hval is not none else labels.header_absent, hval is not none, hval is not none) }}
+            {% endfor %}
+            {% for hkey, hval in headers|items if hkey not in ('strict-transport-security', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'content-type') %}
+              {{ kv_row(hkey, hval, true, true) }}
+            {% endfor %}
+          </dl>
+          <p class="link-report-muted">{{ labels.redirect_limit }}</p>
+        </article>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="tech-empty-panel">
+      <dl class="tech-kv-list">
+        {{ kv_row(labels.scheme, result.target.scheme ~ (' (' ~ labels.inferred ~ ')' if result.target.scheme_inferred else '') if result.target.scheme else none, true, false) }}
+        {{ kv_row(labels.redirect, status(trace.status), false, false) }}
+        {% if trace.reason in labels.reason %}{{ kv_row(labels.source, labels.reason[trace.reason], false, false) }}{% endif %}
+      </dl>
+      <p class="link-report-muted">{{ labels.no_tls_data }}</p>
+    </div>
+  {% endif %}
+</section>
+
+{# TAB 4: Reputation & Security Checks #}
+<section id="tab-panel-reputation" role="tabpanel" aria-labelledby="tab-btn-reputation" class="tech-panel" hidden>
+  <div class="tech-two-col">
+    {# 1. URL Reputation #}
+    <article class="tech-subcard">
+      <header class="tech-subcard-head">
+        <h3>{{ labels.url_reputation_title }}</h3>
+        <span class="link-report-pill" data-state="{{ analysis.reputation.status }}">{{ status(analysis.reputation.status) }}</span>
+      </header>
+      <div class="rep-provider-stack">
+        <div class="rep-provider-box">
+          <div class="rep-provider-head">
+            <strong>VirusTotal · URL</strong>
+            {% set vt_url = providers.get('virustotal', {'status': analysis.reputation.status}) %}
+            <span class="link-report-pill" data-state="{{ vt_url.status }}">{{ status(vt_url.status) }}</span>
+          </div>
+          {{ rep_bar(report_view.url_vt_ratio, report_view.url_vt_breakdown) }}
+          {% for finding in vt_url.get('findings', []) %}
+            <p class="link-report-muted">{{ verdicts[finding.severity][locale] }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="rep-provider-box">
+          <div class="rep-provider-head">
+            <strong>Google Safe Browsing</strong>
+            {% set gsb_url = providers.get('safe_browsing', {'status': analysis.reputation.status}) %}
+            <span class="link-report-pill" data-state="{{ gsb_url.status }}">{{ status(gsb_url.status) }}</span>
+          </div>
+          {% if gsb_url.get('findings') %}
+            {% for finding in gsb_url.findings %}
+              <p class="rep-finding-line">{{ verdicts[finding.severity][locale] }}</p>
+            {% endfor %}
+          {% elif gsb_url.reason in labels.reason %}
+            <p class="link-report-muted">{{ labels.reason[gsb_url.reason] }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+
+    {# 2. Domain Reputation & 3. IP Reputation (Explicitly Separated) #}
+    <article class="tech-subcard">
+      <header class="tech-subcard-head">
+        <h3>{{ labels.domain_reputation_title }}</h3>
+        <span class="link-report-pill" data-state="{{ domain.reputation.status }}">{{ status(domain.reputation.status) }}</span>
+      </header>
+      {% if domain.reputation.source %}<p class="link-report-muted">{{ domain.reputation.source }}</p>{% endif %}
+      {% if report_view.domain_rep_time_fmt %}
+        <p class="link-report-muted">{{ labels.provider_time }}: {{ report_view.domain_rep_time_fmt.formatted }}</p>
+      {% endif %}
+      {{ rep_bar(report_view.domain_rep_ratio, report_view.domain_rep_breakdown) }}
+
+      <div class="tech-subdivider"></div>
+      <header class="tech-subcard-head">
+        <h3>{{ labels.ip_reputation_title }}</h3>
+        <span class="link-report-pill" data-state="{{ ips.status }}">{{ status(ips.status) }}</span>
+      </header>
+      {% if report_view.ip_cards %}
+        <div class="rep-provider-stack">
+          {% for row in report_view.ip_cards %}
+            <div class="rep-provider-box">
+              <div class="rep-provider-head">
+                <strong class="tech-mono"><bdi dir="ltr">{{ row.address }}</bdi></strong>
+                <span class="link-report-pill" data-state="{{ row.reputation.status }}">{{ status(row.reputation.status) }}</span>
+              </div>
+              {{ rep_bar(row.reputation_ratio, row.reputation_breakdown) }}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="link-report-muted">{{ labels.no_ip_records }}</p>
+      {% endif %}
+    </article>
+  </div>
+
+  {# 4. Local Detection Rules & Security Evidence #}
+  <article class="tech-subcard tech-evidence-full">
+    <header class="tech-subcard-head">
+      <h3>{{ labels.local_rules_title }}</h3>
+      <span class="link-report-pill" data-tone="{{ analysis.verdict if analysis.verdict in verdicts else 'inconclusive' }}">
+        {{ verdicts[analysis.verdict][locale] if analysis.verdict in verdicts else labels.verdict_missing }}
+      </span>
+    </header>
+    {% if analysis.summary %}<p class="link-report-muted">{{ analysis.summary[locale] }}</p>{% endif %}
+    {% if assessment.evidence %}
+      <ul class="tech-evidence-grid" role="list">
+        {% for item in assessment.evidence %}
+          <li>
+            <div class="tech-evidence-meta">
+              <span class="link-why-source"><bdi>{{ item.source }}</bdi></span>
+              <code class="tech-signal-code"><bdi dir="ltr">{{ item.signal }}</bdi></code>
+            </div>
+            <p>{{ item.explanation[locale] }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="link-report-muted">{{ labels.no_evidence_note }}</p>
+    {% endif %}
+  </article>
+
+  {# 5. Attack Stage Prediction (rule-based, never changes verdict) #}
+  {% set reasoning = report_view.reasoning %}
+  {% set possible_steps = reasoning.get('possible_next_steps', []) %}
+  <article class="tech-subcard tech-attack-prediction" data-attack-prediction aria-label="{{ labels.attack_prediction_title }}">
+    <header class="tech-subcard-head">
+      <h3>{{ labels.attack_prediction_title }}</h3>
+      <span class="link-report-pill" data-state="{{ 'completed' if reasoning.get('version') else 'unavailable' }}">
+        {{ status('completed' if reasoning.get('version') else 'unavailable') }}
+      </span>
+    </header>
+    <p class="link-report-muted">{{ labels.attack_prediction_note }}</p>
+    {% if possible_steps %}
+      <ol class="tech-attack-stages" role="list">
+        {% for step in possible_steps %}
+          <li class="tech-attack-stage-item">
+            <div class="tech-attack-stage-head">
+              <span class="tech-attack-stage-badge">{{ labels.attack_possible_label }}</span>
+              <code class="tech-signal-code"><bdi dir="ltr">{{ step.stage }}</bdi></code>
+            </div>
+            <p class="tech-attack-stage-desc">{{ step.explanation[locale] }}</p>
+            <p class="tech-attack-stage-advice">
+              <strong>{{ labels.attack_advice_label }}:</strong> {{ step.advice[locale] }}
+            </p>
+            {% if step.basis_signals %}
+              <p class="link-report-muted tech-attack-basis">
+                {{ labels.attack_observed_label }}:
+                {% for sig in step.basis_signals %}<code class="tech-signal-code"><bdi dir="ltr">{{ sig }}</bdi></code>{% if not loop.last %}, {% endif %}{% endfor %}
+              </p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="link-report-muted">{{ labels.attack_no_stages }}</p>
+    {% endif %}
+  </article>
+</section>
