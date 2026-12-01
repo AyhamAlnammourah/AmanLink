@@ -42,7 +42,7 @@ from core.sms_scanner import scan_sms as _scan_sms
 from core.qr_scanner import scan_qr as _scan_qr
 from core.domain_scanner import scan_domain as _scan_domain
 from core.email_scanner import scan_email as _scan_email
-from core.message_analyzer import analyze_message
+from core.message_analyzer import scan_message
 from core.screenshot_reader import extract_screenshot
 from core.image_privacy import ImagePrivacyError, inspect_image, scrub_image
 from core.resource_limits import ResourceUnavailable, execute as execute_bounded
@@ -406,7 +406,7 @@ async def analyze_message_request(req):
         raise HTTPException(status_code=422, detail='Message text is empty')
     if any(len(url) > 2000 for url in req.qr_urls):
         raise HTTPException(status_code=422, detail='QR URL is too long')
-    result = await run_in_threadpool(analyze_message, req.text, req.source, req.qr_urls,
+    result = await run_in_threadpool(scan_message, req.text, req.source, req.qr_urls,
                                      qr_coverage_limited=req.qr_coverage_limited)
     scan_progress('local_completed')
     if req.user_consent or req.cloudflare_consent:

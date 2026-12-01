@@ -23,7 +23,9 @@ def merge_gemini(result, text, indicators):
                     'severity': item['severity'], 'source': item['source'], 'origin': item['source']})
     order = {'identity': 0, 'pressure': 1, 'action': 2, 'destination': 3}
     result['details']['evidence'].sort(key=lambda item: (order.get(item.get('stage'), 2), item['start']))
-    result['evidence'] = result['details']['evidence'] or result['evidence']
+    if result['details']['evidence']:
+        advisories = [item for item in result.get('evidence', []) if item.get('signal') == 'apg_message_advisory']
+        result['evidence'] = result['details']['evidence'] + advisories
     levels = {item['severity'] for item in result['indicators']}
     result['threat_level'] = 'potential_threat' if 'potential_threat' in levels else 'use_caution' if 'use_caution' in levels else 'no_warning'
     result['summary'] = 'Review the local evidence and optional external opinion; neither verifies the sender or guarantees safety.'

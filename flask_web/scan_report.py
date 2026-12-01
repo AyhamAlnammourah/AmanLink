@@ -6,7 +6,7 @@ SCAN_LABELS = {
     'status': ('Scan result', 'نتيجة الفحص'),
     'no_verdict': ('No safety verdict is available', 'لا يتوفر حكم على الأمان'),
     'back': ('Back to this tool', 'العودة إلى الأداة'),
-    'coverage': ('External check coverage', 'تغطية الفحوص الخارجية'),
+    'coverage': ('Check coverage', 'تغطية الفحوص'),
     'evidence': ('Why this result', 'لماذا ظهرت هذه النتيجة؟'),
     'technical': ('Technical details', 'تفاصيل تقنية'),
     'incomplete': ('Some checks were inconclusive or unavailable.', 'بعض الفحوص غير حاسمة أو غير متاحة.'),
@@ -24,6 +24,7 @@ SCAN_LABELS = {
     'message': ('Message analysis scope', 'نطاق تحليل الرسالة'),
     'message_text_check': ('Message wording', 'صياغة الرسالة'),
     'message_text_method': ('Checked with local rules', 'فُحصت بالقواعد المحلية'),
+    'message_apg': ('Local APG model', 'نموذج APG المحلي'),
     'message_no_links': ('The message contains no visible links. Its wording can still trigger a warning.',
                          'لم يظهر رابط في الرسالة. قد تستدعي صياغتها تحذيرًا بحد ذاتها.'),
     'email': ('Email analysis scope', 'نطاق تحليل البريد'),
@@ -110,6 +111,7 @@ def report_checks(result, states, locale):
         for key, name in (('gemini', 'Gemini'), ('cloudflare_workers_ai', 'Cloudflare Workers AI')):
             state = mapping(details.get(key)).get('status')
             append(name, 'reported' if state == 'ok' else state)
+        append(report_labels(locale)['message_apg'], mapping(details.get('apg_message_model')).get('status'))
     elif kind == 'email':
         dns = mapping(details.get('dns'))
         for label in ('SPF', 'DMARC'):

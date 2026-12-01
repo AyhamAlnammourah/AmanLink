@@ -32,3 +32,17 @@ npm run build
 الفحص المحلي يعمل دون مفاتيح المزوّدين. يمكن استخدام `engine/.env.example` مرجعًا لإعدادات الاستعلامات الخارجية الاختيارية. احفظ المفاتيح وقواعد البيانات وملفات `.run/` على جهازك.
 
 Local scanning works without provider keys. Use `engine/.env.example` as a reference for optional provider settings. Keep credentials, databases, and `.run/` files on your machine.
+
+## نموذج APG المحلي للرسائل | Local APG message model
+
+لتشغيل مؤشر APG الإضافي للرسائل العربية وSMS، نفّذ الأوامر التالية من المجلد الرئيسي بعد إعداد المحرك. يجلب التدريب ملفات البيانات الاصطناعية العامة الثمانية بإصدار مثبت، ويحفظ الأوزان وإيصال القياسات في `.run/apg-message/model.json`. يظهر النموذج ضمن تغطية الفحوص بعد تدريبه.
+
+To enable the supplemental APG advisory for Arabic messages and SMS, run the following from the repository root after setting up the engine. Training fetches the eight pinned public synthetic data files and writes the weights and evaluation receipt to `.run/apg-message/model.json`. Scan coverage shows the local model after training.
+
+```powershell
+py -3.14 -m venv .run/research-env
+./.run/research-env/Scripts/python.exe -m pip install -r engine/research-requirements.txt
+Push-Location engine
+./venv/Scripts/python.exe -B -m tools.train_apg_messages
+Pop-Location
+```

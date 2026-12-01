@@ -57,6 +57,13 @@ def analyze_message(text: str, source: str = 'other', qr_urls=None, rules=None, 
         return result
 
 
+def scan_message(text, source='other', qr_urls=None, *, qr_coverage_limited=False):
+    from core.apg_message_model import apply_message_advisory
+
+    result = analyze_message(text, source, qr_urls, qr_coverage_limited=qr_coverage_limited)
+    return apply_message_advisory(result, text)
+
+
 def _analyze(text, source, qr_urls, config, qr_coverage_limited=False):
     if not isinstance(text, str) or len(text) > 10000 or (not text.strip() and not qr_urls):
         raise ValueError('invalid input')

@@ -29,6 +29,8 @@ SIGNALS = {
     'provider': ('A completed external check returned a finding for this scan scope.', 'أعاد فحص خارجي مكتمل نتيجةً ضمن نطاق هذا الفحص.'),
     'provider_no_finding': ('The completed provider check returned no warning.', 'لم يُرجع فحص المزوّد المكتمل تحذيراً.'),
     'local_model': ('The configured supplemental model reported a threshold finding.', 'أبلغ النموذج الإضافي المُعدّ عن مؤشر بلغ العتبة.'),
+    'apg_message_advisory': ('The local APG model found patterns associated with phishing in its synthetic training data.',
+                             'رصد نموذج APG المحلي أنماطًا مرتبطة بالتصيّد في بيانات تدريبه الاصطناعية.'),
     'tls_verification_failed': ('Certificate verification failed during the permitted connection check.', 'تعذّر التحقق من الشهادة خلال فحص الاتصال المصرّح به.'),
     'ip_address_scope': ('The input was classified as an IP address. Its scope alone cannot establish a safety verdict.', 'صُنّف المدخل عنوان IP. لا يحدد نطاقه وحده نتيجة الأمان.'),
     'local_rules': ('The retained decision uses the existing local scanner rule thresholds.', 'يستند القرار المحفوظ إلى عتبات قواعد الفاحص المحلي.'),
@@ -87,6 +89,8 @@ def assessment_for_job(kind, response, consent):
                 if level in VERDICTS:
                     record('local_model', 'local_model', level)
                     contribute('local_model', level)
+            elif signal == 'apg_message_advisory':
+                record(signal, 'apg_message_model')
             elif signal in ('ip_address_scope', 'tls_verification_failed'):
                 record(signal, 'local_rules')
             elif item.get('source') not in SOURCES and signal != 'optional_ai_quote':
@@ -140,6 +144,8 @@ def assessment_for_job(kind, response, consent):
             else:
                 check('gemini', gemini or ('inconclusive' if consent.get('user_consent') else 'not_requested'))
             check('cloudflare_workers_ai', details.get('cloudflare_workers_ai', {}).get('status', 'not_requested'))
+            if 'apg_message_model' in details:
+                check('apg_message_model', details['apg_message_model'].get('status'))
         model_status = details.get('local_model', {}).get('status', 'not_configured')
         check('local_model', 'completed' if model_status == 'ok' else model_status)
     check('isolated_browser', 'not_supported')

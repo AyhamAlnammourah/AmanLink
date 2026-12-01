@@ -9,6 +9,9 @@ from core.resource_limits import ResourceUnavailable
 
 
 def run(operation, payload):
+    if operation == 'train_apg':
+        from core.apg_message_training import train_apg
+        return train_apg(payload)
     if operation == 'train_feature_model':
         from core.feature_training import train_feature_cohort
         return train_feature_cohort(payload)

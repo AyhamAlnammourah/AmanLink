@@ -268,7 +268,7 @@ def worker_environment():
 def execute(operation, payload, *, limits=None):
     profiles = {'build_url_features': 'evaluation', 'scan_quality': 'evaluation', 'evaluate': 'evaluation', 'evaluate_v2': 'evaluation', 'benchmark': 'evaluation',
                 'diagnostic': 'diagnostic', 'controlled_lab': 'lab', 'train_model': 'training', 'train_feature_model': 'training',
-                'infer_model': 'inference', 'compare_model': 'evaluation', 'evaluate_model': 'evaluation',
+                'infer_model': 'inference', 'compare_model': 'evaluation', 'evaluate_model': 'evaluation', 'train_apg': 'training',
                 'isolated_client': 'worker_client', 'evaluate_controlled': 'evaluation'}
     if operation not in profiles or not isinstance(payload, dict):
         raise ResourceUnavailable('invalid_input')
@@ -303,7 +303,7 @@ def _run(operation, encoded, limits, memory):
     try:
         worker = Path(__file__).resolve().parents[1] / 'tools' / 'bounded_worker.py'
         executable = sys.executable
-        if operation in ('train_model', 'train_feature_model'):
+        if operation in ('train_model', 'train_feature_model', 'train_apg'):
             executable = str(worker.parents[2] / '.run' / 'research-env' / 'Scripts' / 'python.exe')
             if not Path(executable).is_file():
                 raise ResourceUnavailable('unavailable')
